@@ -264,6 +264,23 @@ export function pushTranslationHistory(
   return next;
 }
 
+export function removeTranslationHistoryItems(
+  ids: string[]
+): LocalTranslationHistoryItem[] {
+  const idSet = new Set(ids);
+  const next = loadTranslationHistory().filter((item) => !idSet.has(item.id));
+  try {
+    if (next.length === 0) {
+      localStorage.removeItem(HISTORY_STORAGE_KEY);
+    } else {
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return next;
+}
+
 export function clearTranslationHistory(): void {
   localStorage.removeItem(HISTORY_STORAGE_KEY);
 }

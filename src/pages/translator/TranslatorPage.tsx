@@ -3,6 +3,7 @@ import {
   AlertCircle,
   ArrowLeftRight,
   BookmarkPlus,
+  Check,
   Copy,
   Download,
   History,
@@ -33,6 +34,7 @@ import {
   loadTranslationHistory,
   preloadDefaultLanguagePacks,
   pushTranslationHistory,
+  removeTranslationHistoryItems,
   translateWithNativeApi,
 } from "@/lib/nativeTranslator";
 import { speakText } from "@/lib/speech";
@@ -68,6 +70,8 @@ const TranslatorPage: React.FC = () => {
   const [history, setHistory] = useState<LocalTranslationHistoryItem[]>(() =>
     loadTranslationHistory()
   );
+  const [selectingHistory, setSelectingHistory] = useState(false);
+  const [selectedHistoryIds, setSelectedHistoryIds] = useState<string[]>([]);
 
   const [saveModalOpen, setSaveModalOpen] = useState(false);
   const [saveInitialValues, setSaveInitialValues] = useState<
@@ -401,7 +405,38 @@ const TranslatorPage: React.FC = () => {
   const handleClearHistory = () => {
     clearTranslationHistory();
     setHistory([]);
+    setSelectingHistory(false);
+    setSelectedHistoryIds([]);
     toast.success("Local history cleared");
+  };
+
+  const handleDeleteHistoryItem = (id: string) => {
+    const next = removeTranslationHistoryItems([id]);
+    setHistory(next);
+    setSelectedHistoryIds((prev) => prev.filter((itemId) => itemId !== id));
+    if (next.length === 0) {
+      setSelectingHistory(false);
+    }
+  };
+
+  const toggleHistorySelection = (id: string) => {
+    setSelectedHistoryIds((prev) =>
+      prev.includes(id) ? prev.filter((itemId) => itemId !== id) : [...prev, id]
+    );
+  };
+
+  const handleDeleteSelectedHistory = () => {
+    if (selectedHistoryIds.length === 0) return;
+    const count = selectedHistoryIds.length;
+    const next = removeTranslationHistoryItems(selectedHistoryIds);
+    setHistory(next);
+    setSelectedHistoryIds([]);
+    setSelectingHistory(false);
+    toast.success(
+      count === 1
+        ? "Removed 1 recent translation"
+        : `Removed ${count} recent translations`
+    );
   };
 
   if (!supported) {
@@ -777,64 +812,163 @@ const TranslatorPage: React.FC = () => {
       {/* Local recent history */}
       {history.length > 0 && (
         <div className="space-y-3 pt-2 px-1">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] flex items-center gap-1.5">
               <History className="h-3.5 w-3.5" />
               Recent translations
             </h3>
-            <button
-              type="button"
-              onClick={handleClearHistory}
-              className="text-xs text-[var(--neo-ink-muted)] hover:text-rose-500 inline-flex items-center gap-1 transition-colors"
-            >
-              <Trash2 className="h-3.5 w-3.5" /> Clear
-            </button>
+
+            <div className="flex items-center gap-3">
+              {selectingHistory ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const visibleIds = history.slice(0, 9).map((h) => h.id);
+                      const allSelected = visibleIds.every((id) =>
+                        selectedHistoryIds.includes(id)
+                      );
+                      setSelectedHistoryIds(allSelected ? [] : visibleIds);
+                    }}
+                    className="text-xs text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] transition-colors"
+                  >
+                    {history
+                      .slice(0, 9)
+                      .every((h) => selectedHistoryIds.includes(h.id))
+                      ? "Deselect all"
+                      : "Select all"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={selectedHistoryIds.length === 0}
+                    onClick={handleDeleteSelectedHistory}
+                    className="text-xs font-medium text-rose-500 hover:text-rose-600 disabled:opacity-40 inline-flex items-center gap-1 transition-colors"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete ({selectedHistoryIds.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectingHistory(false);
+                      setSelectedHistoryIds([]);
+                    }}
+                    className="text-xs text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <>
+                  {history.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectingHistory(true);
+                        setSelectedHistoryIds([]);
+                      }}
+                      className="text-xs text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] transition-colors"
+                    >
+                      Select
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleClearHistory}
+                    className="text-xs text-[var(--neo-ink-muted)] hover:text-rose-500 inline-flex items-center gap-1 transition-colors"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Clear all
+                  </button>
+                </>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {history.slice(0, 9).map((entry) => (
-              <div
-                key={entry.id}
-                className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-border/60 hover:border-border transition-colors"
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSourceLang(entry.sourceLang);
-                    setTargetLang(entry.targetLang);
-                    setSourceText(entry.sourceText);
-                    setTranslatedText(entry.translatedText);
-                    setDetectedLang(entry.sourceLang);
-                  }}
-                  className="text-left min-w-0 flex-1"
+            {history.slice(0, 9).map((entry) => {
+              const isSelected = selectedHistoryIds.includes(entry.id);
+              return (
+                <div
+                  key={entry.id}
+                  className={`group flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl border transition-colors ${
+                    isSelected
+                      ? "border-[var(--neo-accent)] bg-[var(--neo-accent)]/5"
+                      : "border-border/60 hover:border-border"
+                  }`}
                 >
-                  <p className="text-sm font-medium text-[var(--neo-ink)] truncate">
-                    {entry.sourceText}
-                  </p>
-                  <p className="text-xs text-[var(--neo-ink-muted)] truncate mt-0.5">
-                    {entry.translatedText} · {entry.sourceLang.toUpperCase()} →{" "}
-                    {entry.targetLang.toUpperCase()}
-                  </p>
-                </button>
-                <button
-                  type="button"
-                  title="Save to Vault"
-                  onClick={() => {
-                    setSaveInitialValues({
-                      sourceLanguageCode: entry.sourceLang,
-                      targetLanguageCode: entry.targetLang,
-                      sourceText: entry.sourceText,
-                      translatedText: entry.translatedText,
-                      studyEnabled: true,
-                    });
-                    setSaveModalOpen(true);
-                  }}
-                  className="h-8 w-8 rounded-lg flex items-center justify-center text-[var(--neo-accent)] hover:bg-[var(--neo-accent)]/10 shrink-0"
-                >
-                  <BookmarkPlus className="h-4 w-4" />
-                </button>
-              </div>
-            ))}
+                  {selectingHistory && (
+                    <button
+                      type="button"
+                      aria-label={isSelected ? "Deselect item" : "Select item"}
+                      onClick={() => toggleHistorySelection(entry.id)}
+                      className={`h-4 w-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
+                        isSelected
+                          ? "bg-[var(--neo-accent)] border-[var(--neo-accent)] text-white"
+                          : "border-border hover:border-[var(--neo-accent)]"
+                      }`}
+                    >
+                      {isSelected && <Check className="h-3 w-3" />}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (selectingHistory) {
+                        toggleHistorySelection(entry.id);
+                        return;
+                      }
+                      setRefinedResult(null);
+                      setSourceLang(entry.sourceLang);
+                      setTargetLang(entry.targetLang);
+                      setSourceText(entry.sourceText);
+                      setTranslatedText(entry.translatedText);
+                      setDetectedLang(entry.sourceLang);
+                    }}
+                    className="text-left min-w-0 flex-1"
+                  >
+                    <p className="text-sm font-medium text-[var(--neo-ink)] truncate">
+                      {entry.sourceText}
+                    </p>
+                    <p className="text-xs text-[var(--neo-ink-muted)] truncate mt-0.5">
+                      {entry.translatedText} · {entry.sourceLang.toUpperCase()} →{" "}
+                      {entry.targetLang.toUpperCase()}
+                    </p>
+                  </button>
+
+                  {!selectingHistory && (
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      <button
+                        type="button"
+                        title="Save to Vault"
+                        onClick={() => {
+                          setSaveInitialValues({
+                            sourceLanguageCode: entry.sourceLang,
+                            targetLanguageCode: entry.targetLang,
+                            sourceText: entry.sourceText,
+                            translatedText: entry.translatedText,
+                            studyEnabled: true,
+                          });
+                          setSaveModalOpen(true);
+                        }}
+                        className="h-8 w-8 rounded-lg flex items-center justify-center text-[var(--neo-accent)] hover:bg-[var(--neo-accent)]/10 transition-colors"
+                      >
+                        <BookmarkPlus className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        title="Remove from recent"
+                        aria-label="Remove from recent"
+                        onClick={() => handleDeleteHistoryItem(entry.id)}
+                        className="h-8 w-8 rounded-lg flex items-center justify-center text-[var(--neo-ink-muted)] hover:text-rose-500 hover:bg-rose-500/10 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-all"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
