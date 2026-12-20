@@ -65,4 +65,8 @@ export const apiRoutes = {
         history: "/api/progress/history",
         goal: "/api/progress/goal",
     },
+
+    translator: {
+        refine: "/api/translator/refine",
+    },
 };

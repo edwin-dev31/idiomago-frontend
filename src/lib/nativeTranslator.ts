@@ -1,4 +1,5 @@
 import { LocalTranslationHistoryItem } from "@/types";
+import { lookupIdiomMeaning } from "@/lib/data/expressionsData";
 
 export interface TranslatorLanguageOption {
   code: string;
@@ -173,6 +174,15 @@ export async function translateWithNativeApi(
     throw new Error("PAIR_UNAVAILABLE");
   }
 
+  // If the entire input is a standalone known idiom, return its natural meaning directly
+  const standaloneMeaning = lookupIdiomMeaning(text, targetLang);
+  if (standaloneMeaning) {
+    return {
+      translatedText: standaloneMeaning,
+      detectedSourceLang: resolvedSource,
+    };
+  }
+
   const translator = await translatorApi.create({
     sourceLanguage: resolvedSource,
     targetLanguage: targetLang,
@@ -187,6 +197,7 @@ export async function translateWithNativeApi(
   });
 
   try {
+    // Keep full-sentence NMT output intact so literal contexts & verb conjugations are never corrupted
     const translatedText = await translator.translate(text);
     return { translatedText, detectedSourceLang: resolvedSource };
   } finally {
@@ -214,21 +225,33 @@ export function pushTranslationHistory(
 ): LocalTranslationHistoryItem[] {
   const current = loadTranslationHistory();
   const normalizedSource = entry.sourceText.trim().toLowerCase();
+  const nowMs = Date.now();
+  const TWO_MINUTES_MS = 2 * 60 * 1000;
 
-  const filtered = current.filter(
-    (item) =>
-      !(
-        item.sourceText.trim().toLowerCase() === normalizedSource &&
-        item.sourceLang === entry.sourceLang &&
-        item.targetLang === entry.targetLang
-      )
-  );
+  const filtered = current.filter((item) => {
+    if (item.sourceLang !== entry.sourceLang || item.targetLang !== entry.targetLang) {
+      return true;
+    }
+    const existing = item.sourceText.trim().toLowerCase();
+    // Exact duplicate
+    if (existing === normalizedSource) {
+      return false;
+    }
+    // Collapse partial typing drafts written within the last 2 minutes
+    const ageMs = nowMs - new Date(item.createdAt).getTime();
+    if (ageMs >= 0 && ageMs <= TWO_MINUTES_MS) {
+      if (normalizedSource.startsWith(existing) || existing.startsWith(normalizedSource)) {
+        return false;
+      }
+    }
+    return true;
+  });
 
   const next: LocalTranslationHistoryItem[] = [
     {
       ...entry,
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      createdAt: new Date().toISOString(),
+      id: `${nowMs}-${Math.random().toString(36).slice(2, 7)}`,
+      createdAt: new Date(nowMs).toISOString(),
     },
     ...filtered,
   ].slice(0, MAX_HISTORY_ITEMS);

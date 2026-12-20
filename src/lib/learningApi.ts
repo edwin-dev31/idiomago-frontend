@@ -13,6 +13,8 @@ import {
   PracticeQueueItem,
   PracticeQueueResponse,
   ProgressSummary,
+  RefineTranslationPayload,
+  RefineTranslationResponse,
   SubmitReviewPayload,
   SubmitReviewResponse,
   UpdateLearningItemPayload,
@@ -180,4 +182,16 @@ export async function updateDailyGoal(dailyGoal: number): Promise<number> {
     authConfig()
   );
   return data.dailyGoal;
+}
+
+// --- Contextual Translator Refinement ---
+export async function refineContextualTranslation(
+  payload: RefineTranslationPayload
+): Promise<RefineTranslationResponse> {
+  const { data } = await javaAPI.post<RefineTranslationResponse>(
+    apiRoutes.translator.refine,
+    payload,
+    authConfig()
+  );
+  return data;
 }

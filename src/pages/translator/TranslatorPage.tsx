@@ -8,6 +8,7 @@ import {
   History,
   Languages,
   Loader2,
+  Sparkles,
   Trash2,
   Volume2,
   X,
@@ -20,7 +21,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { LocalTranslationHistoryItem } from "@/types";
+import { LocalTranslationHistoryItem, RefineTranslationResponse } from "@/types";
+import { refineContextualTranslation } from "@/lib/learningApi";
 import {
   TRANSLATOR_LANGUAGES,
   checkPairAvailability,
@@ -35,6 +37,11 @@ import {
 } from "@/lib/nativeTranslator";
 import { speakText } from "@/lib/speech";
 import {
+  DetectedExpression,
+  extractExpressionsAndWords,
+} from "@/lib/expressionDetector";
+import { lookupIdiomMeaning } from "@/lib/data/expressionsData";
+import {
   SaveToVaultInitialValues,
   SaveToVaultModal,
 } from "@/components/vault/SaveToVaultModal";
@@ -48,6 +55,8 @@ const TranslatorPage: React.FC = () => {
   const [sourceText, setSourceText] = useState("");
   const [translatedText, setTranslatedText] = useState("");
   const [translating, setTranslating] = useState(false);
+  const [refining, setRefining] = useState(false);
+  const [refinedResult, setRefinedResult] = useState<RefineTranslationResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const latestRequestIdRef = useRef(0);
 
@@ -64,6 +73,7 @@ const TranslatorPage: React.FC = () => {
   const [saveInitialValues, setSaveInitialValues] = useState<
     SaveToVaultInitialValues | undefined
   >(undefined);
+  const [selectedFragment, setSelectedFragment] = useState("");
 
   useEffect(() => {
     if (supported) {
@@ -71,8 +81,30 @@ const TranslatorPage: React.FC = () => {
     }
   }, [supported]);
 
+  const recordInHistory = useCallback(
+    (srcText: string, trText: string, srcCode: string, tgtCode: string) => {
+      const cleanSrc = srcText.trim();
+      const cleanTr = trText.trim();
+      if (!cleanSrc || !cleanTr) return;
+      const updatedHistory = pushTranslationHistory({
+        sourceLang: srcCode,
+        targetLang: tgtCode,
+        sourceText: cleanSrc,
+        translatedText: cleanTr,
+      });
+      setHistory(updatedHistory);
+    },
+    []
+  );
+
   const runTranslation = useCallback(
-    async (textToTranslate: string, src: string, tgt: string, allowDownloadModal: boolean) => {
+    async (
+      textToTranslate: string,
+      src: string,
+      tgt: string,
+      allowDownloadModal: boolean,
+      saveToHistory = false
+    ) => {
       const trimmed = textToTranslate.trim();
       if (!trimmed) {
         setTranslatedText("");
@@ -124,6 +156,18 @@ const TranslatorPage: React.FC = () => {
 
       setTranslating(true);
       try {
+        // Direct natural meaning if the user typed an exact idiom (e.g. "piece of cake")
+        const directIdiomMeaning = lookupIdiomMeaning(trimmed, tgt);
+        if (directIdiomMeaning) {
+          if (requestId !== latestRequestIdRef.current) return;
+          setTranslatedText(directIdiomMeaning);
+          setDetectedLang(resolvedSource);
+          if (saveToHistory) {
+            recordInHistory(trimmed, directIdiomMeaning, resolvedSource, tgt);
+          }
+          return;
+        }
+
         const result = await translateWithNativeApi(
           trimmed,
           resolvedSource,
@@ -134,13 +178,14 @@ const TranslatorPage: React.FC = () => {
         setTranslatedText(result.translatedText);
         setDetectedLang(result.detectedSourceLang);
 
-        const updatedHistory = pushTranslationHistory({
-          sourceLang: result.detectedSourceLang,
-          targetLang: tgt,
-          sourceText: trimmed,
-          translatedText: result.translatedText,
-        });
-        setHistory(updatedHistory);
+        if (saveToHistory) {
+          recordInHistory(
+            trimmed,
+            result.translatedText,
+            result.detectedSourceLang,
+            tgt
+          );
+        }
       } catch (err: any) {
         if (requestId !== latestRequestIdRef.current) return;
         if (err?.message === "PAIR_UNAVAILABLE") {
@@ -159,11 +204,12 @@ const TranslatorPage: React.FC = () => {
         }
       }
     },
-    []
+    [recordInHistory]
   );
 
-  // Instant debounced auto-translation when the language pack is already available
+  // Instant debounced auto-translation when the language pack is already available (does NOT spam history)
   useEffect(() => {
+    setRefinedResult(null);
     if (!supported) return;
     if (!sourceText.trim()) {
       setTranslatedText("");
@@ -171,13 +217,27 @@ const TranslatorPage: React.FC = () => {
       return;
     }
     const timer = setTimeout(() => {
-      runTranslation(sourceText, sourceLang, targetLang, false);
+      runTranslation(sourceText, sourceLang, targetLang, false, false);
     }, 550);
     return () => clearTimeout(timer);
   }, [sourceText, sourceLang, targetLang, supported, runTranslation]);
 
+  // Record in Recent Translations only after 3 seconds of complete inactivity
+  useEffect(() => {
+    const cleanSrc = sourceText.trim();
+    const cleanTr = translatedText.trim();
+    if (!cleanSrc || !cleanTr || translating) return;
+
+    const idleTimer = setTimeout(() => {
+      const effectiveSource = sourceLang === "auto" ? detectedLang || "en" : sourceLang;
+      recordInHistory(cleanSrc, cleanTr, effectiveSource, targetLang);
+    }, 3000);
+
+    return () => clearTimeout(idleTimer);
+  }, [sourceText, translatedText, translating, sourceLang, detectedLang, targetLang, recordInHistory]);
+
   const handleManualTranslate = () => {
-    runTranslation(sourceText, sourceLang, targetLang, true);
+    runTranslation(sourceText, sourceLang, targetLang, true, true);
   };
 
   // Trigger download modal smoothly if user picks a non-cached target language
@@ -218,69 +278,123 @@ const TranslatorPage: React.FC = () => {
 
   const handleSwap = () => {
     const effectiveSource = sourceLang === "auto" ? detectedLang || "en" : sourceLang;
+    const currentOut = refinedResult ? refinedResult.refinedTranslation : translatedText;
+    setRefinedResult(null);
     setSourceLang(targetLang);
     setTargetLang(effectiveSource);
-    setSourceText(translatedText);
+    setSourceText(currentOut);
     setTranslatedText(sourceText);
     setDetectedLang(null);
   };
 
+  const displayedTranslation = refinedResult
+    ? refinedResult.refinedTranslation
+    : translatedText;
+
+  const handleRefineContextual = async () => {
+    const cleanSrc = sourceText.trim();
+    if (!cleanSrc || !translatedText || refining) return;
+
+    const requestId = latestRequestIdRef.current;
+    const effectiveSource = sourceLang === "auto" ? detectedLang || "en" : sourceLang;
+    setRefining(true);
+    try {
+      const res = await refineContextualTranslation({
+        text: cleanSrc,
+        sourceLang: effectiveSource,
+        targetLang,
+        draftTranslation: translatedText,
+      });
+      if (requestId !== latestRequestIdRef.current) return;
+      setRefinedResult(res);
+      recordInHistory(cleanSrc, res.refinedTranslation, effectiveSource, targetLang);
+    } catch {
+      if (requestId === latestRequestIdRef.current) {
+        toast.error("Could not refine contextual translation right now.");
+      }
+    } finally {
+      if (requestId === latestRequestIdRef.current) {
+        setRefining(false);
+      }
+    }
+  };
+
   const openSaveFull = () => {
     const effectiveSource = sourceLang === "auto" ? detectedLang || "en" : sourceLang;
+    recordInHistory(sourceText, displayedTranslation, effectiveSource, targetLang);
     setSaveInitialValues({
       sourceLanguageCode: effectiveSource,
       targetLanguageCode: targetLang,
       sourceText: sourceText.trim(),
-      translatedText: translatedText.trim(),
+      translatedText: displayedTranslation.trim(),
       studyEnabled: true,
     });
     setSaveModalOpen(true);
   };
 
-  const handleSaveWordFromPhrase = async (wordToken: string) => {
-    const cleanWord = wordToken.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
-    if (!cleanWord) return;
+  const handleSaveFragmentFromPhrase = async (
+    fragment: string,
+    kind: "EXPRESSION" | "WORD",
+    idiomaticMeaning?: string
+  ) => {
+    const cleanFragment = fragment.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").trim();
+    if (!cleanFragment) return;
     const effectiveSource = sourceLang === "auto" ? detectedLang || "en" : sourceLang;
 
-    let wordTranslation = "";
-    try {
-      const res = await translateWithNativeApi(cleanWord, effectiveSource, targetLang);
-      wordTranslation = res.translatedText;
-    } catch {
-      wordTranslation = "";
+    let fragmentTranslation =
+      idiomaticMeaning || lookupIdiomMeaning(cleanFragment, targetLang) || "";
+
+    if (!fragmentTranslation) {
+      try {
+        const res = await translateWithNativeApi(cleanFragment, effectiveSource, targetLang);
+        fragmentTranslation = res.translatedText;
+      } catch {
+        fragmentTranslation = "";
+      }
     }
 
+    const inferredKind: "EXPRESSION" | "WORD" =
+      kind === "EXPRESSION" || cleanFragment.split(/\s+/).length >= 2
+        ? "EXPRESSION"
+        : "WORD";
+
     setSaveInitialValues({
-      itemType: "WORD",
+      itemType: inferredKind,
       sourceLanguageCode: effectiveSource,
       targetLanguageCode: targetLang,
-      sourceText: cleanWord,
-      translatedText: wordTranslation,
+      sourceText: cleanFragment,
+      translatedText: fragmentTranslation,
       contextSentence: sourceText.trim(),
       studyEnabled: true,
     });
     setSaveModalOpen(true);
   };
 
-  const phraseTokens = useMemo(() => {
-    const words = sourceText.trim().split(/\s+/).filter(Boolean);
-    if (words.length < 2 || !translatedText) return [];
-    const seen = new Set<string>();
-    return words
-      .map((w) => w.replace(/^[^\p{L}\p{N}'-]+|[^\p{L}\p{N}'-]+$/gu, ""))
-      .filter((w) => {
-        if (w.length < 2) return false;
-        const key = w.toLowerCase();
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      })
-      .slice(0, 20);
-  }, [sourceText, translatedText]);
+  const detectedChips: DetectedExpression[] = useMemo(() => {
+    if (!translatedText) return [];
+    return extractExpressionsAndWords(sourceText, targetLang);
+  }, [sourceText, translatedText, targetLang]);
+
+  const idiomNotes = useMemo(
+    () => detectedChips.filter((c) => c.kind === "EXPRESSION" && c.meaning),
+    [detectedChips]
+  );
+
+  const handleTextSelect = (e: React.SyntheticEvent<HTMLTextAreaElement>) => {
+    const el = e.currentTarget;
+    const raw = el.value.slice(el.selectionStart, el.selectionEnd).trim();
+    if (raw.length >= 2 && raw.length < sourceText.trim().length) {
+      setSelectedFragment(raw);
+    } else {
+      setSelectedFragment("");
+    }
+  };
 
   const handleCopy = async () => {
-    if (!translatedText) return;
-    await navigator.clipboard.writeText(translatedText);
+    if (!displayedTranslation) return;
+    const effectiveSource = sourceLang === "auto" ? detectedLang || "en" : sourceLang;
+    recordInHistory(sourceText, displayedTranslation, effectiveSource, targetLang);
+    await navigator.clipboard.writeText(displayedTranslation);
     toast.success("Translation copied");
   };
 
@@ -395,9 +509,18 @@ const TranslatorPage: React.FC = () => {
                   latestRequestIdRef.current += 1;
                   setSourceText(next);
                   setTranslatedText("");
+                  setSelectedFragment("");
                   setErrorMsg(null);
                   if (sourceLang === "auto") {
                     setDetectedLang(null);
+                  }
+                }}
+                onSelect={handleTextSelect}
+                onBlur={() => {
+                  if (sourceText.trim() && translatedText.trim()) {
+                    const effectiveSource =
+                      sourceLang === "auto" ? detectedLang || "en" : sourceLang;
+                    recordInHistory(sourceText, translatedText, effectiveSource, targetLang);
                   }
                 }}
                 onKeyDown={(e) => {
@@ -459,10 +582,87 @@ const TranslatorPage: React.FC = () => {
                   <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
                   <p className="leading-relaxed">{errorMsg}</p>
                 </div>
-              ) : translatedText ? (
-                <p className="text-lg md:text-2xl font-normal text-[var(--neo-ink)] leading-relaxed whitespace-pre-wrap">
-                  {translatedText}
-                </p>
+              ) : displayedTranslation ? (
+                <div className="space-y-4">
+                  {refinedResult && (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--neo-accent)] bg-[var(--neo-accent)]/10 px-2.5 py-0.5 rounded-full">
+                        <Sparkles className="h-3 w-3" />
+                        Contextual
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setRefinedResult(null)}
+                        className="text-[11px] text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] transition-colors"
+                      >
+                        Show draft
+                      </button>
+                    </div>
+                  )}
+
+                  <p className="text-lg md:text-2xl font-normal text-[var(--neo-ink)] leading-relaxed whitespace-pre-wrap">
+                    {displayedTranslation}
+                  </p>
+
+                  {refinedResult ? (
+                    (refinedResult.idioms.length > 0 || refinedResult.nuanceNote) && (
+                      <div className="space-y-1.5 pt-2.5 border-t border-border/40">
+                        {refinedResult.idioms.length > 0 && (
+                          <>
+                            <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)]/80">
+                              Expressions in this context
+                            </p>
+                            {refinedResult.idioms.map((item) => (
+                              <div
+                                key={item.expression}
+                                className="flex items-start gap-2 text-xs md:text-sm text-[var(--neo-ink-muted)]"
+                              >
+                                <Sparkles className="h-3.5 w-3.5 text-[var(--neo-accent)] shrink-0 mt-0.5" />
+                                <span>
+                                  <strong className="text-[var(--neo-ink)]">
+                                    {item.expression}
+                                  </strong>
+                                  {" → "}
+                                  <span className="text-[var(--neo-accent)] font-medium">
+                                    {item.meaning}
+                                  </span>
+                                </span>
+                              </div>
+                            ))}
+                          </>
+                        )}
+                        {refinedResult.nuanceNote && (
+                          <p className="text-xs text-[var(--neo-ink-muted)] italic pt-0.5">
+                            {refinedResult.nuanceNote}
+                          </p>
+                        )}
+                      </div>
+                    )
+                  ) : (
+                    idiomNotes.length > 0 && (
+                      <div className="space-y-1.5 pt-2.5 border-t border-border/40">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)]/80">
+                          Possible idiomatic meaning (depending on context)
+                        </p>
+                        {idiomNotes.map((note) => (
+                          <div
+                            key={note.text}
+                            className="flex items-start gap-2 text-xs md:text-sm text-[var(--neo-ink-muted)]"
+                          >
+                            <Sparkles className="h-3.5 w-3.5 text-[var(--neo-accent)] shrink-0 mt-0.5" />
+                            <span>
+                              <strong className="text-[var(--neo-ink)]">{note.text}</strong>
+                              {" → "}
+                              <span className="text-[var(--neo-accent)] font-medium">
+                                {note.meaning}
+                              </span>
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )
+                  )}
+                </div>
               ) : translating ? (
                 <p className="text-lg md:text-2xl text-[var(--neo-ink-muted)]/60 animate-pulse">
                   Translating...
@@ -474,12 +674,12 @@ const TranslatorPage: React.FC = () => {
               )}
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-border/30">
+            <div className="flex items-center justify-between gap-2 pt-4 border-t border-border/30">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  disabled={!translatedText}
-                  onClick={() => speakText(translatedText, targetLang)}
+                  disabled={!displayedTranslation}
+                  onClick={() => speakText(displayedTranslation, targetLang)}
                   className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-35 transition-colors"
                   title="Listen to translation"
                 >
@@ -487,7 +687,7 @@ const TranslatorPage: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  disabled={!translatedText}
+                  disabled={!displayedTranslation}
                   onClick={handleCopy}
                   className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-35 transition-colors"
                   title="Copy translation"
@@ -496,36 +696,78 @@ const TranslatorPage: React.FC = () => {
                 </button>
               </div>
 
-              {translatedText && (
-                <Button
-                  type="button"
-                  onClick={openSaveFull}
-                  className="rounded-xl px-5 h-9 gap-2 text-sm"
-                >
-                  <BookmarkPlus className="h-4 w-4" />
-                  Save to Vault
-                </Button>
+              {displayedTranslation && (
+                <div className="flex items-center gap-2">
+                  {!refinedResult && (
+                    <button
+                      type="button"
+                      disabled={refining || translating}
+                      onClick={handleRefineContextual}
+                      title="Refine contextual translation"
+                      className="h-9 px-3.5 rounded-xl border border-[var(--neo-accent)]/35 bg-[var(--neo-accent)]/5 hover:bg-[var(--neo-accent)]/12 text-[var(--neo-accent)] text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 disabled:opacity-50 transition-colors"
+                    >
+                      {refining ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          Refining...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="h-3.5 w-3.5" />
+                          Refine
+                        </>
+                      )}
+                    </button>
+                  )}
+                  <Button
+                    type="button"
+                    onClick={openSaveFull}
+                    className="rounded-xl px-5 h-9 gap-2 text-sm"
+                  >
+                    <BookmarkPlus className="h-4 w-4" />
+                    Save to Vault
+                  </Button>
+                </div>
               )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Clickable words from phrase */}
-      {phraseTokens.length > 0 && (
+      {/* Detected expressions/idioms, selected text capture & individual words */}
+      {(selectedFragment || detectedChips.length > 0) && (
         <div className="space-y-2.5 px-1">
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)]">
-            Save a single word keeping this sentence as context
+            Save an expression or word keeping this sentence as context
           </p>
           <div className="flex flex-wrap gap-2">
-            {phraseTokens.map((token) => (
+            {selectedFragment && (
               <button
-                key={token}
                 type="button"
-                onClick={() => handleSaveWordFromPhrase(token)}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-medium border border-border/70 text-[var(--neo-ink)] hover:border-[var(--neo-accent)] hover:text-[var(--neo-accent)] transition-colors"
+                onClick={() => handleSaveFragmentFromPhrase(selectedFragment, "EXPRESSION")}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[var(--neo-accent)] text-white shadow-sm hover:brightness-105 transition-all"
               >
-                + {token}
+                <BookmarkPlus className="h-3.5 w-3.5" />
+                Save selected: &ldquo;{selectedFragment}&rdquo;
+              </button>
+            )}
+
+            {detectedChips.map((chip) => (
+              <button
+                key={`${chip.kind}-${chip.text}`}
+                type="button"
+                onClick={() =>
+                  handleSaveFragmentFromPhrase(chip.text, chip.kind, chip.meaning)
+                }
+                title={chip.meaning ? `Meaning: ${chip.meaning}` : undefined}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium transition-colors border ${
+                  chip.kind === "EXPRESSION"
+                    ? "border-[var(--neo-accent)]/50 bg-[var(--neo-accent)]/10 text-[var(--neo-accent)] font-semibold hover:bg-[var(--neo-accent)]/15"
+                    : "border-border/70 text-[var(--neo-ink)] hover:border-[var(--neo-accent)] hover:text-[var(--neo-accent)]"
+                }`}
+              >
+                {chip.kind === "EXPRESSION" && <Sparkles className="h-3 w-3" />}
+                + {chip.text}
               </button>
             ))}
           </div>

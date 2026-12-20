@@ -148,3 +148,21 @@ export interface LocalTranslationHistoryItem {
   translatedText: string;
   createdAt: string;
 }
+
+export interface RefineTranslationPayload {
+  text: string;
+  sourceLang: string;
+  targetLang: string;
+  draftTranslation?: string;
+}
+
+export interface RefinedIdiom {
+  expression: string;
+  meaning: string;
+}
+
+export interface RefineTranslationResponse {
+  refinedTranslation: string;
+  idioms: RefinedIdiom[];
+  nuanceNote: string;
+}
