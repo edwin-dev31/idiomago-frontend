@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   BookmarkPlus,
   Check,
+  CheckSquare,
   Copy,
   Download,
   History,
@@ -867,9 +868,9 @@ const TranslatorPage: React.FC = () => {
                         setSelectingHistory(true);
                         setSelectedHistoryIds([]);
                       }}
-                      className="text-xs text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] transition-colors"
+                      className="text-xs text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] inline-flex items-center gap-1 transition-colors"
                     >
-                      Select
+                      <CheckSquare className="h-3.5 w-3.5" /> Select
                     </button>
                   )}
                   <button
