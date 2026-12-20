@@ -63,10 +63,10 @@ const Home: React.FC = () => {
 
   return (
     <div className="min-h-screen h-screen flex flex-col md:flex-row neo-surface transition-colors duration-300">
-      {/* Desktop collapsible sidebar */}
+      {/* Desktop collapsible sidebar (flat chrome, subtle hairline border) */}
       <aside
-        className={`hidden md:flex md:fixed md:h-screen md:p-4 transition-all duration-300 ${
-          sidebarCollapsed ? "md:w-[5.75rem]" : "md:w-64"
+        className={`hidden md:flex md:fixed md:h-screen border-r border-border/50 transition-all duration-300 ${
+          sidebarCollapsed ? "md:w-[4.75rem]" : "md:w-60"
         }`}
       >
         <Sidebar
@@ -79,90 +79,85 @@ const Home: React.FC = () => {
       {/* Main area */}
       <div
         className={`flex-1 flex flex-col min-w-0 h-screen transition-all duration-300 ${
-          sidebarCollapsed ? "md:ml-[5.75rem]" : "md:ml-64"
+          sidebarCollapsed ? "md:ml-[4.75rem]" : "md:ml-60"
         }`}
       >
-        {/* Top Navigation Bar */}
-        <div className="px-4 md:px-6 pt-3 md:pt-4 pb-2 shrink-0">
-          <header className="neo-raised-sm h-14 rounded-2xl px-3 md:px-4 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              {/* Mobile hamburger */}
-              <div className="md:hidden">
-                <MobileMenu onLogout={handleLogout} userInfo={userInfo} />
-              </div>
-
-              {/* Desktop collapse/expand toggle */}
-              <button
-                type="button"
-                onClick={toggleSidebar}
-                aria-label={sidebarCollapsed ? "Expand menu" : "Collapse menu"}
-                title={sidebarCollapsed ? "Expand menu" : "Collapse menu"}
-                className="hidden md:flex neo-icon-btn h-9 w-9 rounded-xl items-center justify-center shrink-0"
-              >
-                {sidebarCollapsed ? (
-                  <Menu className="h-4 w-4" />
-                ) : (
-                  <PanelLeftClose className="h-4 w-4" />
-                )}
-              </button>
-
-              <h1 className="text-base md:text-lg font-bold text-[var(--neo-ink)] tracking-tight truncate">
-                {pageTitle}
-              </h1>
+        {/* Flat Top Navigation Bar */}
+        <header className="h-14 shrink-0 border-b border-border/50 px-4 md:px-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="md:hidden">
+              <MobileMenu onLogout={handleLogout} userInfo={userInfo} />
             </div>
 
-            {/* Quick actions + profile */}
-            <div className="flex items-center gap-2">
-              <Link
-                to="/translate"
-                className="neo-btn hidden sm:flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium"
-                title="Translator"
-              >
-                <Languages className="h-4 w-4 text-[var(--neo-accent)]" />
-                <span className="hidden lg:inline">Translate</span>
-              </Link>
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              aria-label={sidebarCollapsed ? "Expand menu" : "Collapse menu"}
+              title={sidebarCollapsed ? "Expand menu" : "Collapse menu"}
+              className="hidden md:flex h-9 w-9 rounded-xl items-center justify-center text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors shrink-0"
+            >
+              {sidebarCollapsed ? (
+                <Menu className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
+            </button>
 
-              <Link
-                to="/practice"
-                className="neo-btn hidden sm:flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium"
-                title="Practice (SRS)"
-              >
-                <GraduationCap className="h-4 w-4 text-[var(--neo-accent)]" />
-                <span className="hidden lg:inline">Practice</span>
-              </Link>
+            <h1 className="text-base md:text-lg font-bold text-[var(--neo-ink)] tracking-tight truncate">
+              {pageTitle}
+            </h1>
+          </div>
 
-              <Link
-                to="/save"
-                className="neo-btn hidden sm:flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium"
-                title="Save Personal Word"
-              >
-                <BookMarked className="h-4 w-4 text-[var(--neo-accent)]" />
-                <span className="hidden lg:inline">Save Word</span>
-              </Link>
+          <div className="flex items-center gap-1.5">
+            <Link
+              to="/translate"
+              className="hidden sm:flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+              title="Translator"
+            >
+              <Languages className="h-4 w-4 text-[var(--neo-accent)]" />
+              <span className="hidden lg:inline">Translate</span>
+            </Link>
 
-              <Link
-                to="/home"
-                className="neo-raised-sm rounded-full p-0.5 ml-1"
-                title={userInfo?.username || "Profile"}
-              >
-                <Avatar className="h-8 w-8">
-                  <AvatarImage
-                    src={
-                      userInfo?.imageUrl ||
-                      `https://api.dicebear.com/7.x/fun-emoji/svg?seed=${userInfo?.username}`
-                    }
-                    alt={userInfo?.username}
-                  />
-                  <AvatarFallback className="text-xs font-bold">
-                    {userInfo?.username?.charAt(0)?.toUpperCase() || "U"}
-                  </AvatarFallback>
-                </Avatar>
-              </Link>
-            </div>
-          </header>
-        </div>
+            <Link
+              to="/practice"
+              className="hidden sm:flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+              title="Practice (SRS)"
+            >
+              <GraduationCap className="h-4 w-4 text-[var(--neo-accent)]" />
+              <span className="hidden lg:inline">Practice</span>
+            </Link>
 
-        <main className="flex-1 px-4 md:px-6 pb-6 pt-2 overflow-y-auto scrollbar-hide">
+            <Link
+              to="/save"
+              className="hidden sm:flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+              title="Save Personal Word"
+            >
+              <BookMarked className="h-4 w-4 text-[var(--neo-accent)]" />
+              <span className="hidden lg:inline">Save Word</span>
+            </Link>
+
+            <Link
+              to="/home"
+              className="ml-1 rounded-full ring-1 ring-border/70 hover:ring-[var(--neo-accent)] transition-all"
+              title={userInfo?.username || "Profile"}
+            >
+              <Avatar className="h-8 w-8">
+                <AvatarImage
+                  src={
+                    userInfo?.imageUrl ||
+                    `https://api.dicebear.com/7.x/fun-emoji/svg?seed=${userInfo?.username}`
+                  }
+                  alt={userInfo?.username}
+                />
+                <AvatarFallback className="text-xs font-bold">
+                  {userInfo?.username?.charAt(0)?.toUpperCase() || "U"}
+                </AvatarFallback>
+              </Avatar>
+            </Link>
+          </div>
+        </header>
+
+        <main className="flex-1 px-4 md:px-6 py-5 overflow-y-auto scrollbar-hide">
           <Outlet />
         </main>
       </div>

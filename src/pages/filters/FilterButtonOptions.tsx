@@ -1,5 +1,4 @@
 import React from "react";
-import { Button } from "@/components/ui/button";
 import { BookOpen, Search, Book, PenSquare } from "lucide-react";
 
 type FilterType = "language" | "category" | "description" | "example";
@@ -10,32 +9,34 @@ interface Props {
 }
 
 const options: { label: string; icon: typeof BookOpen; type: FilterType }[] = [
-  { label: "Word Language", icon: BookOpen, type: "language" },
-  { label: "Word Categories", icon: Search, type: "category" },
-  { label: "Word Description", icon: Book, type: "description" },
-  { label: "Word Example", icon: PenSquare, type: "example" },
+  { label: "Language", icon: BookOpen, type: "language" },
+  { label: "Categories", icon: Search, type: "category" },
+  { label: "Description", icon: Book, type: "description" },
+  { label: "Example", icon: PenSquare, type: "example" },
 ];
 
 const FilterButtonOptions: React.FC<Props> = ({ activeFilter, onFilterChange }) => {
   return (
-    <>
-      <h2 className="text-xl font-semibold text-[#1B3B48] dark:text-white mb-4">Search & Filter</h2>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        {options.map((item) => (
-          <Button
+    <div className="flex flex-wrap items-center justify-center gap-2.5 mb-6">
+      {options.map((item) => {
+        const isActive = activeFilter === item.type;
+        return (
+          <button
             key={item.type}
-            variant="outline"
-            className={`h-20 w-full flex flex-col items-center justify-center rounded-2xl shadow-lg transition-colors duration-200 ${
-              activeFilter === item.type ? "bg-[#B5CFD4] text-[#1B3B48]" : "bg-[#D9E6E9] text-[#1B3B48]"
-            }`}
+            type="button"
             onClick={() => onFilterChange(item.type)}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-150 ${
+              isActive
+                ? "neo-inset-sm text-[var(--neo-accent)] font-semibold"
+                : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5"
+            }`}
           >
-            <item.icon className="w-8 h-8 mb-2 text-[#1B3B48]" />
-            <span className="text-center text-sm text-[#1B3B48]">{item.label}</span>
-          </Button>
-        ))}
-      </div>
-    </>
+            <item.icon className="w-4 h-4 shrink-0" />
+            <span>{item.label}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 };
 

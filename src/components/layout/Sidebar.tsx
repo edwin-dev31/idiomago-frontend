@@ -72,12 +72,12 @@ const Sidebar: React.FC<SidebarProps> = ({
         title={label}
         aria-label={label}
         onClick={() => navigate(path)}
-        className={`w-full flex items-center rounded-2xl text-sm font-medium transition-all duration-200 ${
-          collapsed ? "justify-center h-10 px-0" : "justify-between px-3.5 py-2.5"
+        className={`w-full flex items-center rounded-xl text-sm font-medium transition-all duration-150 ${
+          collapsed ? "justify-center h-10 px-0" : "justify-between px-3 py-2"
         } ${
           isActive
             ? "neo-inset-sm text-[var(--neo-accent)] font-semibold"
-            : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:shadow-[3px_3px_7px_var(--neo-shadow-dark),-2px_-2px_6px_var(--neo-shadow-light)]"
+            : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5"
         }`}
       >
         <span className="flex items-center gap-3 min-w-0">
@@ -90,7 +90,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         </span>
 
         {!collapsed && badge && (
-          <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--neo-accent)]/12 text-[var(--neo-accent)]">
+          <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--neo-accent)]/10 text-[var(--neo-accent)]">
             {badge}
           </span>
         )}
@@ -100,22 +100,29 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <div
-      className={`neo-raised w-full h-full rounded-3xl flex flex-col justify-between transition-all duration-300 ${
-        collapsed ? "p-2.5" : "p-4"
+      className={`w-full h-full flex flex-col justify-between transition-all duration-300 ${
+        collapsed ? "px-2.5 py-4" : "px-3.5 py-4"
       }`}
     >
       <div className="flex flex-col flex-1 min-h-0">
         <div
-          className={`flex items-center justify-center py-1.5 ${
-            collapsed ? "mb-3" : "mb-4"
+          className={`flex items-center justify-center py-1 ${
+            collapsed ? "mb-4" : "mb-5"
           }`}
         >
           {collapsed ? (
-            <img
-              src="/icon.svg"
-              alt="IdiomaGo"
-              className="w-9 h-9 object-contain"
-            />
+            <>
+              <img
+                src="/idiomago-white.svg"
+                alt="IdiomaGo"
+                className="w-9 h-9 object-contain dark:hidden"
+              />
+              <img
+                src="/idiomago-dark.svg"
+                alt="IdiomaGo"
+                className="w-9 h-9 object-contain hidden dark:block"
+              />
+            </>
           ) : (
             <>
               <img
@@ -132,9 +139,9 @@ const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
 
-        <nav className="flex-1 overflow-y-auto scrollbar-hide px-0.5 py-1 space-y-1.5">
+        <nav className="flex-1 overflow-y-auto scrollbar-hide space-y-1">
           {!collapsed && (
-            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-[var(--neo-ink-muted)]/75">
+            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-[var(--neo-ink-muted)]/70">
               Learn
             </p>
           )}
@@ -145,7 +152,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {!collapsed && (
-            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-[var(--neo-ink-muted)]/75">
+            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-[var(--neo-ink-muted)]/70">
               Community
             </p>
           )}
@@ -153,8 +160,8 @@ const Sidebar: React.FC<SidebarProps> = ({
         </nav>
       </div>
 
-      <div className="pt-3 space-y-2">
-        <Separator className="my-1.5 opacity-40" />
+      <div className="pt-3 space-y-1">
+        <Separator className="mb-2 opacity-40" />
         <ThemeToggle isLoggedIn={isLoggedIn} compact={collapsed} />
         <UserUpdateTrigger userInfo={userInfo} collapsed={collapsed} />
         <button
@@ -162,8 +169,8 @@ const Sidebar: React.FC<SidebarProps> = ({
           title="Logout"
           aria-label="Logout"
           onClick={onLogout}
-          className={`neo-btn w-full flex items-center rounded-2xl text-sm font-medium text-rose-600 dark:text-rose-400 ${
-            collapsed ? "justify-center h-10 px-0" : "gap-3 px-4 py-2.5"
+          className={`w-full flex items-center rounded-xl text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors ${
+            collapsed ? "justify-center h-9 px-0" : "gap-3 px-3 py-2"
           }`}
         >
           <LogOut className="h-4 w-4 shrink-0" />

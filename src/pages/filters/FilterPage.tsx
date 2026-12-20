@@ -1,5 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
-import FilterHeader from "./FilterHeader";
+import React, { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import WordCardPaginator from "@/components/wordCard/WordCardPaginator";
 import { Button } from "@/components/ui/button";
@@ -171,8 +170,7 @@ const handleChangeImage = async (wordTranslationId: number) => {
   }, [selectedCategory]);
 
   return (
-    <div className="p-6">
-      <FilterHeader />
+    <div className="py-2">
       <FilterButtonOptions
         onFilterChange={(type) => {
         setFilterType(type);
@@ -234,7 +232,7 @@ const handleChangeImage = async (wordTranslationId: number) => {
             />
 
             <Button
-              className="bg-[#1B3B48] text-white px-6 py-2 rounded-full"
+              className="px-6 rounded-2xl"
               onClick={() => {
                 if (inputDraft.trim() !== "") {
                   setInputValue(inputDraft);

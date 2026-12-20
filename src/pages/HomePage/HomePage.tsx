@@ -41,22 +41,20 @@ const HomePage: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-[60vh]">
-        <div className="neo-raised px-8 py-4 rounded-2xl">
-          <p className="text-lg font-medium text-[var(--neo-ink-muted)] animate-pulse">
-            Loading...
-          </p>
-        </div>
+        <p className="text-base font-medium text-[var(--neo-ink-muted)] animate-pulse">
+          Loading...
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-[82vh] flex items-center justify-center px-4 py-8 md:px-10">
-      <div className="neo-raised w-full max-w-5xl rounded-[2rem] p-8 md:p-14 grid grid-cols-1 md:grid-cols-2 items-center gap-10">
-        <div className="flex flex-col items-center text-center gap-5 w-full">
-          <div className="flex flex-col items-center gap-4">
-            <div className="neo-raised rounded-full p-2.5">
-              <Avatar className="w-36 h-36 md:w-40 md:h-40">
+    <div className="min-h-[78vh] flex items-center justify-center px-4 py-8 md:px-10">
+      <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 items-center gap-12">
+        <div className="flex flex-col items-center md:items-start text-center md:text-left gap-5 w-full">
+          <div className="flex flex-col items-center md:items-start gap-3">
+            <div className="neo-raised rounded-full p-2">
+              <Avatar className="w-32 h-32 md:w-36 md:h-36">
                 <AvatarImage
                   src={
                     imageSrc ||
@@ -79,17 +77,17 @@ const HomePage: React.FC = () => {
               onChange={handleFileChange}
             />
 
-            <div className="flex flex-wrap justify-center gap-2.5">
-              <Button onClick={openFileDialog} variant="outline" size="sm" className="rounded-xl">
-                Select Image
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={openFileDialog} variant="ghost" size="sm" className="rounded-xl text-xs">
+                Change avatar
               </Button>
               {file && (
-                <Button onClick={handleSubmit} disabled={uploading} size="sm" className="rounded-xl">
+                <Button onClick={handleSubmit} disabled={uploading} size="sm" className="rounded-xl text-xs">
                   {uploading ? "Uploading..." : "Upload"}
                 </Button>
               )}
               {imageSrc && (
-                <Button variant="ghost" size="sm" onClick={clear} className="rounded-xl">
+                <Button variant="ghost" size="sm" onClick={clear} className="rounded-xl text-xs">
                   Cancel
                 </Button>
               )}
@@ -104,7 +102,7 @@ const HomePage: React.FC = () => {
             Welcome back! Ready to continue your journey of learning new words and mastering languages?
           </p>
 
-          <div className="flex flex-wrap gap-4 pt-2 justify-center">
+          <div className="flex flex-wrap gap-3.5 pt-2">
             <Link to="/dashboard">
               <Button size="lg" className="rounded-2xl px-6 flex items-center gap-2.5">
                 <FaRocket /> Start Learning
@@ -120,13 +118,11 @@ const HomePage: React.FC = () => {
         </div>
 
         <div className="hidden md:flex items-center justify-center">
-          <div className="neo-inset rounded-[2rem] p-10 flex items-center justify-center w-full max-w-sm">
-            <img
-              src={isDark ? "/idiomago-dark.svg" : "/idiomago-white.svg"}
-              alt="IdiomaGo Logo"
-              className="w-full max-w-[320px] h-auto drop-shadow-md"
-            />
-          </div>
+          <img
+            src={isDark ? "/idiomago-dark.svg" : "/idiomago-white.svg"}
+            alt="IdiomaGo Logo"
+            className="w-full max-w-[360px] h-auto"
+          />
         </div>
       </div>
     </div>

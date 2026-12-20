@@ -1,6 +1,5 @@
 import React from "react";
 import { Moon, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/ThemeProvider";
 
 interface ThemeToggleProps {
@@ -23,27 +22,30 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({ compact = false }) => {
         title={isDark ? "Switch to light mode" : "Switch to dark mode"}
         aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
         onClick={() => setTheme(isDark ? "light" : "dark")}
-        className="neo-icon-btn h-10 w-full max-w-[44px] mx-auto rounded-2xl flex items-center justify-center"
+        className="w-full h-9 rounded-xl flex items-center justify-center text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
       >
-        {isDark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-sky-700" />}
+        {isDark ? (
+          <Sun className="h-4 w-4 text-amber-400" />
+        ) : (
+          <Moon className="h-4 w-4 text-sky-700" />
+        )}
       </button>
     );
   }
 
   return (
-    <Button
+    <button
       type="button"
-      variant="ghost"
-      className="neo-btn w-full justify-start rounded-2xl px-4 py-2.5 text-sm font-medium"
       onClick={() => setTheme(isDark ? "light" : "dark")}
+      className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
     >
       {isDark ? (
-        <Sun className="mr-3 h-4 w-4 text-amber-400" />
+        <Sun className="h-4 w-4 text-amber-400 shrink-0" />
       ) : (
-        <Moon className="mr-3 h-4 w-4 text-sky-700" />
+        <Moon className="h-4 w-4 text-sky-700 shrink-0" />
       )}
-      {isDark ? "Light Mode" : "Dark Mode"}
-    </Button>
+      <span>{isDark ? "Light Mode" : "Dark Mode"}</span>
+    </button>
   );
 };
 

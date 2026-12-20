@@ -18,12 +18,12 @@ const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
 }) => {
   return (
     <div className="min-h-[72vh] flex items-center justify-center px-4 py-10">
-      <div className="neo-raised w-full max-w-lg rounded-[2rem] p-8 md:p-10 text-center flex flex-col items-center gap-5">
-        <div className="neo-inset h-16 w-16 rounded-2xl flex items-center justify-center text-[var(--neo-accent)]">
-          <Icon className="h-8 w-8" />
+      <div className="neo-raised w-full max-w-lg rounded-3xl p-8 md:p-10 text-center flex flex-col items-center gap-5">
+        <div className="h-14 w-14 rounded-2xl bg-[var(--neo-accent)]/10 flex items-center justify-center text-[var(--neo-accent)]">
+          <Icon className="h-7 w-7" />
         </div>
 
-        <span className="neo-raised-sm inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold text-[var(--neo-accent)]">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--neo-accent)]/10 text-[var(--neo-accent)]">
           <Sparkles className="h-3.5 w-3.5" />
           {phaseLabel}
         </span>
@@ -39,9 +39,9 @@ const ComingSoonPage: React.FC<ComingSoonPageProps> = ({
 
         <div className="pt-2">
           <Link to="/dashboard">
-            <Button variant="outline" className="rounded-2xl px-5">
+            <Button variant="ghost" className="rounded-xl px-4 text-[var(--neo-accent)]">
               <ArrowLeft className="h-4 w-4 mr-1" />
-              Volver al Dashboard
+              Volver a Explorar
             </Button>
           </Link>
         </div>
