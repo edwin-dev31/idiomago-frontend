@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -23,6 +24,7 @@ const UserUpdateModal: React.FC<Props> = ({ open, onClose, userInfo }) => {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (userInfo) {
@@ -119,12 +121,27 @@ const UserUpdateModal: React.FC<Props> = ({ open, onClose, userInfo }) => {
             <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
               New Password
             </label>
-            <Input
-              placeholder="Leave blank to keep current"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <div className="relative">
+              <Input
+                placeholder="Leave blank to keep current"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="pr-11"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] transition-colors"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </div>
 
           <Button onClick={handleUpdate} size="lg" className="w-full rounded-2xl mt-2">

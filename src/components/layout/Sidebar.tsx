@@ -17,7 +17,6 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { useLocation, useNavigate } from "react-router-dom";
 import ThemeToggle from "@/components/layout/ThemeToggle";
-import UserUpdateTrigger from "./UserUpdateTrigger";
 import { User } from "@/types";
 
 interface SidebarProps {
@@ -163,7 +162,6 @@ const Sidebar: React.FC<SidebarProps> = ({
       <div className="pt-3 space-y-1">
         <Separator className="mb-2 opacity-40" />
         <ThemeToggle isLoggedIn={isLoggedIn} compact={collapsed} />
-        <UserUpdateTrigger userInfo={userInfo} collapsed={collapsed} />
         <button
           type="button"
           title="Logout"

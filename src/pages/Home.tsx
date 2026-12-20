@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Outlet, useLocation, useNavigate, Link } from "react-router-dom";
 import { Menu, PanelLeftClose, Languages, GraduationCap, BookMarked } from "lucide-react";
 import Sidebar from "@/components/layout/Sidebar";
+import UserUpdateModal from "@/components/layout/UserUpdateModal";
 import Login from "@/pages/OAuth/LoginPage";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { useUserInfo } from "@/lib/hooks/Users/useUserInfo";
@@ -31,6 +32,7 @@ const Home: React.FC = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
     return localStorage.getItem("sidebar-collapsed") === "true";
   });
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
   const { user: userInfo } = useUserInfo();
 
   const toggleSidebar = () => {
@@ -135,10 +137,12 @@ const Home: React.FC = () => {
               <span className="hidden lg:inline">Save Word</span>
             </Link>
 
-            <Link
-              to="/home"
-              className="ml-1 rounded-full ring-1 ring-border/70 hover:ring-[var(--neo-accent)] transition-all"
-              title={userInfo?.username || "Profile"}
+            <button
+              type="button"
+              onClick={() => setProfileModalOpen(true)}
+              className="ml-1 rounded-full ring-1 ring-border/70 hover:ring-[var(--neo-accent)] transition-all cursor-pointer"
+              title={userInfo?.username ? `${userInfo.username} · Edit profile` : "Edit profile"}
+              aria-label="Edit profile"
             >
               <Avatar className="h-8 w-8">
                 <AvatarImage
@@ -152,7 +156,7 @@ const Home: React.FC = () => {
                   {userInfo?.username?.charAt(0)?.toUpperCase() || "U"}
                 </AvatarFallback>
               </Avatar>
-            </Link>
+            </button>
           </div>
         </header>
 
@@ -160,6 +164,12 @@ const Home: React.FC = () => {
           <Outlet />
         </main>
       </div>
+
+      <UserUpdateModal
+        open={profileModalOpen}
+        onClose={() => setProfileModalOpen(false)}
+        userInfo={userInfo}
+      />
     </div>
   );
 };
