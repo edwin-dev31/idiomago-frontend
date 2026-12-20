@@ -13,7 +13,6 @@ import toast from "react-hot-toast";
 import { Download, ClipboardCopy } from "lucide-react";
 import WordCard from "./WordCard";
 import { Word } from "@/types";
-import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 interface Props {
   word: Word;
@@ -78,9 +77,7 @@ const WordShareModal: React.FC<Props> = ({ word, onClose, open }) => {
 
 
       <DialogContent className="neo-raised border border-border max-w-xs mx-auto p-5 md:p-6 md:max-w-4xl rounded-3xl">
-        <DialogTitle>
-          <VisuallyHidden>Share Word</VisuallyHidden>
-        </DialogTitle>
+        <DialogTitle className="sr-only">Share Word</DialogTitle>
 
         <div className="flex flex-col md:flex-row gap-4 md:gap-8">
           <div className="flex-1 flex items-center justify-center">
