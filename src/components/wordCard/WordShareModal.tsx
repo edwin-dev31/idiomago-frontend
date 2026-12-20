@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import html2canvas from "html2canvas";
 import { saveAs } from "file-saver";
 import {
@@ -77,7 +77,7 @@ const WordShareModal: React.FC<Props> = ({ word, onClose, open }) => {
 
 
 
-      <DialogContent className="max-w-xs mx-auto p-4 md:p-6 md:max-w-4xl">
+      <DialogContent className="neo-raised border border-border max-w-xs mx-auto p-5 md:p-6 md:max-w-4xl rounded-3xl">
         <DialogTitle>
           <VisuallyHidden>Share Word</VisuallyHidden>
         </DialogTitle>
@@ -114,7 +114,7 @@ const WordShareModal: React.FC<Props> = ({ word, onClose, open }) => {
           </div>
 
           <div className="w-full md:w-[260px] flex flex-col justify-center gap-4">
-            <h2 className="text-2xl font-bold text-blue-900 text-center dark:text-white">Save word</h2>
+            <h2 className="text-2xl font-bold text-[var(--neo-ink)] text-center">Share word</h2>
 
             <div>
               <Label>Nombre del archivo</Label>

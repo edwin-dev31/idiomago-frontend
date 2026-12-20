@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Outlet, useLocation, useNavigate, Link } from "react-router-dom";
 import { Menu, PanelLeftClose, Languages, GraduationCap, BookMarked } from "lucide-react";
 import Sidebar from "@/components/layout/Sidebar";
-import { Toaster } from "@/components/ui/toaster";
 import Login from "@/pages/OAuth/LoginPage";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { useUserInfo } from "@/lib/hooks/Users/useUserInfo";
@@ -161,8 +160,6 @@ const Home: React.FC = () => {
           <Outlet />
         </main>
       </div>
-
-      <Toaster />
     </div>
   );
 };

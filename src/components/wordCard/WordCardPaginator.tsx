@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import WordCard from "./WordCard";
 import { Word } from "@/types";
 import { motion } from "framer-motion";
@@ -43,41 +43,38 @@ const WordCardPaginator: React.FC<WordCardPaginatorProps> = ({
   };
 
   const updateWordInState = (updatedWord: Word) => {
-  setWords((prev) =>
-    prev.map((w) =>
-      w.wordTranslationId === updatedWord.wordTranslationId ? updatedWord : w
-    )
-  );
-};
-
+    setWords((prev) =>
+      prev.map((w) =>
+        w.wordTranslationId === updatedWord.wordTranslationId ? updatedWord : w
+      )
+    );
+  };
 
   const getPageNumbers = () => {
-    const pages = [];
+    const pages: (number | string)[] = [];
     const maxPagesToShow = 5;
 
     if (totalPages <= maxPagesToShow) {
       for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else if (currentPage <= 3) {
+      pages.push(1, 2, 3, 4, "...", totalPages);
+    } else if (currentPage >= totalPages - 2) {
+      pages.push(1, "...", totalPages - 3, totalPages - 2, totalPages - 1, totalPages);
     } else {
-      if (currentPage <= 3) {
-        pages.push(1, 2, 3, 4, "...", totalPages);
-      } else if (currentPage >= totalPages - 2) {
-        pages.push(1, "...", totalPages - 3, totalPages - 2, totalPages - 1, totalPages);
-      } else {
-        pages.push(1, "...", currentPage - 1, currentPage, currentPage + 1, "...", totalPages);
-      }
+      pages.push(1, "...", currentPage - 1, currentPage, currentPage + 1, "...", totalPages);
     }
     return pages;
   };
 
   return (
     <div className="flex flex-col items-center gap-6">
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 w-full">
         {visibleWords.map((word, index) => (
           <motion.div
             key={word.wordTranslationId}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.05 }}
+            transition={{ delay: index * 0.04 }}
           >
             <WordCard
               word={word}
@@ -85,9 +82,8 @@ const WordCardPaginator: React.FC<WordCardPaginatorProps> = ({
                 onFavoriteToggle(word.wordTranslationId, word.isFavorite)
               }
               onChangeImage={() => onChangeImage(word.wordTranslationId)}
-              onDelete={() => removeWordFromState(word.wordTranslationId)} 
+              onDelete={() => removeWordFromState(word.wordTranslationId)}
               onUpdate={(updated: Word) => updateWordInState(updated)}
-
               width={cardWidth}
               height={cardHeight}
             />
@@ -95,42 +91,46 @@ const WordCardPaginator: React.FC<WordCardPaginatorProps> = ({
         ))}
       </div>
 
-      {/* Pagination */}
-      <div className="flex items-center justify-center gap-2 mt-6">
-        <button
-          className="px-3 py-1 text-sm text-white bg-[#1B3B48] dark:bg-white dark:text-black rounded disabled:opacity-30"
-          onClick={() => handlePageChange(currentPage - 1)}
-          disabled={currentPage === 1}
-        >
-          Previous
-        </button>
-
-        {getPageNumbers().map((page, index) => (
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-1.5 mt-4">
           <button
-            key={index}
-            className={cn(
-              "px-3 py-1 text-sm rounded dark:text-white",
-              page === "..."
-                ? "text-gray-400 cursor-default"
-                : page === currentPage
-                ? "bg-[#1B3B48] text-white dark:bg-white dark:text-black"
-                : "text-[#1B3B48] hover:bg-[#1B3B48]/10"
-            )}
-            onClick={() => typeof page === "number" && handlePageChange(page)}
-            disabled={page === "..."}
+            type="button"
+            className="neo-btn px-3.5 py-1.5 text-xs font-medium rounded-xl disabled:opacity-40"
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage === 1}
           >
-            {page}
+            Previous
           </button>
-        ))}
 
-        <button
-          className="px-3 py-1 text-sm text-white bg-[#1B3B48] dark:bg-white dark:text-black rounded disabled:opacity-30"
-          onClick={() => handlePageChange(currentPage + 1)}
-          disabled={currentPage === totalPages}
-        >
-          Next
-        </button>
-      </div>
+          {getPageNumbers().map((page, index) => (
+            <button
+              key={index}
+              type="button"
+              className={cn(
+                "min-w-[34px] h-8 px-2.5 text-xs font-medium rounded-xl transition-colors",
+                page === "..."
+                  ? "text-[var(--neo-ink-muted)] cursor-default"
+                  : page === currentPage
+                  ? "neo-inset-sm text-[var(--neo-accent)] font-semibold"
+                  : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5"
+              )}
+              onClick={() => typeof page === "number" && handlePageChange(page)}
+              disabled={page === "..."}
+            >
+              {page}
+            </button>
+          ))}
+
+          <button
+            type="button"
+            className="neo-btn px-3.5 py-1.5 text-xs font-medium rounded-xl disabled:opacity-40"
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={currentPage === totalPages}
+          >
+            Next
+          </button>
+        </div>
+      )}
     </div>
   );
 };

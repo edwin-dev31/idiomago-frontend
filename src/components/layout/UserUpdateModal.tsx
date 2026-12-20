@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -42,7 +42,6 @@ const UserUpdateModal: React.FC<Props> = ({ open, onClose, userInfo }) => {
     const trimmedEmail = email.trim();
     const trimmedPassword = password.trim();
 
-    // Username validation
     if (trimmedUsername && trimmedUsername !== userInfo?.username) {
       if (trimmedUsername.length < 3 || trimmedUsername.length > 20) {
         toast.error("Username must be between 3 and 20 characters");
@@ -51,7 +50,6 @@ const UserUpdateModal: React.FC<Props> = ({ open, onClose, userInfo }) => {
       payload.username = trimmedUsername;
     }
 
-    // Email validation
     if (trimmedEmail && trimmedEmail !== userInfo?.email) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(trimmedEmail)) {
@@ -61,7 +59,6 @@ const UserUpdateModal: React.FC<Props> = ({ open, onClose, userInfo }) => {
       payload.email = trimmedEmail;
     }
 
-    // Password validation
     if (trimmedPassword) {
       if (trimmedPassword.length < 6) {
         toast.error("Password must be at least 6 characters");
@@ -70,7 +67,6 @@ const UserUpdateModal: React.FC<Props> = ({ open, onClose, userInfo }) => {
       payload.password = trimmedPassword;
     }
 
-    // No changes
     if (Object.keys(payload).length === 0) {
       toast("No changes made");
       return;
@@ -88,50 +84,50 @@ const UserUpdateModal: React.FC<Props> = ({ open, onClose, userInfo }) => {
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="border bg-white p-6 rounded-xl shadow-md dark:bg-[#1A1A1A] dark:border-gray-900 max-w-xs mx-auto md:max-w-lg">
+      <DialogContent className="neo-raised border border-border p-6 rounded-3xl max-w-sm mx-auto md:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold text-center text-blue-900 dark:text-white">
+          <DialogTitle className="text-xl font-bold text-center text-[var(--neo-ink)]">
             Update Profile
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-3">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
-            <label className="text-sm self-center text-blue-900 dark:text-white">Username</label>
+        <div className="space-y-4 pt-2">
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+              Username
+            </label>
             <Input
               placeholder="Username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="text-sm"
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
-            <label className="text-sm self-center text-blue-900 dark:text-white">Email</label>
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+              Email
+            </label>
             <Input
               placeholder="Email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="text-sm"
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
-            <label className="text-sm self-center text-blue-900 dark:text-white">Password</label>
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+              New Password
+            </label>
             <Input
-              placeholder="Password"
+              placeholder="Leave blank to keep current"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="text-sm"
             />
           </div>
 
-          <Button
-            onClick={handleUpdate}
-            className="w-full bg-[#1B3B48] text-white rounded-full py-2 mb-2 hover:bg-[#162f39] dark:hover:bg-[#10242e]"
-          >
+          <Button onClick={handleUpdate} size="lg" className="w-full rounded-2xl mt-2">
             Save Changes
           </Button>
         </div>

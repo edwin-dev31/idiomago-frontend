@@ -16,18 +16,22 @@ const WordCardFooterInfo: React.FC<FooterInfoProps> = ({
   postedAt,
 }) => {
   return (
-    <div className="flex items-center gap-3">
-      <Avatar className="h-9 w-9">
+    <div className="flex items-center gap-2.5 min-w-0">
+      <Avatar className="h-8 w-8 shrink-0">
         <AvatarImage src={imageUrl} alt={username} />
-        <AvatarFallback>{username[0]}</AvatarFallback>
+        <AvatarFallback className="text-xs font-semibold">
+          {username?.[0]?.toUpperCase() || "U"}
+        </AvatarFallback>
       </Avatar>
 
-      <div className="flex flex-col justify-center text-xs leading-tight text-gray-600 dark:text-gray-400">
-        <span className="text-sm font-semibold text-blue-900 dark:text-gray-600">{username}</span>
-        <div className="flex flex-col sm:flex-row sm:items-center gap-0 sm:gap-1">
-          <Globe className="w-3.5 h-3.5 inline-block mr-1" />
+      <div className="flex flex-col justify-center text-xs leading-tight text-[var(--neo-ink-muted)] min-w-0">
+        <span className="text-xs font-semibold text-[var(--neo-ink)] truncate">
+          {username}
+        </span>
+        <div className="flex items-center gap-1 text-[11px] text-[var(--neo-ink-muted)] truncate">
+          <Globe className="w-3 h-3 shrink-0" />
           <span>{language.toUpperCase()}</span>
-          <span className="mt-1 sm:mt-0">· {postedAt}</span>
+          <span>· {postedAt}</span>
         </div>
       </div>
     </div>
