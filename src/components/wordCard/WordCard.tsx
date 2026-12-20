@@ -113,25 +113,15 @@ const WordCard: React.FC<WordCardProps> = ({
             </button>
           </div>
 
-          <div className="space-y-3">
-            <div className="neo-inset-sm rounded-2xl p-3.5">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-accent)] mb-1">
-                Description
-              </h4>
-              <p className="text-[var(--neo-ink)] text-sm leading-relaxed">
-                {word.translatedDescription}
-              </p>
-            </div>
+          <div className="space-y-2.5 pt-1">
+            <p className="text-[var(--neo-ink)] text-sm leading-relaxed">
+              {word.translatedDescription}
+            </p>
 
             {word.translatedExample && (
-              <div className="neo-inset-sm rounded-2xl p-3.5">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] mb-1">
-                  Example
-                </h4>
-                <p className="text-[var(--neo-ink-muted)] italic text-xs md:text-sm leading-relaxed">
-                  &ldquo;{word.translatedExample}&rdquo;
-                </p>
-              </div>
+              <p className="text-[var(--neo-ink-muted)] italic text-xs md:text-sm leading-relaxed border-l-2 border-[var(--neo-accent)]/40 pl-3">
+                &ldquo;{word.translatedExample}&rdquo;
+              </p>
             )}
           </div>
         </div>
