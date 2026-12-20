@@ -1,8 +1,7 @@
-import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
 import Sidebar from "./Sidebar";
-import { User } from "@/types/user";
+import { User } from "@/types";
 
 interface MobileMenuProps {
   onLogout: () => void;
@@ -13,11 +12,18 @@ export function MobileMenu({ onLogout, userInfo }: MobileMenuProps) {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="outline" size="icon">
-          <Menu />
-        </Button>
+        <button
+          type="button"
+          aria-label="Open menu"
+          className="neo-icon-btn h-10 w-10 rounded-xl flex items-center justify-center"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-3/4 p-0 bg-[#1B3B48] dark:bg-background">
+      <SheetContent
+        side="left"
+        className="w-[82%] max-w-xs p-3 neo-surface border-none"
+      >
         <Sidebar onLogout={onLogout} userInfo={userInfo} />
       </SheetContent>
     </Sheet>

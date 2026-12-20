@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useUpdateUserInfo } from "@/lib/hooks/Users/useUpdateUserInfo";
 import { toast } from "react-hot-toast";
-import { User } from "@/types/user";
+import { User } from "@/types";
 
 interface Props {
   open: boolean;

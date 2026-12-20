@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import WordCard from "./WordCard";
-import { Word } from "@/types/WordView";
+import { Word } from "@/types";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 

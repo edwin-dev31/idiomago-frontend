@@ -1,6 +1,6 @@
-import { apiRoutes } from "@/lib/constants/apiRoutes";
+﻿import { apiRoutes } from "@/lib/constants/apiRoutes";
 import { useWordFilter } from "@/lib/hooks/Filters/useWordFilter";
-import { Word } from "@/types/WordView";
+import { Word } from "@/types";
 
 export function useFilterByLanguage() {
   const { filterMultiple } = useWordFilter();

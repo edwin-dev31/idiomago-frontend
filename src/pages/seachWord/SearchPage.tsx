@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import SaveMultipleWordForm from "@/components/layout/SaveMultipleWordForm";
-import { Word } from "@/types/WordView";
+import { Word } from "@/types";
 import { useSearchWords } from "@/lib/hooks/Search/useSearchWords";
 import { FlashCardNavigation } from "@/pages/seachWord/flashcard/FlashCardNavigation";
 import WordCard from "@/components/wordCard/WordCard";
@@ -70,7 +70,7 @@ const SearchPage: React.FC = () => {
       <div className="flex flex-col items-center min-h-[80vh] p-4">
 
         <div className="w-full max-w-7xl flex flex-col md:flex-row md:items-start justify-center gap-4 md:gap-8 mt-6">
-          <div className="w-full md:w-[450px] bg-white rounded-xl shadow-md border p-4">
+          <div className="neo-raised w-full md:w-[450px] rounded-3xl p-6">
             <SaveMultipleWordForm onSearch={handleSaveMultiple} />
           </div>
 

@@ -1,12 +1,12 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import SingleSelector from "@/components/layout/SingleSelector";
 import { useLanguages } from "@/lib/hooks/Languages/useLanguages";
 import { toast } from "react-hot-toast";
-import { SaveSingleWordDTO } from "@/types/SaveSingleWordDTO";
-import { Visibility } from "@/types/Visibility";
+import { SaveSingleWordDTO } from "@/types";
+import { Visibility } from "@/types";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import CategorySelectorWithCreate from "./CategorySelectorWithCreate";
 interface Props {

@@ -1,8 +1,8 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { javaAPI } from "@/lib/axios";
 import { apiRoutes } from "@/lib/constants/apiRoutes";
-import { Word } from "@/types/WordView";
-import { SaveSingleWordDTO } from "@/types/SaveSingleWordDTO";
+import { Word } from "@/types";
+import { SaveSingleWordDTO } from "@/types";
 import { useAuthStorage } from "@/lib/hooks/useAuthStorage";
 import { getFavorites } from "@/lib/hooks/Favorites/useFavoriteActions";
 import toast from "react-hot-toast";
@@ -67,8 +67,8 @@ export function useSearchWords() {
         getFavorites(),
       ]);
 
-      console.log("wordRes.data →", wordRes.data);
-      console.log("Array.isArray →", Array.isArray(wordRes.data));
+      console.log("wordRes.data â†’", wordRes.data);
+      console.log("Array.isArray â†’", Array.isArray(wordRes.data));
 
       const enriched = enrichWithFavorites(wordRes.data, favoriteIds);
       setResults(enriched);

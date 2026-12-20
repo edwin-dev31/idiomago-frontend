@@ -1,6 +1,6 @@
-// src/lib/hooks/Words/useEditModal.ts
+﻿// src/lib/hooks/Words/useEditModal.ts
 import { useState, useEffect } from "react";
-import { Word } from "@/types/WordView";
+import { Word } from "@/types";
 import EditTranslationModal from "@/components/wordCard/EditTranslationModal";
 
 const useEditModal = () => {
@@ -11,7 +11,7 @@ const useEditModal = () => {
 
   const openModal = (word: Word, onUpdateFn: (updated: Word) => void) => {
     setSelectedWord(word);
-    setOnUpdate(() => onUpdateFn); // almacenamos la función de update
+    setOnUpdate(() => onUpdateFn); // almacenamos la funciÃ³n de update
     setIsOpen(true);
   };
 

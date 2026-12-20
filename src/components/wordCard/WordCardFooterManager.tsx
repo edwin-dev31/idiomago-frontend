@@ -1,8 +1,8 @@
-import React from "react";
+﻿import React from "react";
 import { useWordFooters } from "@/lib/hooks/Words/useWordFooters";
 import WordCardFooterInfo from "./WordCardFooterInfo";
 import WordCardFooterActions from "./WordCardFooterActions";
-import { Word } from "@/types/WordView";
+import { Word } from "@/types";
 interface Props {
   word: Word;
   hideReactions?: boolean;

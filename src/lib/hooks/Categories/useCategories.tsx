@@ -1,9 +1,9 @@
-import { useEffect, useState, useCallback } from "react";
+﻿import { useEffect, useState, useCallback } from "react";
 import { javaAPI } from "@/lib/axios";
 import { apiRoutes } from "@/lib/constants/apiRoutes";
 import { useAuthStorage } from "@/lib/hooks/useAuthStorage";
-import { Category } from "@/types/category";
-import { ColorQueue } from "@/types/colorQueue";
+import { Category } from "@/types";
+import { ColorQueue } from "@/types";
 import toast from "react-hot-toast";
 
 export function useCategories() {
@@ -11,7 +11,7 @@ export function useCategories() {
   const [loading, setLoading] = useState(true);
   const { authHeaders } = useAuthStorage();
 
-  // encapsulamos la lógica de carga para poder reutilizarla
+  // encapsulamos la lÃ³gica de carga para poder reutilizarla
   const fetchCategories = useCallback(async () => {
     setLoading(true);
     try {

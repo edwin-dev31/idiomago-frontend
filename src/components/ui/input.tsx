@@ -1,4 +1,3 @@
-// src/components/ui/input.tsx
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +11,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         ref={ref}
         {...props}
         className={cn(
-          "w-full h-10 px-5 rounded-full bg-[#E3EFF2] text-[#1B3B48] placeholder:text-[#1B3B48]/60 shadow-md border-none focus:outline-none focus:ring-2 focus:ring-[#1B3B48]",
+          "neo-input w-full h-11 px-4 rounded-2xl text-sm md:text-base",
           className
         )}
       />

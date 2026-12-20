@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { javaAPI } from "@/lib/axios";
 import { apiRoutes } from "@/lib/constants/apiRoutes";
 import { useAuthStorage } from "@/lib/hooks/useAuthStorage";
-import { Language } from "@/types/language";
-import { ColorQueue } from "@/types/colorQueue";
+import { Language } from "@/types";
+import { ColorQueue } from "@/types";
 
 export function useLanguages() {
   const [languages, setLanguages] = useState<Language[]>([]);

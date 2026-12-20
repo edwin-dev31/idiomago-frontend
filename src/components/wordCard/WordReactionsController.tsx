@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { SmilePlus } from "lucide-react";
 import { useUserInfo } from "@/lib/hooks/Users/useUserInfo";
 import ReactionPickerModal from "./ReactionPickerModal";
-import { emojiMap, getReactionKeyByEmoji } from "@/types/reactionTypes";
+import { emojiMap, getReactionKeyByEmoji } from "@/types";
 
 interface Reaction {
   id: number;

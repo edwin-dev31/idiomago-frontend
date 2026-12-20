@@ -1,9 +1,9 @@
-// src/lib/hooks/Words/useWordsFromEndpoint.ts
+﻿// src/lib/hooks/Words/useWordsFromEndpoint.ts
 import { useEffect, useState } from "react";
 import { javaAPI } from "@/lib/axios";
 import { useAuthStorage } from "@/lib/hooks/useAuthStorage";
 import { useUserFavorites } from "@/lib/hooks/Favorites/useUserFavorites";
-import { Word } from "@/types/WordView";
+import { Word } from "@/types";
 
 function useWordsFromEndpoint(endpoint: string) {
   const [words, setWords] = useState<Word[]>([]);

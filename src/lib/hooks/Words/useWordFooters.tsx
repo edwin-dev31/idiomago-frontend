@@ -1,9 +1,9 @@
-// src/lib/hooks/Words/useWordFooters.ts
+﻿// src/lib/hooks/Words/useWordFooters.ts
 
 import { useEffect, useState } from "react";
 import { javaAPI } from "@/lib/axios";
 import { apiRoutes } from "@/lib/constants/apiRoutes";
-import { WordFooter } from "@/types/WordFooter";
+import { WordFooter } from "@/types";
 import { useAuthStorage } from "@/lib/hooks/useAuthStorage";
 
 export function useWordFooters() {

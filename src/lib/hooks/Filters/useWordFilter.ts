@@ -1,6 +1,6 @@
-import { javaAPI } from "@/lib/axios";
+﻿import { javaAPI } from "@/lib/axios";
 import { useAuthStorage } from "@/lib/hooks/useAuthStorage";
-import { Word } from "@/types/WordView";
+import { Word } from "@/types";
 
 export function useWordFilter() {
   const { authHeaders } = useAuthStorage();

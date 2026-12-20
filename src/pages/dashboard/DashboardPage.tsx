@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import WordCardPaginator from "@/components/wordCard/WordCardPaginator";
 import { useWords } from "@/lib/hooks/Words/useWords";
-import { Word } from "@/types/WordView";
+import { Word } from "@/types";
 import FilterAndSearchHeader from "@/pages/dashboard/FilterAndSearchHeader";
 import {addFavorite, deleteFavorite }from "@/lib/hooks/Favorites/useFavoriteActions";
 import { changeImage } from "@/lib/hooks/Words/useChangeImage"; 

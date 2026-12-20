@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import SaveCustomWordForm from "@/components/layout/SaveCustomWordForm";
-import { Word } from "@/types/WordView";
+import { Word } from "@/types";
 import { useSearchWords } from "@/lib/hooks/Search/useSearchWords";
 import { FlashCardNavigation } from "@/pages/seachWord/flashcard/FlashCardNavigation";
 import WordCard from "@/components/wordCard/WordCard";
 import { addFavorite, deleteFavorite } from "@/lib/hooks/Favorites/useFavoriteActions";
 import { changeImage } from "@/lib/hooks/Words/useChangeImage";
 import FilterAndSearchHeader from "@/pages/dashboard/FilterAndSearchHeader";
-import { Visibility } from "@/types/Visibility";
+import { Visibility } from "@/types";
 
 const SavePage: React.FC = () => {
   const { saveSingle, loading } = useSearchWords();
@@ -74,7 +74,7 @@ const SavePage: React.FC = () => {
       <FilterAndSearchHeader />
       <div className="flex flex-col items-center min-h-[80vh] p-4">
         <div className="w-full max-w-7xl flex flex-col md:flex-row md:items-start justify-center gap-4 md:gap-8 mt-6">
-          <div className="w-full md:w-[450px] bg-white rounded-xl shadow-md border border-gray-200 p-4">
+          <div className="neo-raised w-full md:w-[450px] rounded-3xl p-6">
             <SaveCustomWordForm onSearch={handleSaveSingle} />
           </div>
           <div className="flex-1 w-full flex items-center justify-center">

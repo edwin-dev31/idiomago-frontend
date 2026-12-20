@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { javaAPI } from "@/lib/axios";
 import { apiRoutes } from "@/lib/constants/apiRoutes";
 import { useAuthStorage } from "@/lib/hooks/useAuthStorage";
-import { Favorite } from "@/types/favorite";
+import { Favorite } from "@/types";
 
 export function useUserFavorites() {
   const [favorites, setFavorites] = useState<Favorite[]>([]);

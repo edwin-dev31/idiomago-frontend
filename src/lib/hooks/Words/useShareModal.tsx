@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import WordShareModal from "@/components/wordCard/WordShareModal";
-import { Word } from "@/types/WordView";
+import { Word } from "@/types";
 
 const useShareModal = () => {
     const [selectedWord, setSelectedWord] = useState<Word | null>(null);

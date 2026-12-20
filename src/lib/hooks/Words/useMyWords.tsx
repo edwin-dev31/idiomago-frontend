@@ -1,10 +1,10 @@
-// src/lib/hooks/Words/useMyWords.ts
+﻿// src/lib/hooks/Words/useMyWords.ts
 import { useEffect, useState } from "react";
 import { javaAPI } from "@/lib/axios";
 import { useAuthStorage } from "@/lib/hooks/useAuthStorage";
 import { useUserFavorites } from "@/lib/hooks/Favorites/useUserFavorites";
 import { apiRoutes } from "@/lib/constants/apiRoutes";
-import { Word } from "@/types/WordView";
+import { Word } from "@/types";
 
 export function useMyWords() {
   const [words, setWords] = useState<Word[]>([]);

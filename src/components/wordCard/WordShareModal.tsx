@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import html2canvas from "html2canvas";
 import { saveAs } from "file-saver";
 import {
@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import toast from "react-hot-toast";
 import { Download, ClipboardCopy } from "lucide-react";
 import WordCard from "./WordCard";
-import { Word } from "@/types/WordView";
+import { Word } from "@/types";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 interface Props {

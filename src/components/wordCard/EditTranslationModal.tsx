@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Word } from "@/types/WordView";
+import { Word } from "@/types";
 import { updateTranslation } from "@/lib/hooks/Words/useWordEdit";
 import { getAuthHeaders } from "@/lib/hooks/Words/getAuthHeaders";
 

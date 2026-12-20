@@ -1,8 +1,8 @@
-import React from "react";
+﻿import React from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { X } from "lucide-react"; 
-import { reactionTypes } from "@/types/reactionTypes";
+import { reactionTypes } from "@/types";
 
 interface Props {
   open: boolean;

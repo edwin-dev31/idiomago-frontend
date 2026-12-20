@@ -1,8 +1,8 @@
-import React from "react";
-import { Word } from "@/types/WordView";
+﻿import React from "react";
+import { Word } from "@/types";
 import WordReactionsController from "./WordReactionsController";
 import { useReactions } from "@/lib/hooks/Reactions/useReactionsManager";
-import { reactionTypes } from "@/types/reactionTypes";
+import { reactionTypes } from "@/types";
 
 interface Props {
   word: Word;

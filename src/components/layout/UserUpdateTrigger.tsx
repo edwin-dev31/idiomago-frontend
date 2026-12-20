@@ -1,8 +1,7 @@
 import React, { useState } from "react";
 import { Settings } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import UserUpdateModal from "./UserUpdateModal";
-import { User } from "@/types/user";
+import { User } from "@/types";
 
 interface UserUpdateTriggerProps {
   userInfo: User | null;
@@ -13,14 +12,14 @@ const UserUpdateTrigger: React.FC<UserUpdateTriggerProps> = ({ userInfo }) => {
 
   return (
     <>
-      <Button
-        variant="ghost"
-        className="w-full justify-start text-white hover:bg-white/10"
+      <button
+        type="button"
+        className="neo-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-medium"
         onClick={() => setOpen(true)}
       >
-        <Settings className="mr-3 h-5 w-5" />
-        Update Info
-      </Button>
+        <Settings className="h-4 w-4 text-[var(--neo-accent)]" />
+        <span>Update Info</span>
+      </button>
       <UserUpdateModal open={open} onClose={() => setOpen(false)} userInfo={userInfo} />
     </>
   );

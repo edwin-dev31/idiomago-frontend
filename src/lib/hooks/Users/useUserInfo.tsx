@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { javaAPI } from "@/lib/axios";
 import { apiRoutes } from "@/lib/constants/apiRoutes";
 import { useAuthStorage } from "@/lib/hooks/useAuthStorage";
-import { User } from "@/types/user";
+import { User } from "@/types";
 
 export function useUserInfo() {
   const [user, setUser] = useState<User | null>(null);

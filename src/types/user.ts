@@ -3,5 +3,5 @@ export interface User {
   username: string;
   email: string;
   imageUrl: string;
-  password:string;
+  password?: string;
 }

@@ -1,14 +1,19 @@
 import React from "react";
 import {
-  Home, LayoutDashboard, Brain, DiamondPlus,
-  BookText, Filter, Bookmark, LogOut, User as UserIcon,
+  Home,
+  LayoutDashboard,
+  Brain,
+  DiamondPlus,
+  BookText,
+  Filter,
+  Bookmark,
+  LogOut,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useLocation, useNavigate } from "react-router-dom";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import UserUpdateTrigger from "./UserUpdateTrigger";
-import { User } from "@/types/user";
+import { User } from "@/types";
 
 interface SidebarProps {
   onLogout: () => void;
@@ -28,43 +33,58 @@ const Sidebar: React.FC<SidebarProps> = ({ onLogout, userInfo }) => {
     { id: "save", label: "Save word", icon: DiamondPlus, path: "/save" },
     { id: "myWords", label: "My words", icon: BookText, path: "/myWords" },
     { id: "filter", label: "Filter", icon: Filter, path: "/filter" },
-    { id: "favorites", label: "Favorite", icon: Bookmark, path: "/favorites" },
+    { id: "favorites", label: "Favorites", icon: Bookmark, path: "/favorites" },
   ];
 
   return (
-    <div className="w-64 bg-[#1B3B48] text-white dark:bg-background dark:text-foreground p-6 flex flex-col h-screen">
-      <div className="flex items-center gap-3 mb-8">
-        <img src="/idiomago-white.svg" alt="idiomago" className="w-20 dark:hidden" />
-        <img src="/idiomago-dark.svg" alt="idiomago" className="w-20 hidden dark:block" />
+    <div className="neo-raised w-full h-full rounded-3xl p-5 flex flex-col justify-between transition-colors duration-300">
+      <div className="flex flex-col flex-1 min-h-0">
+        <div className="flex items-center justify-center py-2 mb-6">
+          <img src="/idiomago-white.svg" alt="IdiomaGo" className="w-24 dark:hidden" />
+          <img src="/idiomago-dark.svg" alt="IdiomaGo" className="w-24 hidden dark:block" />
+        </div>
+
+        <nav className="flex-1 space-y-2.5 overflow-y-auto scrollbar-hide px-1 py-1">
+          {menuItems.map(({ id, label, icon: Icon, path }) => {
+            const isActive =
+              location.pathname === path ||
+              (path === "/home" && location.pathname === "/");
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => navigate(path)}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-all duration-200 ${
+                  isActive
+                    ? "neo-inset-sm text-[var(--neo-accent)] font-semibold"
+                    : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:shadow-[4px_4px_10px_var(--neo-shadow-dark),-4px_-4px_10px_var(--neo-shadow-light)]"
+                }`}
+              >
+                <Icon
+                  className={`h-5 w-5 shrink-0 ${
+                    isActive ? "text-[var(--neo-accent)]" : ""
+                  }`}
+                />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </nav>
       </div>
 
-      <nav className="flex-1 space-y-2">
-        {menuItems.map(({ id, label, icon: Icon, path }) => (
-          <Button
-            key={id}
-            variant="ghost"
-            className={`w-full justify-start text-white hover:bg-white/10 ${
-              location.pathname === path ? "bg-white/20" : ""
-            }`}
-            onClick={() => navigate(path)}
-          >
-            <Icon className="mr-3 h-5 w-5" />
-            {label}
-          </Button>
-        ))}
-      </nav>
-
-      <Separator className="my-4 bg-white/20" />
-      <ThemeToggle isLoggedIn={isLoggedIn} /> 
-      <UserUpdateTrigger userInfo={userInfo} />
-      <Button
-        variant="ghost"
-        className="w-full justify-start text-white hover:bg-white/10"
-        onClick={onLogout}
-      >
-        <LogOut className="mr-3 h-5 w-5" />
-        Logout
-      </Button>
+      <div className="pt-4 space-y-2.5">
+        <Separator className="my-2 opacity-40" />
+        <ThemeToggle isLoggedIn={isLoggedIn} />
+        <UserUpdateTrigger userInfo={userInfo} />
+        <button
+          type="button"
+          onClick={onLogout}
+          className="neo-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-medium text-rose-600 dark:text-rose-400"
+        >
+          <LogOut className="h-4 w-4" />
+          <span>Logout</span>
+        </button>
+      </div>
     </div>
   );
 };

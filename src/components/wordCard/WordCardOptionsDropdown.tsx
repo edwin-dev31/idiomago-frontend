@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import {
   MoreVertical, ImageIcon,
   Pencil, Trash2,
@@ -8,7 +8,7 @@ import {
   DropdownMenu, DropdownMenuTrigger,
   DropdownMenuContent, DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import { Word } from "@/types/WordView";
+import { Word } from "@/types";
 import { Button } from "@/components/ui/button";
 
 interface Props {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import FilterHeader from "./FilterHeader";
 import { Input } from "@/components/ui/input";
 import WordCardPaginator from "@/components/wordCard/WordCardPaginator";
@@ -17,7 +17,7 @@ import { useLanguages } from "@/lib/hooks/Languages/useLanguages";
 import { useCategories } from "@/lib/hooks/Categories/useCategories";
 import { useUserFavorites } from "@/lib/hooks/Favorites/useUserFavorites";
 import { addFavorite, deleteFavorite } from "@/lib/hooks/Favorites/useFavoriteActions";
-import { Word } from "@/types/WordView";
+import { Word } from "@/types";
 import { changeImage } from "@/lib/hooks/Words/useChangeImage"; 
 
 type FilterType = "language" | "category" | "description" | "example";
@@ -84,7 +84,7 @@ const handleChangeImage = async (wordTranslationId: number) => {
 
   const handleSubmit = async () => {
     try {
-      // Guardar la búsqueda
+      // Guardar la bÃºsqueda
       localStorage.setItem("filterType", filterType);
       localStorage.setItem("filterInput", inputValue);
       localStorage.setItem("filterSelectedLang", selectedLang);
@@ -132,12 +132,12 @@ const handleChangeImage = async (wordTranslationId: number) => {
 
 
   useEffect(() => {
-    // Si la opción activa es 'language' y hay lenguajes cargados
+    // Si la opciÃ³n activa es 'language' y hay lenguajes cargados
     if (filterType === "language" && languages.length > 0 && !selectedLang) {
       setSelectedLang(languages[0].code); // Primer idioma como default
     }
 
-    // Si la opción activa es 'category' y hay categorías cargadas
+    // Si la opciÃ³n activa es 'category' y hay categorÃ­as cargadas
     if (filterType === "category" && categories.length > 0 && !selectedCategory) {
       setSelectedCategory(categories[0].id.toString()); 
     }

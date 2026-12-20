@@ -1,28 +1,45 @@
+import React from "react";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/ThemeProvider";
 
 interface ThemeToggleProps {
-  isLoggedIn: boolean;
+  isLoggedIn?: boolean;
+  compact?: boolean;
 }
 
-const ThemeToggle: React.FC<ThemeToggleProps> = ({ isLoggedIn }) => {
+const ThemeToggle: React.FC<ThemeToggleProps> = ({ compact = false }) => {
   const { theme, setTheme } = useTheme();
 
-  const isDark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const isDark =
+    theme === "dark" ||
+    (theme === "system" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches);
 
-  const textColorClass = isLoggedIn ? "text-white" : (isDark ? "text-white" : "text-black");
+  if (compact) {
+    return (
+      <button
+        type="button"
+        aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+        onClick={() => setTheme(isDark ? "light" : "dark")}
+        className="neo-icon-btn h-10 w-10 rounded-full flex items-center justify-center"
+      >
+        {isDark ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5 text-sky-700" />}
+      </button>
+    );
+  }
 
   return (
     <Button
+      type="button"
       variant="ghost"
-      className={`w-full justify-start ${textColorClass} hover:bg-accent hover:text-accent-foreground`}
+      className="neo-btn w-full justify-start rounded-2xl px-4 py-2.5 text-sm font-medium"
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
       {isDark ? (
-        <Sun className="mr-3 h-5 w-5" />
+        <Sun className="mr-3 h-4 w-4 text-amber-400" />
       ) : (
-        <Moon className="mr-3 h-5 w-5" />
+        <Moon className="mr-3 h-4 w-4 text-sky-700" />
       )}
       {isDark ? "Light Mode" : "Dark Mode"}
     </Button>

@@ -1,3 +1,9 @@
+export interface Favorite {
+  userId: number;
+  wordTranslationId: number;
+  createdAt: string;
+}
+
 export type ReactionKey = "like" | "dislike" | "love" | "fire" | "perfect";
 
 export interface ReactionType {

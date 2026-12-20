@@ -1,8 +1,8 @@
-import { javaAPI } from "@/lib/axios";
+﻿import { javaAPI } from "@/lib/axios";
 import { apiRoutes } from "@/lib/constants/apiRoutes";
 import { toast } from "react-hot-toast";
 import { getAuthHeaders } from "@/lib/hooks/Words/getAuthHeaders";
-import { UpdateWordTranslationDTO } from "@/types/updateWordTranslationDTO";
+import { UpdateWordTranslationDTO } from "@/types";
 
 async function updateTranslation(translationId: number, data: UpdateWordTranslationDTO) {
   const { userId, authHeaders } = getAuthHeaders();
