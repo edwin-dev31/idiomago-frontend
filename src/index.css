@@ -54,41 +54,41 @@
   }
 
   .dark {
-    /* Subtle Soft-UI / Neomorphic Palette (Dark) */
-    --neo-bg: #1a2029;
-    --neo-surface: #1d242e;
-    --neo-surface-alt: #222a36;
-    --neo-shadow-dark: rgba(7, 10, 15, 0.52);
-    --neo-shadow-light: rgba(255, 255, 255, 0.05);
-    --neo-border: rgba(255, 255, 255, 0.06);
+    /* Pure Neutral Obsidian / Carbon Palette (Dark) */
+    --neo-bg: #0b0b0c;
+    --neo-surface: #121214;
+    --neo-surface-alt: #18181b;
+    --neo-shadow-dark: rgba(0, 0, 0, 0.78);
+    --neo-shadow-light: rgba(255, 255, 255, 0.045);
+    --neo-border: rgba(255, 255, 255, 0.08);
     --neo-accent: #38bdf8;
     --neo-accent-hover: #0ea5e9;
-    --neo-ink: #eaf2f8;
-    --neo-ink-muted: #93a6b8;
+    --neo-ink: #f4f4f5;
+    --neo-ink-muted: #a1a1aa;
 
-    --background: 215 23% 14%;
-    --foreground: 206 47% 95%;
+    --background: 240 5% 5%;
+    --foreground: 240 5% 96%;
 
-    --muted: 215 21% 20%;
-    --muted-foreground: 209 20% 65%;
+    --muted: 240 4% 12%;
+    --muted-foreground: 240 5% 65%;
 
-    --popover: 215 23% 16%;
-    --popover-foreground: 206 47% 95%;
+    --popover: 240 5% 8%;
+    --popover-foreground: 240 5% 96%;
 
-    --card: 215 23% 14%;
-    --card-foreground: 206 47% 95%;
+    --card: 240 5% 7%;
+    --card-foreground: 240 5% 96%;
 
-    --border: 215 19% 23%;
-    --input: 215 19% 23%;
+    --border: 240 4% 16%;
+    --input: 240 4% 16%;
 
     --primary: 199 93% 60%;
-    --primary-foreground: 215 30% 12%;
+    --primary-foreground: 240 6% 8%;
 
-    --secondary: 215 21% 20%;
-    --secondary-foreground: 206 47% 95%;
+    --secondary: 240 4% 13%;
+    --secondary-foreground: 240 5% 96%;
 
-    --accent: 215 21% 22%;
-    --accent-foreground: 206 47% 95%;
+    --accent: 240 4% 15%;
+    --accent-foreground: 240 5% 96%;
 
     --destructive: 0 62.8% 45%;
     --destructive-foreground: 0 0% 98%;
