@@ -6,6 +6,7 @@ import UserUpdateModal from "@/components/layout/UserUpdateModal";
 import Login from "@/pages/OAuth/LoginPage";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { useUserInfo } from "@/lib/hooks/Users/useUserInfo";
+import { preloadDefaultLanguagePacks } from "@/lib/nativeTranslator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const ROUTE_TITLES: Record<string, string> = {
@@ -50,6 +51,8 @@ const Home: React.FC = () => {
   };
 
   React.useEffect(() => {
+    preloadDefaultLanguagePacks();
+
     const handleStorage = () => {
       setIsAuthenticated(!!localStorage.getItem("token"));
     };

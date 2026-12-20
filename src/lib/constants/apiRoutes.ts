@@ -44,7 +44,25 @@ export const apiRoutes = {
         base: "/api/reactions",
         byWord: (wordId: number) => `/api/reactions/word/${wordId}`,
         byId: (reactionId: number) => `/api/reactions/${reactionId}`,
-    }
+    },
 
+    vault: {
+        items: "/api/vault/items",
+        itemById: (id: number) => `/api/vault/items/${id}`,
+        toggleStudy: (id: number) => `/api/vault/items/${id}/study`,
+        collections: "/api/vault/collections",
+        collectionById: (id: number) => `/api/vault/collections/${id}`,
+    },
 
+    practice: {
+        queue: "/api/practice/queue",
+        difficult: "/api/practice/difficult",
+        review: "/api/practice/review",
+    },
+
+    progress: {
+        summary: "/api/progress/summary",
+        history: "/api/progress/history",
+        goal: "/api/progress/goal",
+    },
 };

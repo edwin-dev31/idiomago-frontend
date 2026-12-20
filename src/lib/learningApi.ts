@@ -1,0 +1,183 @@
+import { javaAPI } from "@/lib/axios";
+import { apiRoutes } from "@/lib/constants/apiRoutes";
+import { getAuthHeaders } from "@/lib/hooks/Words/getAuthHeaders";
+import {
+  CollectionDTO,
+  CreateCollectionPayload,
+  CreateLearningItemPayload,
+  DailyActivity,
+  LearningItem,
+  LearningItemType,
+  MasteryStatus,
+  PageResponse,
+  PracticeQueueItem,
+  PracticeQueueResponse,
+  ProgressSummary,
+  SubmitReviewPayload,
+  SubmitReviewResponse,
+  UpdateLearningItemPayload,
+} from "@/types";
+
+function authConfig() {
+  const { authHeaders } = getAuthHeaders();
+  return { headers: authHeaders };
+}
+
+// --- Vault Items ---
+export interface ListVaultItemsParams {
+  q?: string;
+  sourceLang?: string;
+  targetLang?: string;
+  collectionId?: number;
+  itemType?: LearningItemType;
+  masteryStatus?: MasteryStatus;
+  studyEnabled?: boolean;
+  page?: number;
+  size?: number;
+}
+
+export async function fetchVaultItems(
+  params: ListVaultItemsParams = {}
+): Promise<PageResponse<LearningItem>> {
+  const { data } = await javaAPI.get<PageResponse<LearningItem>>(
+    apiRoutes.vault.items,
+    { ...authConfig(), params }
+  );
+  return data;
+}
+
+export async function createVaultItem(
+  payload: CreateLearningItemPayload
+): Promise<LearningItem> {
+  const { data } = await javaAPI.post<LearningItem>(
+    apiRoutes.vault.items,
+    payload,
+    authConfig()
+  );
+  return data;
+}
+
+export async function updateVaultItem(
+  id: number,
+  payload: UpdateLearningItemPayload
+): Promise<LearningItem> {
+  const { data } = await javaAPI.put<LearningItem>(
+    apiRoutes.vault.itemById(id),
+    payload,
+    authConfig()
+  );
+  return data;
+}
+
+export async function toggleVaultItemStudy(
+  id: number,
+  studyEnabled: boolean
+): Promise<LearningItem> {
+  const { data } = await javaAPI.patch<LearningItem>(
+    apiRoutes.vault.toggleStudy(id),
+    { studyEnabled },
+    authConfig()
+  );
+  return data;
+}
+
+export async function deleteVaultItem(id: number): Promise<void> {
+  await javaAPI.delete(apiRoutes.vault.itemById(id), authConfig());
+}
+
+// --- Collections (Personal Groups) ---
+export async function fetchCollections(): Promise<CollectionDTO[]> {
+  const { data } = await javaAPI.get<CollectionDTO[]>(
+    apiRoutes.vault.collections,
+    authConfig()
+  );
+  return data;
+}
+
+export async function createCollection(
+  payload: CreateCollectionPayload
+): Promise<CollectionDTO> {
+  const { data } = await javaAPI.post<CollectionDTO>(
+    apiRoutes.vault.collections,
+    payload,
+    authConfig()
+  );
+  return data;
+}
+
+export async function updateCollection(
+  id: number,
+  payload: CreateCollectionPayload
+): Promise<CollectionDTO> {
+  const { data } = await javaAPI.put<CollectionDTO>(
+    apiRoutes.vault.collectionById(id),
+    payload,
+    authConfig()
+  );
+  return data;
+}
+
+export async function deleteCollection(id: number): Promise<void> {
+  await javaAPI.delete(apiRoutes.vault.collectionById(id), authConfig());
+}
+
+// --- Practice & SRS ---
+export async function fetchPracticeQueue(params?: {
+  collectionId?: number;
+  sourceLang?: string;
+  limit?: number;
+  includeNew?: boolean;
+}): Promise<PracticeQueueResponse> {
+  const { data } = await javaAPI.get<PracticeQueueResponse>(
+    apiRoutes.practice.queue,
+    { ...authConfig(), params }
+  );
+  return data;
+}
+
+export async function fetchDifficultItems(
+  limit = 15
+): Promise<PracticeQueueItem[]> {
+  const { data } = await javaAPI.get<PracticeQueueItem[]>(
+    apiRoutes.practice.difficult,
+    { ...authConfig(), params: { limit } }
+  );
+  return data;
+}
+
+export async function submitPracticeReview(
+  payload: SubmitReviewPayload
+): Promise<SubmitReviewResponse> {
+  const { data } = await javaAPI.post<SubmitReviewResponse>(
+    apiRoutes.practice.review,
+    payload,
+    authConfig()
+  );
+  return data;
+}
+
+// --- Progress & Streak ---
+export async function fetchProgressSummary(): Promise<ProgressSummary> {
+  const { data } = await javaAPI.get<ProgressSummary>(
+    apiRoutes.progress.summary,
+    authConfig()
+  );
+  return data;
+}
+
+export async function fetchProgressHistory(days = 30): Promise<DailyActivity[]> {
+  const { data } = await javaAPI.get<DailyActivity[]>(
+    apiRoutes.progress.history,
+    { ...authConfig(), params: { days } }
+  );
+  return data;
+}
+
+export async function updateDailyGoal(dailyGoal: number): Promise<number> {
+  const { data } = await javaAPI.put<{ dailyGoal: number }>(
+    apiRoutes.progress.goal,
+    { dailyGoal },
+    authConfig()
+  );
+  return data.dailyGoal;
+}

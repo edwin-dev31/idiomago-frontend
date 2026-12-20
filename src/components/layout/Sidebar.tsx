@@ -45,10 +45,10 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   const learningItems: MenuItem[] = [
     { id: "home", label: "Home", icon: Home, path: "/home" },
-    { id: "translate", label: "Translator", icon: Languages, path: "/translate", badge: "Soon" },
-    { id: "vault", label: "My Vault", icon: Library, path: "/vault", badge: "Soon" },
-    { id: "practice", label: "Practice", icon: GraduationCap, path: "/practice", badge: "Soon" },
-    { id: "progress", label: "Progress", icon: TrendingUp, path: "/progress", badge: "Soon" },
+    { id: "translate", label: "Translator", icon: Languages, path: "/translate" },
+    { id: "vault", label: "My Vault", icon: Library, path: "/vault" },
+    { id: "practice", label: "Practice", icon: GraduationCap, path: "/practice" },
+    { id: "progress", label: "Progress", icon: TrendingUp, path: "/progress" },
   ];
 
   const exploreItems: MenuItem[] = [

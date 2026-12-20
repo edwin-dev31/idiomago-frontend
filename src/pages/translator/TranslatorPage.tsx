@@ -1,0 +1,645 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  AlertCircle,
+  ArrowLeftRight,
+  BookmarkPlus,
+  Copy,
+  Download,
+  History,
+  Languages,
+  Loader2,
+  Trash2,
+  Volume2,
+  X,
+} from "lucide-react";
+import toast from "react-hot-toast";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { LocalTranslationHistoryItem } from "@/types";
+import {
+  TRANSLATOR_LANGUAGES,
+  checkPairAvailability,
+  clearTranslationHistory,
+  detectNativeLanguage,
+  getLanguageLabel,
+  isNativeTranslatorSupported,
+  loadTranslationHistory,
+  preloadDefaultLanguagePacks,
+  pushTranslationHistory,
+  translateWithNativeApi,
+} from "@/lib/nativeTranslator";
+import { speakText } from "@/lib/speech";
+import {
+  SaveToVaultInitialValues,
+  SaveToVaultModal,
+} from "@/components/vault/SaveToVaultModal";
+
+const TranslatorPage: React.FC = () => {
+  const supported = useMemo(() => isNativeTranslatorSupported(), []);
+
+  const [sourceLang, setSourceLang] = useState("auto");
+  const [detectedLang, setDetectedLang] = useState<string | null>(null);
+  const [targetLang, setTargetLang] = useState("es");
+  const [sourceText, setSourceText] = useState("");
+  const [translatedText, setTranslatedText] = useState("");
+  const [translating, setTranslating] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const latestRequestIdRef = useRef(0);
+
+  // Clean download modal state for non-preloaded language packs
+  const [downloadModalOpen, setDownloadModalOpen] = useState(false);
+  const [downloadPairLabel, setDownloadPairLabel] = useState("");
+  const [downloadProgress, setDownloadProgress] = useState(0);
+
+  const [history, setHistory] = useState<LocalTranslationHistoryItem[]>(() =>
+    loadTranslationHistory()
+  );
+
+  const [saveModalOpen, setSaveModalOpen] = useState(false);
+  const [saveInitialValues, setSaveInitialValues] = useState<
+    SaveToVaultInitialValues | undefined
+  >(undefined);
+
+  useEffect(() => {
+    if (supported) {
+      preloadDefaultLanguagePacks();
+    }
+  }, [supported]);
+
+  const runTranslation = useCallback(
+    async (textToTranslate: string, src: string, tgt: string, allowDownloadModal: boolean) => {
+      const trimmed = textToTranslate.trim();
+      if (!trimmed) {
+        setTranslatedText("");
+        setErrorMsg(null);
+        return;
+      }
+
+      const requestId = ++latestRequestIdRef.current;
+      setErrorMsg(null);
+
+      let resolvedSource = src;
+      if (src === "auto") {
+        const detected = await detectNativeLanguage(trimmed);
+        if (requestId !== latestRequestIdRef.current) return;
+        resolvedSource = detected || (tgt === "en" ? "es" : "en");
+      }
+
+      if (resolvedSource === tgt) {
+        if (requestId !== latestRequestIdRef.current) return;
+        setTranslatedText(trimmed);
+        setDetectedLang(resolvedSource);
+        return;
+      }
+
+      const availability = await checkPairAvailability(resolvedSource, tgt);
+      if (requestId !== latestRequestIdRef.current) return;
+      if (availability === "unavailable") {
+        setErrorMsg(
+          "En este momento tu navegador no dispone del paquete de traducción para ese par de idiomas."
+        );
+        return;
+      }
+
+      const needsDownload =
+        availability === "downloadable" || availability === "downloading";
+
+      // If auto-translating on typing and pack is not yet downloaded, wait for explicit button click
+      if (needsDownload && !allowDownloadModal) {
+        return;
+      }
+
+      if (needsDownload) {
+        setDownloadPairLabel(
+          `${getLanguageLabel(resolvedSource)} → ${getLanguageLabel(tgt)}`
+        );
+        setDownloadProgress(0);
+        setDownloadModalOpen(true);
+      }
+
+      setTranslating(true);
+      try {
+        const result = await translateWithNativeApi(
+          trimmed,
+          resolvedSource,
+          tgt,
+          (pct) => setDownloadProgress(pct)
+        );
+        if (requestId !== latestRequestIdRef.current) return;
+        setTranslatedText(result.translatedText);
+        setDetectedLang(result.detectedSourceLang);
+
+        const updatedHistory = pushTranslationHistory({
+          sourceLang: result.detectedSourceLang,
+          targetLang: tgt,
+          sourceText: trimmed,
+          translatedText: result.translatedText,
+        });
+        setHistory(updatedHistory);
+      } catch (err: any) {
+        if (requestId !== latestRequestIdRef.current) return;
+        if (err?.message === "PAIR_UNAVAILABLE") {
+          setErrorMsg(
+            "En este momento tu navegador no dispone del paquete de traducción para ese par de idiomas."
+          );
+        } else {
+          setErrorMsg(
+            "En este momento no se puede traducir. Verifica que estés usando un navegador basado en Chromium actualizado."
+          );
+        }
+      } finally {
+        if (requestId === latestRequestIdRef.current) {
+          setTranslating(false);
+          setDownloadModalOpen(false);
+        }
+      }
+    },
+    []
+  );
+
+  // Instant debounced auto-translation when the language pack is already available
+  useEffect(() => {
+    if (!supported) return;
+    if (!sourceText.trim()) {
+      setTranslatedText("");
+      setErrorMsg(null);
+      return;
+    }
+    const timer = setTimeout(() => {
+      runTranslation(sourceText, sourceLang, targetLang, false);
+    }, 550);
+    return () => clearTimeout(timer);
+  }, [sourceText, sourceLang, targetLang, supported, runTranslation]);
+
+  const handleManualTranslate = () => {
+    runTranslation(sourceText, sourceLang, targetLang, true);
+  };
+
+  // Trigger download modal smoothly if user picks a non-cached target language
+  const handleSelectLanguage = async (nextSource: string, nextTarget: string) => {
+    setSourceLang(nextSource);
+    setTargetLang(nextTarget);
+    if (nextSource === "auto") {
+      setDetectedLang(null);
+    }
+
+    const effectiveSource = nextSource === "auto" ? detectedLang || "en" : nextSource;
+    if (effectiveSource === nextTarget) return;
+
+    const availability = await checkPairAvailability(effectiveSource, nextTarget);
+    if (availability === "downloadable" || availability === "downloading") {
+      setDownloadPairLabel(
+        `${getLanguageLabel(effectiveSource)} → ${getLanguageLabel(nextTarget)}`
+      );
+      setDownloadProgress(0);
+      setDownloadModalOpen(true);
+      try {
+        await translateWithNativeApi(
+          sourceText.trim() || "hello",
+          effectiveSource,
+          nextTarget,
+          (pct) => setDownloadProgress(pct)
+        );
+        if (sourceText.trim()) {
+          await runTranslation(sourceText, nextSource, nextTarget, true);
+        }
+      } catch {
+        setErrorMsg("No se pudo descargar el paquete de idioma en este momento.");
+      } finally {
+        setDownloadModalOpen(false);
+      }
+    }
+  };
+
+  const handleSwap = () => {
+    const effectiveSource = sourceLang === "auto" ? detectedLang || "en" : sourceLang;
+    setSourceLang(targetLang);
+    setTargetLang(effectiveSource);
+    setSourceText(translatedText);
+    setTranslatedText(sourceText);
+    setDetectedLang(null);
+  };
+
+  const openSaveFull = () => {
+    const effectiveSource = sourceLang === "auto" ? detectedLang || "en" : sourceLang;
+    setSaveInitialValues({
+      sourceLanguageCode: effectiveSource,
+      targetLanguageCode: targetLang,
+      sourceText: sourceText.trim(),
+      translatedText: translatedText.trim(),
+      studyEnabled: true,
+    });
+    setSaveModalOpen(true);
+  };
+
+  const handleSaveWordFromPhrase = async (wordToken: string) => {
+    const cleanWord = wordToken.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+    if (!cleanWord) return;
+    const effectiveSource = sourceLang === "auto" ? detectedLang || "en" : sourceLang;
+
+    let wordTranslation = "";
+    try {
+      const res = await translateWithNativeApi(cleanWord, effectiveSource, targetLang);
+      wordTranslation = res.translatedText;
+    } catch {
+      wordTranslation = "";
+    }
+
+    setSaveInitialValues({
+      itemType: "WORD",
+      sourceLanguageCode: effectiveSource,
+      targetLanguageCode: targetLang,
+      sourceText: cleanWord,
+      translatedText: wordTranslation,
+      contextSentence: sourceText.trim(),
+      studyEnabled: true,
+    });
+    setSaveModalOpen(true);
+  };
+
+  const phraseTokens = useMemo(() => {
+    const words = sourceText.trim().split(/\s+/).filter(Boolean);
+    if (words.length < 2 || !translatedText) return [];
+    const seen = new Set<string>();
+    return words
+      .map((w) => w.replace(/^[^\p{L}\p{N}'-]+|[^\p{L}\p{N}'-]+$/gu, ""))
+      .filter((w) => {
+        if (w.length < 2) return false;
+        const key = w.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, 20);
+  }, [sourceText, translatedText]);
+
+  const handleCopy = async () => {
+    if (!translatedText) return;
+    await navigator.clipboard.writeText(translatedText);
+    toast.success("Translation copied");
+  };
+
+  const handleClearHistory = () => {
+    clearTranslationHistory();
+    setHistory([]);
+    toast.success("Local history cleared");
+  };
+
+  if (!supported) {
+    return (
+      <div className="min-h-[72vh] flex items-center justify-center px-4 py-10">
+        <div className="neo-raised w-full max-w-lg rounded-3xl p-8 md:p-10 text-center flex flex-col items-center gap-4">
+          <div className="h-14 w-14 rounded-2xl bg-[var(--neo-accent)]/10 flex items-center justify-center text-[var(--neo-accent)]">
+            <Languages className="h-7 w-7" />
+          </div>
+          <h2 className="text-2xl font-bold text-[var(--neo-ink)]">
+            En este momento no se puede traducir
+          </h2>
+          <p className="text-sm md:text-base text-[var(--neo-ink-muted)] leading-relaxed">
+            El traductor de IdiomaGo utiliza la API nativa del navegador para traducir al
+            instante sin depender de servidores externos. Esta función solo está disponible en
+            navegadores basados en <strong>Chromium</strong> (Chrome 138+, Edge o Brave
+            actualizados).
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full max-w-7xl mx-auto space-y-6 pb-8">
+      {/* Unified Wide Translator Workspace */}
+      <div className="neo-raised rounded-3xl overflow-hidden">
+        {/* Integrated Language Header Bar */}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center border-b border-border/60 px-4 md:px-6 h-14 gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <select
+              value={sourceLang}
+              onChange={(e) => handleSelectLanguage(e.target.value, targetLang)}
+              className="bg-transparent text-sm md:text-base font-semibold text-[var(--neo-ink)] focus:outline-none cursor-pointer truncate max-w-full"
+            >
+              <option value="auto" className="bg-popover text-popover-foreground">
+                {detectedLang
+                  ? `Auto · ${getLanguageLabel(detectedLang)}`
+                  : "Auto-detect"}
+              </option>
+              {TRANSLATOR_LANGUAGES.map((l) => (
+                <option
+                  key={l.code}
+                  value={l.code}
+                  className="bg-popover text-popover-foreground"
+                >
+                  {l.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSwap}
+            title="Swap languages"
+            aria-label="Swap languages"
+            className="h-9 w-9 rounded-full flex items-center justify-center text-[var(--neo-ink-muted)] hover:text-[var(--neo-accent)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          >
+            <ArrowLeftRight className="h-4 w-4" />
+          </button>
+
+          <div className="flex items-center justify-between gap-2 min-w-0 pl-2">
+            <select
+              value={targetLang}
+              onChange={(e) => handleSelectLanguage(sourceLang, e.target.value)}
+              className="bg-transparent text-sm md:text-base font-semibold text-[var(--neo-accent)] focus:outline-none cursor-pointer truncate max-w-full"
+            >
+              {TRANSLATOR_LANGUAGES.map((l) => (
+                <option
+                  key={l.code}
+                  value={l.code}
+                  className="bg-popover text-popover-foreground"
+                >
+                  {l.label}
+                </option>
+              ))}
+            </select>
+
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleManualTranslate}
+              disabled={translating || !sourceText.trim()}
+              className="rounded-xl px-4 h-8 text-xs shrink-0"
+            >
+              {translating ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                "Translate"
+              )}
+            </Button>
+          </div>
+        </div>
+
+        {/* Dual-Pane Writing & Output Canvas */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border/60">
+          {/* Source pane */}
+          <div className="p-5 md:p-7 flex flex-col justify-between min-h-[260px] md:min-h-[340px] relative">
+            <div className="flex-1 flex items-start gap-2">
+              <textarea
+                value={sourceText}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  latestRequestIdRef.current += 1;
+                  setSourceText(next);
+                  setTranslatedText("");
+                  setErrorMsg(null);
+                  if (sourceLang === "auto") {
+                    setDetectedLang(null);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                    handleManualTranslate();
+                  }
+                }}
+                placeholder="Type or paste a word, expression, or sentence..."
+                className="w-full h-full min-h-[200px] md:min-h-[250px] bg-transparent resize-none text-lg md:text-2xl font-normal text-[var(--neo-ink)] placeholder:text-[var(--neo-ink-muted)]/50 focus:outline-none leading-relaxed"
+              />
+              {sourceText && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSourceText("");
+                    setTranslatedText("");
+                    setErrorMsg(null);
+                  }}
+                  title="Clear text"
+                  aria-label="Clear text"
+                  className="h-8 w-8 rounded-full flex items-center justify-center text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5 shrink-0"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between pt-4 border-t border-border/30 text-xs text-[var(--neo-ink-muted)]">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={!sourceText.trim()}
+                  onClick={() =>
+                    speakText(
+                      sourceText,
+                      sourceLang === "auto" ? detectedLang || undefined : sourceLang
+                    )
+                  }
+                  className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-35 transition-colors"
+                  title="Listen"
+                >
+                  <Volume2 className="h-4 w-4 text-[var(--neo-accent)]" />
+                </button>
+                <span className="hidden sm:inline opacity-75">
+                  Ctrl + Enter
+                </span>
+              </div>
+              <span className="tabular-nums opacity-75">
+                {sourceText.length} chars
+              </span>
+            </div>
+          </div>
+
+          {/* Target pane */}
+          <div className="p-5 md:p-7 flex flex-col justify-between min-h-[260px] md:min-h-[340px] bg-black/[0.015] dark:bg-white/[0.015]">
+            <div className="flex-1">
+              {errorMsg ? (
+                <div className="flex items-start gap-2.5 text-amber-600 dark:text-amber-400 text-sm md:text-base">
+                  <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
+                  <p className="leading-relaxed">{errorMsg}</p>
+                </div>
+              ) : translatedText ? (
+                <p className="text-lg md:text-2xl font-normal text-[var(--neo-ink)] leading-relaxed whitespace-pre-wrap">
+                  {translatedText}
+                </p>
+              ) : translating ? (
+                <p className="text-lg md:text-2xl text-[var(--neo-ink-muted)]/60 animate-pulse">
+                  Translating...
+                </p>
+              ) : (
+                <p className="text-lg md:text-2xl text-[var(--neo-ink-muted)]/40">
+                  Translation
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between pt-4 border-t border-border/30">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={!translatedText}
+                  onClick={() => speakText(translatedText, targetLang)}
+                  className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-35 transition-colors"
+                  title="Listen to translation"
+                >
+                  <Volume2 className="h-4 w-4 text-[var(--neo-accent)]" />
+                </button>
+                <button
+                  type="button"
+                  disabled={!translatedText}
+                  onClick={handleCopy}
+                  className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-35 transition-colors"
+                  title="Copy translation"
+                >
+                  <Copy className="h-4 w-4 text-[var(--neo-ink-muted)]" />
+                </button>
+              </div>
+
+              {translatedText && (
+                <Button
+                  type="button"
+                  onClick={openSaveFull}
+                  className="rounded-xl px-5 h-9 gap-2 text-sm"
+                >
+                  <BookmarkPlus className="h-4 w-4" />
+                  Save to Vault
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Clickable words from phrase */}
+      {phraseTokens.length > 0 && (
+        <div className="space-y-2.5 px-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)]">
+            Save a single word keeping this sentence as context
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {phraseTokens.map((token) => (
+              <button
+                key={token}
+                type="button"
+                onClick={() => handleSaveWordFromPhrase(token)}
+                className="px-3.5 py-1.5 rounded-xl text-xs font-medium border border-border/70 text-[var(--neo-ink)] hover:border-[var(--neo-accent)] hover:text-[var(--neo-accent)] transition-colors"
+              >
+                + {token}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Local recent history */}
+      {history.length > 0 && (
+        <div className="space-y-3 pt-2 px-1">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] flex items-center gap-1.5">
+              <History className="h-3.5 w-3.5" />
+              Recent translations
+            </h3>
+            <button
+              type="button"
+              onClick={handleClearHistory}
+              className="text-xs text-[var(--neo-ink-muted)] hover:text-rose-500 inline-flex items-center gap-1 transition-colors"
+            >
+              <Trash2 className="h-3.5 w-3.5" /> Clear
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {history.slice(0, 9).map((entry) => (
+              <div
+                key={entry.id}
+                className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-border/60 hover:border-border transition-colors"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSourceLang(entry.sourceLang);
+                    setTargetLang(entry.targetLang);
+                    setSourceText(entry.sourceText);
+                    setTranslatedText(entry.translatedText);
+                    setDetectedLang(entry.sourceLang);
+                  }}
+                  className="text-left min-w-0 flex-1"
+                >
+                  <p className="text-sm font-medium text-[var(--neo-ink)] truncate">
+                    {entry.sourceText}
+                  </p>
+                  <p className="text-xs text-[var(--neo-ink-muted)] truncate mt-0.5">
+                    {entry.translatedText} · {entry.sourceLang.toUpperCase()} →{" "}
+                    {entry.targetLang.toUpperCase()}
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  title="Save to Vault"
+                  onClick={() => {
+                    setSaveInitialValues({
+                      sourceLanguageCode: entry.sourceLang,
+                      targetLanguageCode: entry.targetLang,
+                      sourceText: entry.sourceText,
+                      translatedText: entry.translatedText,
+                      studyEnabled: true,
+                    });
+                    setSaveModalOpen(true);
+                  }}
+                  className="h-8 w-8 rounded-lg flex items-center justify-center text-[var(--neo-accent)] hover:bg-[var(--neo-accent)]/10 shrink-0"
+                >
+                  <BookmarkPlus className="h-4 w-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Language Pack Download Popup */}
+      <Dialog open={downloadModalOpen} onOpenChange={() => {}}>
+        <DialogContent className="neo-raised border border-border rounded-3xl p-7 max-w-sm text-center">
+          <DialogHeader>
+            <DialogTitle className="sr-only">Downloading language pack</DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-col items-center gap-4">
+            <div className="h-14 w-14 rounded-2xl bg-[var(--neo-accent)]/12 flex items-center justify-center text-[var(--neo-accent)]">
+              <Download className="h-6 w-6 animate-bounce" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-lg font-bold text-[var(--neo-ink)]">
+                Preparando idioma
+              </h3>
+              <p className="text-xs font-semibold text-[var(--neo-accent)]">
+                {downloadPairLabel}
+              </p>
+              <p className="text-xs text-[var(--neo-ink-muted)] pt-1">
+                Descargando paquete local en tu navegador por única vez…
+              </p>
+            </div>
+            <div className="w-full space-y-1.5 pt-1">
+              <div className="h-2 w-full rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                <div
+                  className="h-full bg-[var(--neo-accent)] transition-all duration-300"
+                  style={{ width: `${Math.max(8, downloadProgress)}%` }}
+                />
+              </div>
+              <p className="text-xs font-medium tabular-nums text-[var(--neo-ink-muted)]">
+                {downloadProgress > 0 ? `${downloadProgress}%` : "Iniciando..."}
+              </p>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <SaveToVaultModal
+        open={saveModalOpen}
+        onClose={() => setSaveModalOpen(false)}
+        initialValues={saveInitialValues}
+      />
+    </div>
+  );
+};
+
+export default TranslatorPage;

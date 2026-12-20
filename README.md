@@ -11,6 +11,8 @@
 
 A modern language learning web application built with **React 19** and **Vite**. It connects to the [IdiomaGo Backend](https://github.com/edwin-dev31/idiomago-backend) for authentication, translations, and AI-powered vocabulary.
 
+> **Browser Requirement (Native Translator):** The built-in translator uses the native browser **Translator** and **LanguageDetector** Web APIs (instant, local, zero external API calls). This feature is **only supported on Chromium-based browsers** (e.g. Google Chrome 138+, Microsoft Edge, Brave). Other browsers will display a notice when opening the Translator section.
+
 > **Live Demo:** [idiomago-frontend on Azure](https://idiomago.dev-ka.duckdns.org)
 
 ## Features
@@ -34,7 +36,6 @@ A modern language learning web application built with **React 19** and **Vite**.
 | **Vite 6.3** | Build tool and dev server |
 | **Tailwind CSS 3.4** | Utility-first styling |
 | **shadcn/ui + Radix UI** | Accessible component primitives |
-| **MUI Material 7** | UI component library |
 | **Framer Motion 12** | Declarative animations |
 | **Lucide React** | Icon library |
 | **Axios** | HTTP client |
