@@ -16,7 +16,7 @@ const CategorySelectorWithCreate: React.FC<Props> = ({ selected, onSelect }) => 
 
   const [showInput, setShowInput] = useState(false);
   const [newCategory, setNewCategory] = useState("");
-  const [createdId, setCreatedId] = useState<string | null>(null); // ← para forzar selección manual
+  const [createdId, setCreatedId] = useState<string | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -28,47 +28,46 @@ const CategorySelectorWithCreate: React.FC<Props> = ({ selected, onSelect }) => 
 
   useEffect(() => {
     if (createdId) {
-      // Reintentar la selección tras refetch
       const exists = categories.find((c) => c.id.toString() === createdId);
       if (exists) {
         onSelect(createdId);
         localStorage.setItem("custom_selectedCategory", createdId);
-        setCreatedId(null); // reset
+        setCreatedId(null);
       }
     }
   }, [categories, createdId, onSelect]);
 
   const [isClickingSave, setIsClickingSave] = useState(false);
 
-const handleCreate = async () => {
-  setIsClickingSave(true); // prevenir blur
-  const trimmed = newCategory.trim();
+  const handleCreate = async () => {
+    setIsClickingSave(true);
+    const trimmed = newCategory.trim();
 
-  if (trimmed.length < 3) {
-    toast.error("Category must be at least 3 characters");
-    setIsClickingSave(false);
-    return;
-  }
-
-  const result = await saveCategory(trimmed);
-  if (result) {
-    await refetchCategories();
-    onSelect(result.id.toString());
-    localStorage.setItem("custom_selectedCategory", result.id.toString());
-    setNewCategory("");
-    setShowInput(false);
-  }
-  setIsClickingSave(false);
-};
-
-const handleBlur = () => {
-  setTimeout(() => {
-    if (!isClickingSave) {
-      setShowInput(false);
-      setNewCategory("");
+    if (trimmed.length < 3) {
+      toast.error("Category must be at least 3 characters");
+      setIsClickingSave(false);
+      return;
     }
-  }, 3000);
-};
+
+    const result = await saveCategory(trimmed);
+    if (result) {
+      await refetchCategories();
+      onSelect(result.id.toString());
+      localStorage.setItem("custom_selectedCategory", result.id.toString());
+      setNewCategory("");
+      setShowInput(false);
+    }
+    setIsClickingSave(false);
+  };
+
+  const handleBlur = () => {
+    setTimeout(() => {
+      if (!isClickingSave) {
+        setShowInput(false);
+        setNewCategory("");
+      }
+    }, 3000);
+  };
 
   const options = categories.map((cat) => ({
     label: cat.name,
@@ -89,7 +88,7 @@ const handleBlur = () => {
       {!showInput ? (
         <button
           type="button"
-          className="text-sm text-blue-700 underline self-start"
+          className="text-xs font-medium text-[var(--neo-accent)] hover:underline self-start"
           onClick={() => setShowInput(true)}
         >
           + Create new category
@@ -102,11 +101,12 @@ const handleBlur = () => {
             value={newCategory}
             onChange={(e) => setNewCategory(e.target.value)}
             onBlur={handleBlur}
-            className="text-sm py-1 h-8"
+            className="text-sm h-9"
           />
           <Button
+            type="button"
             size="sm"
-            className="bg-[#1B3B48] text-white hover:bg-[#162f39] dark:hover:bg-[#10242e] rounded-full"
+            className="rounded-xl"
             onClick={handleCreate}
             disabled={loading}
           >

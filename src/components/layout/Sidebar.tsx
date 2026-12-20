@@ -1,6 +1,10 @@
 import React from "react";
 import {
   Home,
+  Languages,
+  Library,
+  GraduationCap,
+  TrendingUp,
   LayoutDashboard,
   Brain,
   DiamondPlus,
@@ -8,6 +12,7 @@ import {
   Filter,
   Bookmark,
   LogOut,
+  LucideIcon,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -18,71 +23,151 @@ import { User } from "@/types";
 interface SidebarProps {
   onLogout: () => void;
   userInfo: User | null;
+  collapsed?: boolean;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ onLogout, userInfo }) => {
+interface MenuItem {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  path: string;
+  badge?: string;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({
+  onLogout,
+  userInfo,
+  collapsed = false,
+}) => {
   const navigate = useNavigate();
   const location = useLocation();
 
   const isLoggedIn = !!userInfo;
 
-  const menuItems = [
+  const learningItems: MenuItem[] = [
     { id: "home", label: "Home", icon: Home, path: "/home" },
-    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
-    { id: "search", label: "Search word", icon: Brain, path: "/search" },
+    { id: "translate", label: "Translator", icon: Languages, path: "/translate", badge: "Soon" },
+    { id: "vault", label: "My Vault", icon: Library, path: "/vault", badge: "Soon" },
+    { id: "practice", label: "Practice", icon: GraduationCap, path: "/practice", badge: "Soon" },
+    { id: "progress", label: "Progress", icon: TrendingUp, path: "/progress", badge: "Soon" },
+  ];
+
+  const exploreItems: MenuItem[] = [
+    { id: "dashboard", label: "Explore", icon: LayoutDashboard, path: "/dashboard" },
+    { id: "search", label: "AI Search", icon: Brain, path: "/search" },
     { id: "save", label: "Save word", icon: DiamondPlus, path: "/save" },
     { id: "myWords", label: "My words", icon: BookText, path: "/myWords" },
     { id: "filter", label: "Filter", icon: Filter, path: "/filter" },
     { id: "favorites", label: "Favorites", icon: Bookmark, path: "/favorites" },
   ];
 
+  const renderItem = ({ id, label, icon: Icon, path, badge }: MenuItem) => {
+    const isActive =
+      location.pathname === path ||
+      (path === "/home" && location.pathname === "/");
+    return (
+      <button
+        key={id}
+        type="button"
+        title={label}
+        aria-label={label}
+        onClick={() => navigate(path)}
+        className={`w-full flex items-center rounded-2xl text-sm font-medium transition-all duration-200 ${
+          collapsed ? "justify-center h-10 px-0" : "justify-between px-3.5 py-2.5"
+        } ${
+          isActive
+            ? "neo-inset-sm text-[var(--neo-accent)] font-semibold"
+            : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:shadow-[3px_3px_7px_var(--neo-shadow-dark),-2px_-2px_6px_var(--neo-shadow-light)]"
+        }`}
+      >
+        <span className="flex items-center gap-3 min-w-0">
+          <Icon
+            className={`h-[18px] w-[18px] shrink-0 ${
+              isActive ? "text-[var(--neo-accent)]" : ""
+            }`}
+          />
+          {!collapsed && <span className="truncate">{label}</span>}
+        </span>
+
+        {!collapsed && badge && (
+          <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--neo-accent)]/12 text-[var(--neo-accent)]">
+            {badge}
+          </span>
+        )}
+      </button>
+    );
+  };
+
   return (
-    <div className="neo-raised w-full h-full rounded-3xl p-5 flex flex-col justify-between transition-colors duration-300">
+    <div
+      className={`neo-raised w-full h-full rounded-3xl flex flex-col justify-between transition-all duration-300 ${
+        collapsed ? "p-2.5" : "p-4"
+      }`}
+    >
       <div className="flex flex-col flex-1 min-h-0">
-        <div className="flex items-center justify-center py-2 mb-6">
-          <img src="/idiomago-white.svg" alt="IdiomaGo" className="w-24 dark:hidden" />
-          <img src="/idiomago-dark.svg" alt="IdiomaGo" className="w-24 hidden dark:block" />
+        <div
+          className={`flex items-center justify-center py-1.5 ${
+            collapsed ? "mb-3" : "mb-4"
+          }`}
+        >
+          {collapsed ? (
+            <img
+              src="/icon.svg"
+              alt="IdiomaGo"
+              className="w-9 h-9 object-contain"
+            />
+          ) : (
+            <>
+              <img
+                src="/idiomago-white.svg"
+                alt="IdiomaGo"
+                className="w-20 dark:hidden"
+              />
+              <img
+                src="/idiomago-dark.svg"
+                alt="IdiomaGo"
+                className="w-20 hidden dark:block"
+              />
+            </>
+          )}
         </div>
 
-        <nav className="flex-1 space-y-2.5 overflow-y-auto scrollbar-hide px-1 py-1">
-          {menuItems.map(({ id, label, icon: Icon, path }) => {
-            const isActive =
-              location.pathname === path ||
-              (path === "/home" && location.pathname === "/");
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => navigate(path)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-all duration-200 ${
-                  isActive
-                    ? "neo-inset-sm text-[var(--neo-accent)] font-semibold"
-                    : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:shadow-[4px_4px_10px_var(--neo-shadow-dark),-4px_-4px_10px_var(--neo-shadow-light)]"
-                }`}
-              >
-                <Icon
-                  className={`h-5 w-5 shrink-0 ${
-                    isActive ? "text-[var(--neo-accent)]" : ""
-                  }`}
-                />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+        <nav className="flex-1 overflow-y-auto scrollbar-hide px-0.5 py-1 space-y-1.5">
+          {!collapsed && (
+            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-[var(--neo-ink-muted)]/75">
+              Learn
+            </p>
+          )}
+          {learningItems.map(renderItem)}
+
+          <div className="py-2">
+            <Separator className="opacity-40" />
+          </div>
+
+          {!collapsed && (
+            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-[var(--neo-ink-muted)]/75">
+              Community
+            </p>
+          )}
+          {exploreItems.map(renderItem)}
         </nav>
       </div>
 
-      <div className="pt-4 space-y-2.5">
-        <Separator className="my-2 opacity-40" />
-        <ThemeToggle isLoggedIn={isLoggedIn} />
-        <UserUpdateTrigger userInfo={userInfo} />
+      <div className="pt-3 space-y-2">
+        <Separator className="my-1.5 opacity-40" />
+        <ThemeToggle isLoggedIn={isLoggedIn} compact={collapsed} />
+        <UserUpdateTrigger userInfo={userInfo} collapsed={collapsed} />
         <button
           type="button"
+          title="Logout"
+          aria-label="Logout"
           onClick={onLogout}
-          className="neo-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-medium text-rose-600 dark:text-rose-400"
+          className={`neo-btn w-full flex items-center rounded-2xl text-sm font-medium text-rose-600 dark:text-rose-400 ${
+            collapsed ? "justify-center h-10 px-0" : "gap-3 px-4 py-2.5"
+          }`}
         >
-          <LogOut className="h-4 w-4" />
-          <span>Logout</span>
+          <LogOut className="h-4 w-4 shrink-0" />
+          {!collapsed && <span>Logout</span>}
         </button>
       </div>
     </div>

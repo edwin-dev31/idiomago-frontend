@@ -5,22 +5,34 @@ import { User } from "@/types";
 
 interface UserUpdateTriggerProps {
   userInfo: User | null;
+  collapsed?: boolean;
 }
 
-const UserUpdateTrigger: React.FC<UserUpdateTriggerProps> = ({ userInfo }) => {
+const UserUpdateTrigger: React.FC<UserUpdateTriggerProps> = ({
+  userInfo,
+  collapsed = false,
+}) => {
   const [open, setOpen] = useState(false);
 
   return (
     <>
       <button
         type="button"
-        className="neo-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-medium"
+        title="Update Info"
+        aria-label="Update Info"
+        className={`neo-btn w-full flex items-center rounded-2xl text-sm font-medium ${
+          collapsed ? "justify-center h-10 px-0" : "gap-3 px-4 py-2.5"
+        }`}
         onClick={() => setOpen(true)}
       >
-        <Settings className="h-4 w-4 text-[var(--neo-accent)]" />
-        <span>Update Info</span>
+        <Settings className="h-4 w-4 text-[var(--neo-accent)] shrink-0" />
+        {!collapsed && <span>Update Info</span>}
       </button>
-      <UserUpdateModal open={open} onClose={() => setOpen(false)} userInfo={userInfo} />
+      <UserUpdateModal
+        open={open}
+        onClose={() => setOpen(false)}
+        userInfo={userInfo}
+      />
     </>
   );
 };

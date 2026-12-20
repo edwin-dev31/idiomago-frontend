@@ -20,11 +20,12 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({ compact = false }) => {
     return (
       <button
         type="button"
+        title={isDark ? "Switch to light mode" : "Switch to dark mode"}
         aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
         onClick={() => setTheme(isDark ? "light" : "dark")}
-        className="neo-icon-btn h-10 w-10 rounded-full flex items-center justify-center"
+        className="neo-icon-btn h-10 w-full max-w-[44px] mx-auto rounded-2xl flex items-center justify-center"
       >
-        {isDark ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5 text-sky-700" />}
+        {isDark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-sky-700" />}
       </button>
     );
   }

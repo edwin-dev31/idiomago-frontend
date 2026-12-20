@@ -20,53 +20,54 @@ const SaveMultipleWordForm: React.FC<Props> = ({ onSearch }) => {
     return stored ? parseInt(stored, 10) : 0;
   });
 
-
-
   useEffect(() => {
     const savedWord = localStorage.getItem("multi_searchWord");
     if (savedWord) {
       setWord(savedWord);
-      
     }
   }, []);
 
-    const handleSubmit = () => {
+  const handleSubmit = () => {
     if (!word.trim()) {
-        toast.error("Word is required");
-        return;
+      toast.error("Word is required");
+      return;
     }
 
     if (word.length > 20) {
-        toast.error("Word must be 20 characters or less");
-        return;
+      toast.error("Word must be 20 characters or less");
+      return;
     }
 
     if (languageCodes.length === 0) {
-        toast.error("At least one language is required");
-        return;
+      toast.error("At least one language is required");
+      return;
     }
 
     if (!category) {
-        toast.error("Category is required");
-        return;
+      toast.error("Category is required");
+      return;
     }
 
     localStorage.setItem("multi_searchWord", word);
-    localStorage.setItem("multi_selectedLanguageCodes", JSON.stringify(languageCodes));
+    localStorage.setItem(
+      "multi_selectedLanguageCodes",
+      JSON.stringify(languageCodes)
+    );
     localStorage.setItem("multi_selectedCategory", category.toString());
 
-  
     onSearch(word, languageCodes, category);
-    };
-
-
+  };
 
   return (
-    <div className="bg-white p-4 rounded-xl shadow-md w-full dark:border-gray-100 max-w-[550px] border">
-      <h2 className="text-xl font-bold mb-4 text-center text-blue-900">Search or save words with IA</h2>
+    <div className="w-full space-y-4">
+      <h2 className="text-xl font-bold text-center text-[var(--neo-ink)] tracking-tight mb-2">
+        Search or save words with AI
+      </h2>
 
-      <div className="mb-4">
-        <label className="text-sm block mb-1 text-blue-900">Word *</label>
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+          Word *
+        </label>
         <Input
           maxLength={21}
           value={word}
@@ -82,35 +83,40 @@ const SaveMultipleWordForm: React.FC<Props> = ({ onSearch }) => {
         />
       </div>
 
-      <div className="mb-4">
-        <label className="text-sm block mb-1 text-blue-900">Languages *</label>
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+          Languages *
+        </label>
         <LanguageSelector
           onLanguageChange={(codes) => {
             setLanguageCodes(codes);
-            localStorage.setItem("multi_selectedLanguageCodes", JSON.stringify(codes));
+            localStorage.setItem(
+              "multi_selectedLanguageCodes",
+              JSON.stringify(codes)
+            );
           }}
-           className="w-full"
+          className="w-full"
         />
       </div>
 
-
-        
-      <div className="flex flex-col md:grid md:grid-cols-2 gap-2 mb-4">
-        <label className="text-sm block mb-1 text-blue-900">Category *</label>
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+          Category *
+        </label>
         <CategorySelectorWithCreate
           selected={category.toString()}
           onSelect={(val) => {
             const numericVal = parseInt(val, 10);
             setCategory(numericVal);
-            localStorage.setItem("custom_selectedCategory", numericVal.toString());
+            localStorage.setItem(
+              "custom_selectedCategory",
+              numericVal.toString()
+            );
           }}
         />
       </div>
 
-
-      <Button
-        onClick={handleSubmit}
-          className="w-full bg-[#1B3B48] text-white rounded-full py-2 mb-2 hover:bg-[#162f39] dark:hover:bg-[#10242e]">
+      <Button onClick={handleSubmit} size="lg" className="w-full rounded-2xl mt-2">
         Search
       </Button>
     </div>
