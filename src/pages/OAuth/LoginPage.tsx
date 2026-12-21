@@ -9,6 +9,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useLogin } from "@/lib/hooks/Users/useLogin";
 import { toast } from "react-hot-toast";
 import ThemeToggle from "@/components/layout/ThemeToggle";
+import { Capacitor } from "@capacitor/core";
+import { Browser } from "@capacitor/browser";
 import { javaOauth } from "@/lib/axios";
 
 const Login: React.FC = () => {
@@ -44,6 +46,17 @@ const Login: React.FC = () => {
         "Login failed";
       toast.error(msg);
     }
+  };
+
+  const handleOAuthLogin = async (provider: "google" | "github") => {
+    if (Capacitor.isNativePlatform()) {
+      await Browser.open({
+        url: `${javaOauth}/${provider}?client=mobile`,
+        presentationStyle: "popover",
+      });
+      return;
+    }
+    window.location.href = `${javaOauth}/${provider}`;
   };
 
   return (
@@ -124,7 +137,7 @@ const Login: React.FC = () => {
               type="button"
               variant="outline"
               className="w-full h-11 rounded-2xl flex items-center justify-center gap-2"
-              onClick={() => (window.location.href = `${javaOauth}/google`)}
+              onClick={() => handleOAuthLogin("google")}
             >
               <FcGoogle className="w-5 h-5" />
               <span>Google</span>
@@ -134,7 +147,7 @@ const Login: React.FC = () => {
               type="button"
               variant="outline"
               className="w-full h-11 rounded-2xl flex items-center justify-center gap-2"
-              onClick={() => (window.location.href = `${javaOauth}/github`)}
+              onClick={() => handleOAuthLogin("github")}
             >
               <FaGithub className="w-5 h-5" />
               <span>GitHub</span>

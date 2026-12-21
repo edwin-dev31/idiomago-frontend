@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import html2canvas from "html2canvas";
 import { saveAs } from "file-saver";
+import { Capacitor } from "@capacitor/core";
+import { Filesystem, Directory } from "@capacitor/filesystem";
+import { Share } from "@capacitor/share";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +29,7 @@ const WordShareModal: React.FC<Props> = ({ word, onClose, open }) => {
     3: 1.2,
   };
 
-  const captureCard = async (): Promise<Blob | null> => {
+  const captureCard = async (type: "png" | "jpeg" = "png"): Promise<Blob | null> => {
     const preview = document.getElementById("word-card-preview");
     if (!preview) return null;
 
@@ -36,7 +39,7 @@ const WordShareModal: React.FC<Props> = ({ word, onClose, open }) => {
     const canvas = await html2canvas(preview, {
       scale,
       useCORS: true,
-      backgroundColor: null, // <--- clave para fondo transparente
+      backgroundColor: type === "jpeg" ? "#ffffff" : null,
       removeContainer: true,
       logging: false,
     });
@@ -44,18 +47,79 @@ const WordShareModal: React.FC<Props> = ({ word, onClose, open }) => {
     toHide.forEach((el) => ((el as HTMLElement).style.visibility = "visible"));
 
     return new Promise((resolve) => {
-      canvas.toBlob((blob) => resolve(blob || null));
+      canvas.toBlob((blob) => resolve(blob || null), `image/${type}`);
+    });
+  };
+
+  const blobToBase64 = (blob: Blob): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = typeof reader.result === "string" ? reader.result : "";
+        const base64 = result.includes(",") ? result.split(",")[1] : result;
+        resolve(base64);
+      };
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+
+  const shareNativeImage = async (blob: Blob, type: "png" | "jpeg") => {
+    const safeName = (filename.trim() || `${word.originalWord}_idiomago`).replace(
+      /[^a-zA-Z0-9_-]/g,
+      "_"
+    );
+    const fileName = `${safeName}.${type}`;
+    const base64Data = await blobToBase64(blob);
+
+    const saved = await Filesystem.writeFile({
+      path: fileName,
+      data: base64Data,
+      directory: Directory.Cache,
+    });
+
+    await Share.share({
+      title: safeName,
+      url: saved.uri,
+      dialogTitle: "Guardar o compartir imagen",
     });
   };
 
   const handleDownload = async (type: "png" | "jpeg") => {
-    const blob = await captureCard();
-    if (blob) saveAs(blob, `${filename}.${type}`);
+    const blob = await captureCard(type);
+    if (!blob) return;
+
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await shareNativeImage(blob, type);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "";
+        if (!msg.toLowerCase().includes("cancel")) {
+          console.error("Error compartiendo imagen:", err);
+          toast.error("No se pudo guardar o compartir la imagen");
+        }
+      }
+      return;
+    }
+
+    saveAs(blob, `${filename}.${type}`);
   };
 
   const handleCopyToClipboard = async () => {
-    const blob = await captureCard();
+    const blob = await captureCard("png");
     if (!blob) return;
+
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await shareNativeImage(blob, "png");
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "";
+        if (!msg.toLowerCase().includes("cancel")) {
+          console.error("Error compartiendo imagen:", err);
+          toast.error("No se pudo compartir la imagen");
+        }
+      }
+      return;
+    }
 
     try {
       const clipboardItem = new ClipboardItem({ [blob.type]: blob });
