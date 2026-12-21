@@ -61,10 +61,7 @@ const WordCard: React.FC<WordCardProps> = ({
             <img
               alt={word.translatedWord}
               className="w-full h-40 md:h-48 object-cover"
-              src={
-                word.imageUrl ||
-                "https://images.unsplash.com/photo-1613235527857-bf2d37e5b350"
-              }
+              src={word.imageUrl || "https://images.unsplash.com/photo-1613235527857-bf2d37e5b350"}
             />
 
             {!hideShape && (
@@ -88,9 +85,7 @@ const WordCard: React.FC<WordCardProps> = ({
               >
                 <Heart
                   className={`h-5 w-5 ${
-                    word.isFavorite
-                      ? "fill-rose-500 text-rose-500"
-                      : "text-white"
+                    word.isFavorite ? "fill-rose-500 text-rose-500" : "text-white"
                   }`}
                 />
               </button>

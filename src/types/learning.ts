@@ -4,11 +4,7 @@ export type MasteryStatus = "NEW" | "LEARNING" | "REVIEWING" | "MASTERED";
 
 export type ReviewRating = "AGAIN" | "HARD" | "GOOD" | "EASY";
 
-export type ExerciseMode =
-  | "FLASHCARD"
-  | "CLOZE"
-  | "REVERSE_TRANSLATION"
-  | "LISTENING";
+export type ExerciseMode = "FLASHCARD" | "CLOZE" | "REVERSE_TRANSLATION" | "LISTENING";
 
 export interface CollectionSummary {
   id: number;

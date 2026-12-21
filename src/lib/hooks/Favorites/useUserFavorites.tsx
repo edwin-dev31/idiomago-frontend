@@ -15,10 +15,9 @@ export function useUserFavorites() {
       if (!userId) return;
 
       try {
-        const response = await javaAPI.get(
-          apiRoutes.favorites.byUser(userId),
-          { headers: authHeaders }
-        );
+        const response = await javaAPI.get(apiRoutes.favorites.byUser(userId), {
+          headers: authHeaders,
+        });
 
         setFavorites(response.data);
       } catch (err) {

@@ -43,21 +43,15 @@ export interface ListVaultItemsParams {
 export async function fetchVaultItems(
   params: ListVaultItemsParams = {}
 ): Promise<PageResponse<LearningItem>> {
-  const { data } = await javaAPI.get<PageResponse<LearningItem>>(
-    apiRoutes.vault.items,
-    { ...authConfig(), params }
-  );
+  const { data } = await javaAPI.get<PageResponse<LearningItem>>(apiRoutes.vault.items, {
+    ...authConfig(),
+    params,
+  });
   return data;
 }
 
-export async function createVaultItem(
-  payload: CreateLearningItemPayload
-): Promise<LearningItem> {
-  const { data } = await javaAPI.post<LearningItem>(
-    apiRoutes.vault.items,
-    payload,
-    authConfig()
-  );
+export async function createVaultItem(payload: CreateLearningItemPayload): Promise<LearningItem> {
+  const { data } = await javaAPI.post<LearningItem>(apiRoutes.vault.items, payload, authConfig());
   return data;
 }
 
@@ -91,16 +85,11 @@ export async function deleteVaultItem(id: number): Promise<void> {
 
 // --- Collections (Personal Groups) ---
 export async function fetchCollections(): Promise<CollectionDTO[]> {
-  const { data } = await javaAPI.get<CollectionDTO[]>(
-    apiRoutes.vault.collections,
-    authConfig()
-  );
+  const { data } = await javaAPI.get<CollectionDTO[]>(apiRoutes.vault.collections, authConfig());
   return data;
 }
 
-export async function createCollection(
-  payload: CreateCollectionPayload
-): Promise<CollectionDTO> {
+export async function createCollection(payload: CreateCollectionPayload): Promise<CollectionDTO> {
   const { data } = await javaAPI.post<CollectionDTO>(
     apiRoutes.vault.collections,
     payload,
@@ -132,20 +121,18 @@ export async function fetchPracticeQueue(params?: {
   limit?: number;
   includeNew?: boolean;
 }): Promise<PracticeQueueResponse> {
-  const { data } = await javaAPI.get<PracticeQueueResponse>(
-    apiRoutes.practice.queue,
-    { ...authConfig(), params }
-  );
+  const { data } = await javaAPI.get<PracticeQueueResponse>(apiRoutes.practice.queue, {
+    ...authConfig(),
+    params,
+  });
   return data;
 }
 
-export async function fetchDifficultItems(
-  limit = 15
-): Promise<PracticeQueueItem[]> {
-  const { data } = await javaAPI.get<PracticeQueueItem[]>(
-    apiRoutes.practice.difficult,
-    { ...authConfig(), params: { limit } }
-  );
+export async function fetchDifficultItems(limit = 15): Promise<PracticeQueueItem[]> {
+  const { data } = await javaAPI.get<PracticeQueueItem[]>(apiRoutes.practice.difficult, {
+    ...authConfig(),
+    params: { limit },
+  });
   return data;
 }
 
@@ -162,18 +149,15 @@ export async function submitPracticeReview(
 
 // --- Progress & Streak ---
 export async function fetchProgressSummary(): Promise<ProgressSummary> {
-  const { data } = await javaAPI.get<ProgressSummary>(
-    apiRoutes.progress.summary,
-    authConfig()
-  );
+  const { data } = await javaAPI.get<ProgressSummary>(apiRoutes.progress.summary, authConfig());
   return data;
 }
 
 export async function fetchProgressHistory(days = 30): Promise<DailyActivity[]> {
-  const { data } = await javaAPI.get<DailyActivity[]>(
-    apiRoutes.progress.history,
-    { ...authConfig(), params: { days } }
-  );
+  const { data } = await javaAPI.get<DailyActivity[]>(apiRoutes.progress.history, {
+    ...authConfig(),
+    params: { days },
+  });
   return data;
 }
 

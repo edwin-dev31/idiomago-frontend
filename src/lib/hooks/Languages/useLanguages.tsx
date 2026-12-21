@@ -17,7 +17,7 @@ export function useLanguages() {
           headers: authHeaders,
         });
 
-        const enriched = response.data.map((lang: any, index: number) => ({
+        const enriched = response.data.map((lang: Language, index: number) => ({
           ...lang,
           label: capitalize(lang.name),
           color: ColorQueue[index % ColorQueue.length],

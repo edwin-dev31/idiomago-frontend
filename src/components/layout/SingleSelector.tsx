@@ -1,11 +1,7 @@
 import React, { useState } from "react";
 import { ChevronsUpDown, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-} from "@/components/ui/popover";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import {
   Command,
   CommandEmpty,
@@ -53,9 +49,7 @@ const SingleSelector: React.FC<Props> = ({
             variant="outline"
             className="w-full h-11 rounded-2xl px-4 justify-between text-sm font-medium text-[var(--neo-ink)]"
           >
-            <span className="truncate">
-              {selectedOption ? selectedOption.label : title}
-            </span>
+            <span className="truncate">{selectedOption ? selectedOption.label : title}</span>
             <ChevronsUpDown className="h-4 w-4 text-[var(--neo-ink-muted)] shrink-0" />
           </Button>
         </PopoverTrigger>

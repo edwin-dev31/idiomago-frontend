@@ -19,7 +19,7 @@ export function useCategories() {
         headers: authHeaders,
       });
 
-      const enriched = response.data.map((cat: any, index: number) => ({
+      const enriched = response.data.map((cat: Category, index: number) => ({
         ...cat,
         label: capitalize(cat.name),
         color: ColorQueue[index % ColorQueue.length],
@@ -51,11 +51,7 @@ export function useSaveCategory() {
   const saveCategory = async (name: string): Promise<Category | null> => {
     setLoading(true);
     try {
-      const response = await javaAPI.post(
-        apiRoutes.categories,
-        { name },
-        { headers: authHeaders }
-      );
+      const response = await javaAPI.post(apiRoutes.categories, { name }, { headers: authHeaders });
       toast.success("Category Saved");
       return response.data as Category;
     } catch (error) {

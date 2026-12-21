@@ -14,15 +14,15 @@ const EmailVerification = () => {
     status === "success"
       ? "Congratulations, your account has been verified!"
       : status === "already"
-      ? "Your account was already verified."
-      : "The verification link is invalid or has expired.";
+        ? "Your account was already verified."
+        : "The verification link is invalid or has expired.";
 
   const subtitle =
     status === "success"
       ? "You can now log in to IdiomaGo and start exploring new words."
       : status === "already"
-      ? "Try logging in directly."
-      : "Please request a new verification link or check the URL.";
+        ? "Try logging in directly."
+        : "Please request a new verification link or check the URL.";
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 dark:from-black">

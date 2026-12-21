@@ -12,9 +12,7 @@ export function useLogin() {
 
   const login = async ({ email, password }: LoginData) => {
     try {
-      console.log(
-        `Requesting Login: ${javaAPI.defaults.baseURL}${apiRoutes.login}`
-      );
+      console.log(`Requesting Login: ${javaAPI.defaults.baseURL}${apiRoutes.login}`);
       const response = await javaAPI.post(apiRoutes.login, { email, password });
       console.log(`Response from Login:`, response.data);
 
@@ -26,11 +24,9 @@ export function useLogin() {
       }
 
       return response.data;
-    } catch (error: any) {
-      console.error(
-        "Login error:",
-        error.response?.data?.message || error.message
-      );
+    } catch (error: unknown) {
+      const errObj = error as { response?: { data?: { message?: string } }; message?: string };
+      console.error("Login error:", errObj?.response?.data?.message || errObj?.message);
       throw error;
     }
   };

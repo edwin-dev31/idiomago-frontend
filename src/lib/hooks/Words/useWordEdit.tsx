@@ -13,17 +13,15 @@ async function updateTranslation(translationId: number, data: UpdateWordTranslat
   }
 
   try {
-    const res = await javaAPI.put(
-      apiRoutes.translations.update(translationId),
-      data,
-      {
-        headers: authHeaders,
-      }
-    );
+    const res = await javaAPI.put(apiRoutes.translations.update(translationId), data, {
+      headers: authHeaders,
+    });
     toast.success("Translation updated!");
     return res.data;
-  } catch (err: any) {
-    const message = err?.response?.data?.message || "Error updating translation.";
+  } catch (err: unknown) {
+    const message =
+      (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+      "Error updating translation.";
     toast.error(message);
     throw err;
   }
@@ -42,8 +40,10 @@ async function deleteTranslation(translationId: number) {
       headers: authHeaders,
     });
     toast.success("Translation deleted!");
-  } catch (err: any) {
-    const message = err?.response?.data?.message || "Error deleting translation.";
+  } catch (err: unknown) {
+    const message =
+      (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+      "Error deleting translation.";
     toast.error(message);
     throw err;
   }

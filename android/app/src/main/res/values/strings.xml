@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">IdiomaGo</string>
+    <string name="title_activity_main">IdiomaGo</string>
+    <string name="package_name">com.linguanova.idiomago</string>
+    <string name="custom_url_scheme">com.linguanova.idiomago</string>
+</resources>

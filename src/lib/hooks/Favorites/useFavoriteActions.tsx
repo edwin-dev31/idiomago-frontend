@@ -3,7 +3,6 @@ import { apiRoutes } from "@/lib/constants/apiRoutes";
 import { toast } from "react-hot-toast";
 import { getAuthHeaders } from "@/lib/hooks/Words/getAuthHeaders";
 
-
 async function addFavorite(wordTranslationId: number) {
   const { userId, authHeaders } = getAuthHeaders();
 
@@ -19,7 +18,7 @@ async function addFavorite(wordTranslationId: number) {
       { headers: authHeaders }
     );
     toast.success("Added to favorites");
-  } catch (error) {
+  } catch {
     toast.error("Failed to add to favorites");
   }
 }
@@ -33,12 +32,11 @@ async function deleteFavorite(wordTranslationId: number) {
   }
 
   try {
-    await javaAPI.delete(
-      apiRoutes.favorites.byUserAndWord(Number(userId), wordTranslationId),
-      { headers: authHeaders }
-    );
+    await javaAPI.delete(apiRoutes.favorites.byUserAndWord(Number(userId), wordTranslationId), {
+      headers: authHeaders,
+    });
     toast.success("Removed from favorites");
-  } catch (error) {
+  } catch {
     toast.error("Failed to remove from favorites");
   }
 }
@@ -52,7 +50,7 @@ async function getFavorites(): Promise<number[]> {
     const res = await javaAPI.get(apiRoutes.favorites.byUser(Number(userId)), {
       headers: authHeaders,
     });
-    return res.data.map((fav: any) => fav.wordTranslationId);
+    return res.data.map((fav: { wordTranslationId: number }) => fav.wordTranslationId);
   } catch (err) {
     console.error("Failed to get favorites", err);
     return [];

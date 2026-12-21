@@ -12,8 +12,7 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({ compact = false }) => {
 
   const isDark =
     theme === "dark" ||
-    (theme === "system" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches);
+    (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 
   if (compact) {
     return (

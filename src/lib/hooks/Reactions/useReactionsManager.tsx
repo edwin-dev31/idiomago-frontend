@@ -1,8 +1,13 @@
 import { useEffect, useState } from "react";
-import { addReaction, deleteReaction, getReactionsByWord } from "@/lib/hooks/Reactions/useReactions";
+import {
+  addReaction,
+  deleteReaction,
+  getReactionsByWord,
+  WordReaction,
+} from "@/lib/hooks/Reactions/useReactions";
 
 export function useReactions(wordTranslationId: number) {
-  const [reactions, setReactions] = useState<any[]>([]);
+  const [reactions, setReactions] = useState<WordReaction[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchReactions = async () => {

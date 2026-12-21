@@ -16,17 +16,9 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LocalTranslationHistoryItem, RefineTranslationResponse } from "@/types";
-import {
-  refineContextualTranslation,
-  translateWithBackend,
-} from "@/lib/learningApi";
+import { refineContextualTranslation, translateWithBackend } from "@/lib/learningApi";
 import {
   TRANSLATOR_LANGUAGES,
   checkPairAvailability,
@@ -41,15 +33,9 @@ import {
   translateWithNativeApi,
 } from "@/lib/nativeTranslator";
 import { speakText } from "@/lib/speech";
-import {
-  DetectedExpression,
-  extractExpressionsAndWords,
-} from "@/lib/expressionDetector";
+import { DetectedExpression, extractExpressionsAndWords } from "@/lib/expressionDetector";
 import { lookupIdiomMeaning } from "@/lib/data/expressionsData";
-import {
-  SaveToVaultInitialValues,
-  SaveToVaultModal,
-} from "@/components/vault/SaveToVaultModal";
+import { SaveToVaultInitialValues, SaveToVaultModal } from "@/components/vault/SaveToVaultModal";
 
 const makeTranslationKey = (text: string, src: string, tgt: string) =>
   `${src}|${tgt}|${text.trim()}`;
@@ -82,9 +68,9 @@ const TranslatorPage: React.FC = () => {
   const [selectedHistoryIds, setSelectedHistoryIds] = useState<string[]>([]);
 
   const [saveModalOpen, setSaveModalOpen] = useState(false);
-  const [saveInitialValues, setSaveInitialValues] = useState<
-    SaveToVaultInitialValues | undefined
-  >(undefined);
+  const [saveInitialValues, setSaveInitialValues] = useState<SaveToVaultInitialValues | undefined>(
+    undefined
+  );
   const [selectedFragment, setSelectedFragment] = useState("");
 
   useEffect(() => {
@@ -172,12 +158,7 @@ const TranslatorPage: React.FC = () => {
           lastTranslatedKeyRef.current = key;
 
           if (saveToHistory) {
-            recordInHistory(
-              trimmed,
-              result.translatedText,
-              result.detectedSourceLang,
-              tgt
-            );
+            recordInHistory(trimmed, result.translatedText, result.detectedSourceLang, tgt);
           }
         } catch {
           if (requestId !== latestRequestIdRef.current) return;
@@ -228,8 +209,7 @@ const TranslatorPage: React.FC = () => {
         return;
       }
 
-      const needsDownload =
-        availability === "downloadable" || availability === "downloading";
+      const needsDownload = availability === "downloadable" || availability === "downloading";
 
       // If auto-translating on typing and pack is not yet downloaded, wait for explicit button click
       if (needsDownload && !allowDownloadModal) {
@@ -238,9 +218,7 @@ const TranslatorPage: React.FC = () => {
       }
 
       if (needsDownload) {
-        setDownloadPairLabel(
-          `${getLanguageLabel(resolvedSource)} → ${getLanguageLabel(tgt)}`
-        );
+        setDownloadPairLabel(`${getLanguageLabel(resolvedSource)} → ${getLanguageLabel(tgt)}`);
         setDownloadProgress(0);
         setDownloadModalOpen(true);
       }
@@ -260,11 +238,8 @@ const TranslatorPage: React.FC = () => {
           return;
         }
 
-        const result = await translateWithNativeApi(
-          trimmed,
-          resolvedSource,
-          tgt,
-          (pct) => setDownloadProgress(pct)
+        const result = await translateWithNativeApi(trimmed, resolvedSource, tgt, (pct) =>
+          setDownloadProgress(pct)
         );
         if (requestId !== latestRequestIdRef.current) return;
         setTranslatedText(result.translatedText);
@@ -272,19 +247,12 @@ const TranslatorPage: React.FC = () => {
         lastTranslatedKeyRef.current = key;
 
         if (saveToHistory) {
-          recordInHistory(
-            trimmed,
-            result.translatedText,
-            result.detectedSourceLang,
-            tgt
-          );
+          recordInHistory(trimmed, result.translatedText, result.detectedSourceLang, tgt);
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (requestId !== latestRequestIdRef.current) return;
-        if (
-          err?.message === "PAIR_UNAVAILABLE" ||
-          err?.message === "NATIVE_UNSUPPORTED"
-        ) {
+        const errMsg = err instanceof Error ? err.message : "";
+        if (errMsg === "PAIR_UNAVAILABLE" || errMsg === "NATIVE_UNSUPPORTED") {
           setDownloadModalOpen(false);
           await runBackendFallback();
           return;
@@ -331,7 +299,15 @@ const TranslatorPage: React.FC = () => {
     }, 3000);
 
     return () => clearTimeout(idleTimer);
-  }, [sourceText, translatedText, translating, sourceLang, detectedLang, targetLang, recordInHistory]);
+  }, [
+    sourceText,
+    translatedText,
+    translating,
+    sourceLang,
+    detectedLang,
+    targetLang,
+    recordInHistory,
+  ]);
 
   const handleManualTranslate = () => {
     runTranslation(sourceText, sourceLang, targetLang, true, true);
@@ -396,9 +372,7 @@ const TranslatorPage: React.FC = () => {
       : "";
   };
 
-  const displayedTranslation = refinedResult
-    ? refinedResult.refinedTranslation
-    : translatedText;
+  const displayedTranslation = refinedResult ? refinedResult.refinedTranslation : translatedText;
 
   const handleRefineContextual = async () => {
     const cleanSrc = sourceText.trim();
@@ -485,9 +459,7 @@ const TranslatorPage: React.FC = () => {
     }
 
     const inferredKind: "EXPRESSION" | "WORD" =
-      kind === "EXPRESSION" || cleanFragment.split(/\s+/).length >= 2
-        ? "EXPRESSION"
-        : "WORD";
+      kind === "EXPRESSION" || cleanFragment.split(/\s+/).length >= 2 ? "EXPRESSION" : "WORD";
 
     setSaveInitialValues({
       itemType: inferredKind,
@@ -560,9 +532,7 @@ const TranslatorPage: React.FC = () => {
     setSelectedHistoryIds([]);
     setSelectingHistory(false);
     toast.success(
-      count === 1
-        ? "Removed 1 recent translation"
-        : `Removed ${count} recent translations`
+      count === 1 ? "Removed 1 recent translation" : `Removed ${count} recent translations`
     );
   };
 
@@ -579,16 +549,10 @@ const TranslatorPage: React.FC = () => {
               className="bg-transparent text-sm md:text-base font-semibold text-[var(--neo-ink)] focus:outline-none cursor-pointer truncate max-w-full"
             >
               <option value="auto" className="bg-popover text-popover-foreground">
-                {detectedLang
-                  ? `Auto · ${getLanguageLabel(detectedLang)}`
-                  : "Auto-detect"}
+                {detectedLang ? `Auto · ${getLanguageLabel(detectedLang)}` : "Auto-detect"}
               </option>
               {TRANSLATOR_LANGUAGES.map((l) => (
-                <option
-                  key={l.code}
-                  value={l.code}
-                  className="bg-popover text-popover-foreground"
-                >
+                <option key={l.code} value={l.code} className="bg-popover text-popover-foreground">
                   {l.label}
                 </option>
               ))}
@@ -612,11 +576,7 @@ const TranslatorPage: React.FC = () => {
               className="bg-transparent text-sm md:text-base font-semibold text-[var(--neo-accent)] focus:outline-none cursor-pointer truncate max-w-full"
             >
               {TRANSLATOR_LANGUAGES.map((l) => (
-                <option
-                  key={l.code}
-                  value={l.code}
-                  className="bg-popover text-popover-foreground"
-                >
+                <option key={l.code} value={l.code} className="bg-popover text-popover-foreground">
                   {l.label}
                 </option>
               ))}
@@ -629,11 +589,7 @@ const TranslatorPage: React.FC = () => {
               disabled={translating || !sourceText.trim()}
               className="rounded-xl px-4 h-8 text-xs shrink-0"
             >
-              {translating ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                "Translate"
-              )}
+              {translating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Translate"}
             </Button>
           </div>
         </div>
@@ -721,13 +677,9 @@ const TranslatorPage: React.FC = () => {
                 >
                   <Volume2 className="h-4 w-4 text-[var(--neo-accent)]" />
                 </button>
-                <span className="hidden sm:inline opacity-75">
-                  Ctrl + Enter
-                </span>
+                <span className="hidden sm:inline opacity-75">Ctrl + Enter</span>
               </div>
-              <span className="tabular-nums opacity-75">
-                {sourceText.length} chars
-              </span>
+              <span className="tabular-nums opacity-75">{sourceText.length} chars</span>
             </div>
           </div>
 
@@ -761,73 +713,69 @@ const TranslatorPage: React.FC = () => {
                     {displayedTranslation}
                   </p>
 
-                  {refinedResult ? (
-                    (refinedResult.idioms.length > 0 || refinedResult.nuanceNote) && (
-                      <div className="space-y-1.5 pt-2.5 border-t border-border/40">
-                        {refinedResult.idioms.length > 0 && (
-                          <>
-                            <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)]/80">
-                              Expressions in this context
-                            </p>
-                            {refinedResult.idioms.map((item) => (
-                              <div
-                                key={item.expression}
-                                className="flex items-start gap-2 text-xs md:text-sm text-[var(--neo-ink-muted)]"
-                              >
-                                <Sparkles className="h-3.5 w-3.5 text-[var(--neo-accent)] shrink-0 mt-0.5" />
-                                <span>
-                                  <strong className="text-[var(--neo-ink)]">
-                                    {item.expression}
-                                  </strong>
-                                  {" → "}
-                                  <span className="text-[var(--neo-accent)] font-medium">
-                                    {item.meaning}
+                  {refinedResult
+                    ? (refinedResult.idioms.length > 0 || refinedResult.nuanceNote) && (
+                        <div className="space-y-1.5 pt-2.5 border-t border-border/40">
+                          {refinedResult.idioms.length > 0 && (
+                            <>
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)]/80">
+                                Expressions in this context
+                              </p>
+                              {refinedResult.idioms.map((item) => (
+                                <div
+                                  key={item.expression}
+                                  className="flex items-start gap-2 text-xs md:text-sm text-[var(--neo-ink-muted)]"
+                                >
+                                  <Sparkles className="h-3.5 w-3.5 text-[var(--neo-accent)] shrink-0 mt-0.5" />
+                                  <span>
+                                    <strong className="text-[var(--neo-ink)]">
+                                      {item.expression}
+                                    </strong>
+                                    {" → "}
+                                    <span className="text-[var(--neo-accent)] font-medium">
+                                      {item.meaning}
+                                    </span>
                                   </span>
-                                </span>
-                              </div>
-                            ))}
-                          </>
-                        )}
-                        {refinedResult.nuanceNote && (
-                          <p className="text-xs text-[var(--neo-ink-muted)] italic pt-0.5">
-                            {refinedResult.nuanceNote}
+                                </div>
+                              ))}
+                            </>
+                          )}
+                          {refinedResult.nuanceNote && (
+                            <p className="text-xs text-[var(--neo-ink-muted)] italic pt-0.5">
+                              {refinedResult.nuanceNote}
+                            </p>
+                          )}
+                        </div>
+                      )
+                    : idiomNotes.length > 0 && (
+                        <div className="space-y-1.5 pt-2.5 border-t border-border/40">
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)]/80">
+                            Possible idiomatic meaning (depending on context)
                           </p>
-                        )}
-                      </div>
-                    )
-                  ) : (
-                    idiomNotes.length > 0 && (
-                      <div className="space-y-1.5 pt-2.5 border-t border-border/40">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)]/80">
-                          Possible idiomatic meaning (depending on context)
-                        </p>
-                        {idiomNotes.map((note) => (
-                          <div
-                            key={note.text}
-                            className="flex items-start gap-2 text-xs md:text-sm text-[var(--neo-ink-muted)]"
-                          >
-                            <Sparkles className="h-3.5 w-3.5 text-[var(--neo-accent)] shrink-0 mt-0.5" />
-                            <span>
-                              <strong className="text-[var(--neo-ink)]">{note.text}</strong>
-                              {" → "}
-                              <span className="text-[var(--neo-accent)] font-medium">
-                                {note.meaning}
+                          {idiomNotes.map((note) => (
+                            <div
+                              key={note.text}
+                              className="flex items-start gap-2 text-xs md:text-sm text-[var(--neo-ink-muted)]"
+                            >
+                              <Sparkles className="h-3.5 w-3.5 text-[var(--neo-accent)] shrink-0 mt-0.5" />
+                              <span>
+                                <strong className="text-[var(--neo-ink)]">{note.text}</strong>
+                                {" → "}
+                                <span className="text-[var(--neo-accent)] font-medium">
+                                  {note.meaning}
+                                </span>
                               </span>
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    )
-                  )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
                 </div>
               ) : translating ? (
                 <p className="text-lg md:text-2xl text-[var(--neo-ink-muted)]/60 animate-pulse">
                   Translating...
                 </p>
               ) : (
-                <p className="text-lg md:text-2xl text-[var(--neo-ink-muted)]/40">
-                  Translation
-                </p>
+                <p className="text-lg md:text-2xl text-[var(--neo-ink-muted)]/40">Translation</p>
               )}
             </div>
 
@@ -913,9 +861,7 @@ const TranslatorPage: React.FC = () => {
               <button
                 key={`${chip.kind}-${chip.text}`}
                 type="button"
-                onClick={() =>
-                  handleSaveFragmentFromPhrase(chip.text, chip.kind, chip.meaning)
-                }
+                onClick={() => handleSaveFragmentFromPhrase(chip.text, chip.kind, chip.meaning)}
                 title={chip.meaning ? `Meaning: ${chip.meaning}` : undefined}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium transition-colors border ${
                   chip.kind === "EXPRESSION"
@@ -923,8 +869,7 @@ const TranslatorPage: React.FC = () => {
                     : "border-border/70 text-[var(--neo-ink)] hover:border-[var(--neo-accent)] hover:text-[var(--neo-accent)]"
                 }`}
               >
-                {chip.kind === "EXPRESSION" && <Sparkles className="h-3 w-3" />}
-                + {chip.text}
+                {chip.kind === "EXPRESSION" && <Sparkles className="h-3 w-3" />}+ {chip.text}
               </button>
             ))}
           </div>
@@ -947,16 +892,12 @@ const TranslatorPage: React.FC = () => {
                     type="button"
                     onClick={() => {
                       const visibleIds = history.slice(0, 9).map((h) => h.id);
-                      const allSelected = visibleIds.every((id) =>
-                        selectedHistoryIds.includes(id)
-                      );
+                      const allSelected = visibleIds.every((id) => selectedHistoryIds.includes(id));
                       setSelectedHistoryIds(allSelected ? [] : visibleIds);
                     }}
                     className="text-xs text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] transition-colors"
                   >
-                    {history
-                      .slice(0, 9)
-                      .every((h) => selectedHistoryIds.includes(h.id))
+                    {history.slice(0, 9).every((h) => selectedHistoryIds.includes(h.id))
                       ? "Deselect all"
                       : "Select all"}
                   </button>
@@ -1111,12 +1052,8 @@ const TranslatorPage: React.FC = () => {
               <Download className="h-6 w-6 animate-bounce" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-lg font-bold text-[var(--neo-ink)]">
-                Preparando idioma
-              </h3>
-              <p className="text-xs font-semibold text-[var(--neo-accent)]">
-                {downloadPairLabel}
-              </p>
+              <h3 className="text-lg font-bold text-[var(--neo-ink)]">Preparando idioma</h3>
+              <p className="text-xs font-semibold text-[var(--neo-accent)]">{downloadPairLabel}</p>
               <p className="text-xs text-[var(--neo-ink-muted)] pt-1">
                 Descargando paquete local en tu navegador por única vez…
               </p>

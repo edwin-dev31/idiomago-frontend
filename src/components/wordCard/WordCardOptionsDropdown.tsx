@@ -1,12 +1,11 @@
 ﻿import React from "react";
-import {
-  MoreVertical, ImageIcon,
-  Pencil, Trash2,
-} from "lucide-react";
+import { MoreVertical, ImageIcon, Pencil, Trash2 } from "lucide-react";
 import { FaShareAlt } from "react-icons/fa";
 import {
-  DropdownMenu, DropdownMenuTrigger,
-  DropdownMenuContent, DropdownMenuItem,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 import { Word } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -24,7 +23,7 @@ const WordCardOptionsDropdown: React.FC<Props> = ({
   onEditTranslation,
   onDeleteCard,
   onShare,
-  word
+  word,
 }) => {
   return (
     <DropdownMenu>

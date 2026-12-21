@@ -25,9 +25,7 @@ const WordCardFooterInfo: React.FC<FooterInfoProps> = ({
       </Avatar>
 
       <div className="flex flex-col justify-center text-xs leading-tight text-[var(--neo-ink-muted)] min-w-0">
-        <span className="text-xs font-semibold text-[var(--neo-ink)] truncate">
-          {username}
-        </span>
+        <span className="text-xs font-semibold text-[var(--neo-ink)] truncate">{username}</span>
         <div className="flex items-center gap-1 text-[11px] text-[var(--neo-ink-muted)] truncate">
           <Globe className="w-3 h-3 shrink-0" />
           <span>{language.toUpperCase()}</span>

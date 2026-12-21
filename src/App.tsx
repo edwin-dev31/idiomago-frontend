@@ -23,9 +23,7 @@ const MyWordsPage = lazy(() => import("@/pages/myWord/MyWordPage"));
 
 const PageLoader: React.FC = () => (
   <div className="min-h-[60vh] flex items-center justify-center">
-    <p className="text-sm font-medium text-[var(--neo-ink-muted)] animate-pulse">
-      Loading...
-    </p>
+    <p className="text-sm font-medium text-[var(--neo-ink-muted)] animate-pulse">Loading...</p>
   </div>
 );
 

@@ -3,9 +3,8 @@ import WordCardPaginator from "@/components/wordCard/WordCardPaginator";
 import { useWords } from "@/lib/hooks/Words/useWords";
 import { Word } from "@/types";
 import FilterAndSearchHeader from "@/pages/dashboard/FilterAndSearchHeader";
-import {addFavorite, deleteFavorite }from "@/lib/hooks/Favorites/useFavoriteActions";
-import { changeImage } from "@/lib/hooks/Words/useChangeImage"; 
-
+import { addFavorite, deleteFavorite } from "@/lib/hooks/Favorites/useFavoriteActions";
+import { changeImage } from "@/lib/hooks/Words/useChangeImage";
 
 const DashboardPage: React.FC = () => {
   const { words, loading } = useWords();
@@ -16,10 +15,7 @@ const DashboardPage: React.FC = () => {
     setLocalWords(words);
   }, [words]);
 
-  const handleFavoriteToggle = async (
-    wordTranslationId: number,
-    isCurrentlyFavorite: boolean
-  ) => {
+  const handleFavoriteToggle = async (wordTranslationId: number, isCurrentlyFavorite: boolean) => {
     if (!userId) return;
 
     try {
@@ -41,15 +37,13 @@ const DashboardPage: React.FC = () => {
     }
   };
 
-  const   handleChangeImage = async (wordTranslationId: number) => {
-  const newImageUrl = await changeImage(wordTranslationId);
+  const handleChangeImage = async (wordTranslationId: number) => {
+    const newImageUrl = await changeImage(wordTranslationId);
 
-  if (newImageUrl) {
-    setLocalWords((prevWords) =>
-      prevWords.map((word) =>
-        word.wordTranslationId === wordTranslationId
-          ? { ...word, imageUrl: newImageUrl }
-          : word
+    if (newImageUrl) {
+      setLocalWords((prevWords) =>
+        prevWords.map((word) =>
+          word.wordTranslationId === wordTranslationId ? { ...word, imageUrl: newImageUrl } : word
         )
       );
     }

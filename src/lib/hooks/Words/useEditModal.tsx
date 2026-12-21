@@ -8,7 +8,6 @@ const useEditModal = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [onUpdate, setOnUpdate] = useState<((updated: Word) => void) | undefined>(undefined);
 
-
   const openModal = (word: Word, onUpdateFn: (updated: Word) => void) => {
     setSelectedWord(word);
     setOnUpdate(() => onUpdateFn); // almacenamos la funciÃ³n de update

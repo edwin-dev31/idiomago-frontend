@@ -38,8 +38,10 @@ const Login: React.FC = () => {
       } else {
         toast.error("Token not received");
       }
-    } catch (error: any) {
-      const msg = error?.response?.data?.message || "Login failed";
+    } catch (error: unknown) {
+      const msg =
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        "Login failed";
       toast.error(msg);
     }
   };
@@ -62,9 +64,7 @@ const Login: React.FC = () => {
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--neo-ink)] tracking-tight">
             Welcome back
           </h2>
-          <p className="text-sm text-[var(--neo-ink-muted)] mt-1">
-            Sign in to continue learning
-          </p>
+          <p className="text-sm text-[var(--neo-ink-muted)] mt-1">Sign in to continue learning</p>
         </div>
 
         <form className="space-y-4" onSubmit={handleLogin}>
@@ -102,7 +102,11 @@ const Login: React.FC = () => {
             />
           </div>
 
-          <Button type="submit" size="lg" className="w-full h-12 rounded-2xl text-base font-semibold">
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full h-12 rounded-2xl text-base font-semibold"
+          >
             Login
           </Button>
 
@@ -141,10 +145,7 @@ const Login: React.FC = () => {
         <div className="text-center mt-6">
           <span className="text-sm text-[var(--neo-ink-muted)]">
             Don&apos;t have an account?{" "}
-            <Link
-              to="/register"
-              className="text-[var(--neo-accent)] hover:underline font-semibold"
-            >
+            <Link to="/register" className="text-[var(--neo-accent)] hover:underline font-semibold">
               Register
             </Link>
           </span>

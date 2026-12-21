@@ -22,9 +22,9 @@ export function useRegister() {
       const message = response.data?.message || "Registration successful.";
 
       return { success: true, message };
-    } catch (error: any) {
+    } catch (error: unknown) {
       const errorMessage =
-        error.response?.data?.message ||
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
         "Unexpected error during registration.";
 
       return { success: false, message: errorMessage };

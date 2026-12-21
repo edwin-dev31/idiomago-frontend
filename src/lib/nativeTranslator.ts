@@ -68,11 +68,7 @@ export function isNativeTranslatorSupported(): boolean {
 }
 
 export type PairAvailability =
-  | "available"
-  | "downloadable"
-  | "downloading"
-  | "unavailable"
-  | "unsupported";
+  "available" | "downloadable" | "downloading" | "unavailable" | "unsupported";
 
 export async function checkPairAvailability(
   sourceLang: string,
@@ -264,9 +260,7 @@ export function pushTranslationHistory(
   return next;
 }
 
-export function removeTranslationHistoryItems(
-  ids: string[]
-): LocalTranslationHistoryItem[] {
+export function removeTranslationHistoryItems(ids: string[]): LocalTranslationHistoryItem[] {
   const idSet = new Set(ids);
   const next = loadTranslationHistory().filter((item) => !idSet.has(item.id));
   try {
@@ -287,7 +281,6 @@ export function clearTranslationHistory(): void {
 
 export function getLanguageLabel(code: string): string {
   return (
-    TRANSLATOR_LANGUAGES.find((l) => l.code === code.toLowerCase())?.label ||
-    code.toUpperCase()
+    TRANSLATOR_LANGUAGES.find((l) => l.code === code.toLowerCase())?.label || code.toUpperCase()
   );
 }

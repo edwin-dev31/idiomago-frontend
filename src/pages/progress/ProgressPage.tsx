@@ -1,22 +1,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  AlertTriangle,
-  Award,
-  Flame,
-  Library,
-  Target,
-  Volume2,
-} from "lucide-react";
+import { AlertTriangle, Award, Flame, Library, Target, Volume2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  DailyActivity,
-  MasteryStatus,
-  PracticeQueueItem,
-  ProgressSummary,
-} from "@/types";
+import { DailyActivity, MasteryStatus, PracticeQueueItem, ProgressSummary } from "@/types";
 import {
   fetchDifficultItems,
   fetchProgressHistory,
@@ -130,10 +118,7 @@ const ProgressPage: React.FC = () => {
             </span>
           </p>
           <div className="h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
-            <div
-              className="h-full bg-sky-500 transition-all"
-              style={{ width: `${goalPct}%` }}
-            />
+            <div className="h-full bg-sky-500 transition-all" style={{ width: `${goalPct}%` }} />
           </div>
           {!editingGoal ? (
             <button
@@ -165,12 +150,8 @@ const ProgressPage: React.FC = () => {
             <span>Total Vault</span>
             <Library className="h-4 w-4 text-violet-500" />
           </div>
-          <p className="text-3xl font-extrabold text-[var(--neo-ink)]">
-            {summary.totalItems}
-          </p>
-          <p className="text-xs text-[var(--neo-ink-muted)]">
-            {summary.dueToday} pending today
-          </p>
+          <p className="text-3xl font-extrabold text-[var(--neo-ink)]">{summary.totalItems}</p>
+          <p className="text-xs text-[var(--neo-ink-muted)]">{summary.dueToday} pending today</p>
         </div>
 
         <div className="neo-raised rounded-2xl p-5 space-y-1.5">
@@ -181,18 +162,14 @@ const ProgressPage: React.FC = () => {
           <p className="text-3xl font-extrabold text-emerald-500">
             {summary.countsByStatus.MASTERED || 0}
           </p>
-          <p className="text-xs text-[var(--neo-ink-muted)]">
-            Interval ≥ 30 days
-          </p>
+          <p className="text-xs text-[var(--neo-ink-muted)]">Interval ≥ 30 days</p>
         </div>
       </div>
 
       {/* Mastery distribution */}
       <div className="neo-raised rounded-3xl p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-[var(--neo-ink)]">
-            Mastery Journey
-          </h2>
+          <h2 className="text-base font-bold text-[var(--neo-ink)]">Mastery Journey</h2>
           <span className="text-xs text-[var(--neo-ink-muted)]">
             {summary.totalItems} total items
           </span>
@@ -218,9 +195,7 @@ const ProgressPage: React.FC = () => {
           {STATUS_META.map(({ key, label, textColor }) => (
             <div key={key} className="flex items-center justify-between text-sm">
               <span className="text-[var(--neo-ink-muted)]">{label}</span>
-              <span className={`font-bold ${textColor}`}>
-                {summary.countsByStatus[key] || 0}
-              </span>
+              <span className={`font-bold ${textColor}`}>{summary.countsByStatus[key] || 0}</span>
             </div>
           ))}
         </div>
@@ -229,9 +204,7 @@ const ProgressPage: React.FC = () => {
       {/* 30-day review activity */}
       <div className="neo-raised rounded-3xl p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-[var(--neo-ink)]">
-            Last 30 Days Activity
-          </h2>
+          <h2 className="text-base font-bold text-[var(--neo-ink)]">Last 30 Days Activity</h2>
           <span className="text-xs text-[var(--neo-ink-muted)]">
             Total reviews: {history.reduce((sum, d) => sum + d.reviewsCount, 0)}
           </span>
@@ -291,10 +264,7 @@ const ProgressPage: React.FC = () => {
         ) : (
           <div className="divide-y divide-border/50">
             {difficult.map(({ item }) => (
-              <div
-                key={item.id}
-                className="py-3 flex items-center justify-between gap-3"
-              >
+              <div key={item.id} className="py-3 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-sm text-[var(--neo-ink)] truncate">

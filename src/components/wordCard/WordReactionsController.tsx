@@ -17,11 +17,7 @@ interface Props {
   deleteReaction: (reactionId: number) => Promise<void>;
 }
 
-const WordReactionsController: React.FC<Props> = ({
-  reactions,
-  addReaction,
-  deleteReaction,
-}) => {
+const WordReactionsController: React.FC<Props> = ({ reactions, addReaction, deleteReaction }) => {
   const { user } = useUserInfo();
   const [openModal, setOpenModal] = useState(false);
   const [userReactionId, setUserReactionId] = useState<number | null>(null);
