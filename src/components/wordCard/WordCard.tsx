@@ -7,6 +7,7 @@ import WordCardOptionsDropdown from "./WordCardOptionsDropdown";
 import { deleteTranslation } from "@/lib/hooks/Words/useWordEdit";
 import useShareModal from "@/lib/hooks/Words/useShareModal";
 import useEditModal from "@/lib/hooks/Words/useEditModal";
+import { speakText } from "@/lib/speech";
 
 interface WordCardProps {
   word: Word;
@@ -42,10 +43,7 @@ const WordCard: React.FC<WordCardProps> = ({
   };
 
   const handleSpeak = () => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(word.translatedWord);
-    window.speechSynthesis.speak(utterance);
+    speakText(word.translatedWord, word.languageName);
   };
 
   return (

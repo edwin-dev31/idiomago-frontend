@@ -1,6 +1,9 @@
-import React, { Suspense, lazy, useState, useEffect } from "react";
-import { Routes, Route } from "react-router-dom";
-import { Toaster } from "react-hot-toast";
+import React, { Suspense, lazy, useState, useEffect, useRef } from "react";
+import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { Toaster, toast } from "react-hot-toast";
+import { Capacitor } from "@capacitor/core";
+import { App as CapacitorApp } from "@capacitor/app";
+import { Browser } from "@capacitor/browser";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
@@ -27,8 +30,17 @@ const PageLoader: React.FC = () => (
   </div>
 );
 
+const ROOT_PATHS = new Set(["/", "/home", "/login"]);
+
 const App: React.FC = () => {
   const [, setToken] = useState<string | null>(localStorage.getItem("token"));
+  const navigate = useNavigate();
+  const location = useLocation();
+  const pathnameRef = useRef(location.pathname);
+
+  useEffect(() => {
+    pathnameRef.current = location.pathname;
+  }, [location.pathname]);
 
   useEffect(() => {
     const handleStorage = () => {
@@ -37,6 +49,54 @@ const App: React.FC = () => {
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    const appUrlListener = CapacitorApp.addListener("appUrlOpen", ({ url }) => {
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol === "idiomago:" && parsed.host === "oauth2-success") {
+          Browser.close().catch(() => {});
+          const oauthToken = parsed.searchParams.get("token");
+          const oauthUserId = parsed.searchParams.get("userId");
+
+          if (oauthToken && oauthUserId) {
+            localStorage.setItem("token", oauthToken);
+            localStorage.setItem("userId", oauthUserId);
+            setToken(oauthToken);
+            toast.success("Login with OAuth successful!");
+            navigate("/home", { replace: true });
+          } else {
+            toast.error("No token received from OAuth");
+            navigate("/login", { replace: true });
+          }
+        }
+      } catch (err) {
+        console.error("Failed to handle deep link:", err);
+      }
+    });
+
+    const backButtonListener = CapacitorApp.addListener("backButton", ({ canGoBack }) => {
+      if (ROOT_PATHS.has(pathnameRef.current)) {
+        CapacitorApp.minimizeApp().catch(() => {
+          CapacitorApp.exitApp();
+        });
+        return;
+      }
+
+      if (canGoBack) {
+        navigate(-1);
+      } else {
+        navigate("/home", { replace: true });
+      }
+    });
+
+    return () => {
+      appUrlListener.then((handle) => handle.remove());
+      backButtonListener.then((handle) => handle.remove());
+    };
+  }, [navigate]);
 
   return (
     <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
