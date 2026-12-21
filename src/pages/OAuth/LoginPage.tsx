@@ -72,8 +72,8 @@ const Login: React.FC = () => {
         className="neo-raised w-full max-w-md p-8 sm:p-10 rounded-[2rem]"
       >
         <div className="flex flex-col items-center mb-7">
-          <img src="/idiomago-white.svg" alt="IdiomaGo" className="w-24 mb-3 dark:hidden" />
-          <img src="/idiomago-dark.svg" alt="IdiomaGo" className="w-24 mb-3 hidden dark:block" />
+          <img src="/idiomago-white.webp" alt="Idiomago" className="w-36 mb-2 dark:hidden" />
+          <img src="/idiomago-dark.webp" alt="Idiomago" className="w-36 mb-2 hidden dark:block" />
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--neo-ink)] tracking-tight">
             Welcome back
           </h2>

@@ -61,6 +61,8 @@ const Register: React.FC = () => {
         </Link>
 
         <div className="flex flex-col items-center mb-7 mt-2">
+          <img src="/idiomago-white.webp" alt="Idiomago" className="w-32 mb-2 dark:hidden" />
+          <img src="/idiomago-dark.webp" alt="Idiomago" className="w-32 mb-2 hidden dark:block" />
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--neo-ink)] tracking-tight">
             Create account
           </h2>
