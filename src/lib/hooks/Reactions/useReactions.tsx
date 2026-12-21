@@ -40,7 +40,14 @@ async function deleteReaction(reactionId: number) {
   }
 }
 
-async function getReactionsByWord(wordTranslationId: number): Promise<any[]> {
+export interface WordReaction {
+  id: number;
+  userId: number;
+  wordTranslationId: number;
+  emoji: string;
+}
+
+async function getReactionsByWord(wordTranslationId: number): Promise<WordReaction[]> {
   const { authHeaders } = getAuthHeaders();
 
   try {

@@ -19,11 +19,7 @@ export function useSearchWords() {
       isFavorite: favoriteIds.includes(word.wordTranslationId),
     }));
 
-  const saveMultiple = async (
-    word: string,
-    codes: string[],
-    category: number
-  ): Promise<Word[]> => {
+  const saveMultiple = async (word: string, codes: string[], category: number): Promise<Word[]> => {
     if (!word || codes.length === 0 || !category) return [];
 
     try {
@@ -54,9 +50,7 @@ export function useSearchWords() {
     }
   };
 
-  const saveSingle = async (
-    data: SaveSingleWordDTO
-  ): Promise<Word[] | null> => {
+  const saveSingle = async (data: SaveSingleWordDTO): Promise<Word[] | null> => {
     try {
       setLoading(true);
 
@@ -73,10 +67,12 @@ export function useSearchWords() {
       const enriched = enrichWithFavorites(wordRes.data, favoriteIds);
       setResults(enriched);
       return enriched;
-    } catch (err: any) {
-      const message = err.response?.data?.message ?? "Unknown error";
+    } catch (err: unknown) {
+      const message =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ??
+        "Unknown error";
       toast.error(message);
-      return null; 
+      return null;
     } finally {
       setLoading(false);
     }

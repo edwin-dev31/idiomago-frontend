@@ -13,18 +13,8 @@ import {
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  CollectionDTO,
-  LearningItem,
-  LearningItemType,
-  MasteryStatus,
-} from "@/types";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { CollectionDTO, LearningItem, LearningItemType, MasteryStatus } from "@/types";
 import {
   createCollection,
   deleteCollection,
@@ -39,8 +29,14 @@ import { SaveToVaultModal } from "@/components/vault/SaveToVaultModal";
 const MASTERY_BADGES: Record<MasteryStatus, { label: string; className: string }> = {
   NEW: { label: "New", className: "bg-sky-500/12 text-sky-600 dark:text-sky-400" },
   LEARNING: { label: "Learning", className: "bg-amber-500/12 text-amber-600 dark:text-amber-400" },
-  REVIEWING: { label: "Reviewing", className: "bg-violet-500/12 text-violet-600 dark:text-violet-400" },
-  MASTERED: { label: "Mastered", className: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400" },
+  REVIEWING: {
+    label: "Reviewing",
+    className: "bg-violet-500/12 text-violet-600 dark:text-violet-400",
+  },
+  MASTERED: {
+    label: "Mastered",
+    className: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
+  },
 };
 
 const GROUP_COLORS = ["#0ea5e9", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#ef4444"];
@@ -51,9 +47,7 @@ const VaultPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   const [query, setQuery] = useState("");
-  const [selectedCollectionId, setSelectedCollectionId] = useState<number | undefined>(
-    undefined
-  );
+  const [selectedCollectionId, setSelectedCollectionId] = useState<number | undefined>(undefined);
   const [selectedStatus, setSelectedStatus] = useState<MasteryStatus | undefined>(undefined);
   const [selectedType, setSelectedType] = useState<LearningItemType | undefined>(undefined);
   const [page, setPage] = useState(0);
@@ -148,8 +142,11 @@ const VaultPage: React.FC = () => {
       setNewGroupDescription("");
       setGroupModalOpen(false);
       loadCollections();
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Could not create group");
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        "Could not create group";
+      toast.error(msg);
     }
   };
 
@@ -320,12 +317,10 @@ const VaultPage: React.FC = () => {
         </div>
       ) : items.length === 0 ? (
         <div className="neo-raised rounded-3xl p-10 text-center space-y-3 max-w-md mx-auto my-8">
-          <p className="text-base font-semibold text-[var(--neo-ink)]">
-            Your vault is empty here
-          </p>
+          <p className="text-base font-semibold text-[var(--neo-ink)]">Your vault is empty here</p>
           <p className="text-sm text-[var(--neo-ink-muted)]">
-            Save words or phrases from the Translator, or add one manually to start building
-            your daily SRS queue.
+            Save words or phrases from the Translator, or add one manually to start building your
+            daily SRS queue.
           </p>
           <Button
             type="button"
@@ -351,7 +346,9 @@ const VaultPage: React.FC = () => {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 mb-1">
-                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase ${badge.className}`}>
+                        <span
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase ${badge.className}`}
+                        >
                           {badge.label}
                         </span>
                         <span className="text-[10px] font-medium uppercase tracking-wider text-[var(--neo-ink-muted)]">
@@ -389,9 +386,7 @@ const VaultPage: React.FC = () => {
                   )}
 
                   {item.personalNote && (
-                    <p className="text-xs text-[var(--neo-ink-muted)]">
-                      Note: {item.personalNote}
-                    </p>
+                    <p className="text-xs text-[var(--neo-ink-muted)]">Note: {item.personalNote}</p>
                   )}
 
                   {item.collections.length > 0 && (
@@ -414,9 +409,7 @@ const VaultPage: React.FC = () => {
 
                 <div className="flex items-center justify-between pt-2 border-t border-border/40 text-xs text-[var(--neo-ink-muted)]">
                   <span>
-                    {item.intervalDays > 0
-                      ? `Interval: ${item.intervalDays}d`
-                      : "Not reviewed yet"}
+                    {item.intervalDays > 0 ? `Interval: ${item.intervalDays}d` : "Not reviewed yet"}
                   </span>
 
                   <div className="flex items-center gap-1">
@@ -541,7 +534,9 @@ const VaultPage: React.FC = () => {
                     type="button"
                     onClick={() => setNewGroupColor(c)}
                     className={`h-7 w-7 rounded-full transition-transform ${
-                      newGroupColor === c ? "scale-110 ring-2 ring-offset-2 ring-[var(--neo-accent)]" : ""
+                      newGroupColor === c
+                        ? "scale-110 ring-2 ring-offset-2 ring-[var(--neo-accent)]"
+                        : ""
                     }`}
                     style={{ backgroundColor: c }}
                   />

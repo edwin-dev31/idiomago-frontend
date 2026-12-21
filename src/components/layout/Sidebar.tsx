@@ -33,11 +33,7 @@ interface MenuItem {
   badge?: string;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({
-  onLogout,
-  userInfo,
-  collapsed = false,
-}) => {
+const Sidebar: React.FC<SidebarProps> = ({ onLogout, userInfo, collapsed = false }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -61,9 +57,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   const renderItem = ({ id, label, icon: Icon, path, badge }: MenuItem) => {
-    const isActive =
-      location.pathname === path ||
-      (path === "/home" && location.pathname === "/");
+    const isActive = location.pathname === path || (path === "/home" && location.pathname === "/");
     return (
       <button
         key={id}
@@ -81,9 +75,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       >
         <span className="flex items-center gap-3 min-w-0">
           <Icon
-            className={`h-[18px] w-[18px] shrink-0 ${
-              isActive ? "text-[var(--neo-accent)]" : ""
-            }`}
+            className={`h-[18px] w-[18px] shrink-0 ${isActive ? "text-[var(--neo-accent)]" : ""}`}
           />
           {!collapsed && <span className="truncate">{label}</span>}
         </span>
@@ -104,11 +96,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       }`}
     >
       <div className="flex flex-col flex-1 min-h-0">
-        <div
-          className={`flex items-center justify-center py-1 ${
-            collapsed ? "mb-4" : "mb-5"
-          }`}
-        >
+        <div className={`flex items-center justify-center py-1 ${collapsed ? "mb-4" : "mb-5"}`}>
           {collapsed ? (
             <>
               <img
@@ -124,16 +112,8 @@ const Sidebar: React.FC<SidebarProps> = ({
             </>
           ) : (
             <>
-              <img
-                src="/idiomago-white.svg"
-                alt="IdiomaGo"
-                className="w-20 dark:hidden"
-              />
-              <img
-                src="/idiomago-dark.svg"
-                alt="IdiomaGo"
-                className="w-20 hidden dark:block"
-              />
+              <img src="/idiomago-white.svg" alt="IdiomaGo" className="w-20 dark:hidden" />
+              <img src="/idiomago-dark.svg" alt="IdiomaGo" className="w-20 hidden dark:block" />
             </>
           )}
         </div>

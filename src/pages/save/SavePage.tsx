@@ -24,7 +24,7 @@ const SavePage: React.FC = () => {
     categoryId: number;
     description: string;
     example: string;
-    visibility: Visibility
+    visibility: Visibility;
   }) => {
     const results = await saveSingle(wordData);
     if (results) {
@@ -49,9 +49,7 @@ const SavePage: React.FC = () => {
       else await addFavorite(id);
 
       setWords((prev) =>
-        prev.map((w) =>
-          w.wordTranslationId === id ? { ...w, isFavorite: !isFavorite } : w
-        )
+        prev.map((w) => (w.wordTranslationId === id ? { ...w, isFavorite: !isFavorite } : w))
       );
     } catch (err) {
       console.error("Error updating favorite:", err);
@@ -62,9 +60,7 @@ const SavePage: React.FC = () => {
     const newUrl = await changeImage(id);
     if (newUrl) {
       setWords((prev) =>
-        prev.map((w) =>
-          w.wordTranslationId === id ? { ...w, imageUrl: newUrl } : w
-        )
+        prev.map((w) => (w.wordTranslationId === id ? { ...w, imageUrl: newUrl } : w))
       );
     }
   };
@@ -89,12 +85,12 @@ const SavePage: React.FC = () => {
                   onFavoriteToggle={() =>
                     handleFavoriteToggle(currentWord.wordTranslationId, currentWord.isFavorite)
                   }
-                  onChangeImage={() =>
-                    handleChangeImage(currentWord.wordTranslationId)
-                  }
+                  onChangeImage={() => handleChangeImage(currentWord.wordTranslationId)}
                   onDelete={() => {
-                    setWords(prev => {
-                      const newWords = prev.filter(w => w.wordTranslationId !== currentWord.wordTranslationId);
+                    setWords((prev) => {
+                      const newWords = prev.filter(
+                        (w) => w.wordTranslationId !== currentWord.wordTranslationId
+                      );
                       if (currentIndex >= newWords.length) {
                         setCurrentIndex(newWords.length - 1 >= 0 ? newWords.length - 1 : 0);
                       }
@@ -102,21 +98,19 @@ const SavePage: React.FC = () => {
                     });
                   }}
                   onUpdate={(updatedWord) => {
-                    setWords(prev =>
-                      prev.map(w =>
+                    setWords((prev) =>
+                      prev.map((w) =>
                         w.wordTranslationId === updatedWord.wordTranslationId ? updatedWord : w
                       )
                     );
                   }}
                 />
-
               </FlashCardNavigation>
             )}
           </div>
         </div>
       </div>
     </>
-
   );
 };
 

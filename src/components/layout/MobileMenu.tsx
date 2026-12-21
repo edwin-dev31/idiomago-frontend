@@ -20,10 +20,7 @@ export function MobileMenu({ onLogout, userInfo }: MobileMenuProps) {
           <Menu className="h-5 w-5" />
         </button>
       </SheetTrigger>
-      <SheetContent
-        side="left"
-        className="w-[82%] max-w-xs p-3 neo-surface border-none"
-      >
+      <SheetContent side="left" className="w-[82%] max-w-xs p-3 neo-surface border-none">
         <Sidebar onLogout={onLogout} userInfo={userInfo} />
       </SheetContent>
     </Sheet>

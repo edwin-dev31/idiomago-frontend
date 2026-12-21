@@ -1,18 +1,9 @@
 import React, { useEffect, useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Plus, Check } from "lucide-react";
 import toast from "react-hot-toast";
-import {
-  CollectionDTO,
-  LearningItem,
-  LearningItemType,
-} from "@/types";
+import { CollectionDTO, LearningItem, LearningItemType } from "@/types";
 import {
   createCollection,
   createVaultItem,
@@ -130,8 +121,11 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
       setNewGroupName("");
       setShowNewGroup(false);
       toast.success(`Group "${created.name}" created`);
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Could not create group");
+    } catch (err: unknown) {
+      const message =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        "Could not create group";
+      toast.error(message);
     }
   };
 
@@ -171,8 +165,11 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
       toast.success(editingItem ? "Item updated" : "Saved to your Vault!");
       onSaved?.(saved);
       onClose();
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Failed to save item");
+    } catch (err: unknown) {
+      const message =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        "Failed to save item";
+      toast.error(message);
     } finally {
       setSaving(false);
     }

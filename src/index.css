@@ -161,7 +161,11 @@
     box-shadow:
       3px 3px 8px var(--neo-shadow-dark),
       -3px -3px 7px var(--neo-shadow-light);
-    transition: box-shadow 180ms ease, transform 150ms ease, color 150ms ease, background-color 150ms ease;
+    transition:
+      box-shadow 180ms ease,
+      transform 150ms ease,
+      color 150ms ease,
+      background-color 150ms ease;
   }
 
   .neo-btn:hover {
@@ -186,7 +190,10 @@
       4px 4px 10px var(--neo-shadow-dark),
       -3px -3px 8px var(--neo-shadow-light),
       inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    transition: box-shadow 180ms ease, transform 150ms ease, filter 150ms ease;
+    transition:
+      box-shadow 180ms ease,
+      transform 150ms ease,
+      filter 150ms ease;
   }
 
   .neo-btn-primary:hover {
@@ -209,7 +216,9 @@
     box-shadow:
       3px 3px 6px var(--neo-shadow-dark),
       -2px -2px 6px var(--neo-shadow-light);
-    transition: box-shadow 180ms ease, transform 150ms ease;
+    transition:
+      box-shadow 180ms ease,
+      transform 150ms ease;
   }
 
   .neo-icon-btn:hover {
@@ -230,7 +239,9 @@
     box-shadow:
       inset 2.5px 2.5px 5px var(--neo-shadow-dark),
       inset -2.5px -2.5px 5px var(--neo-shadow-light);
-    transition: box-shadow 180ms ease, border-color 180ms ease;
+    transition:
+      box-shadow 180ms ease,
+      border-color 180ms ease;
   }
 
   .neo-input::placeholder {

@@ -49,10 +49,7 @@ const SaveMultipleWordForm: React.FC<Props> = ({ onSearch }) => {
     }
 
     localStorage.setItem("multi_searchWord", word);
-    localStorage.setItem(
-      "multi_selectedLanguageCodes",
-      JSON.stringify(languageCodes)
-    );
+    localStorage.setItem("multi_selectedLanguageCodes", JSON.stringify(languageCodes));
     localStorage.setItem("multi_selectedCategory", category.toString());
 
     onSearch(word, languageCodes, category);
@@ -90,10 +87,7 @@ const SaveMultipleWordForm: React.FC<Props> = ({ onSearch }) => {
         <LanguageSelector
           onLanguageChange={(codes) => {
             setLanguageCodes(codes);
-            localStorage.setItem(
-              "multi_selectedLanguageCodes",
-              JSON.stringify(codes)
-            );
+            localStorage.setItem("multi_selectedLanguageCodes", JSON.stringify(codes));
           }}
           className="w-full"
         />
@@ -108,10 +102,7 @@ const SaveMultipleWordForm: React.FC<Props> = ({ onSearch }) => {
           onSelect={(val) => {
             const numericVal = parseInt(val, 10);
             setCategory(numericVal);
-            localStorage.setItem(
-              "custom_selectedCategory",
-              numericVal.toString()
-            );
+            localStorage.setItem("custom_selectedCategory", numericVal.toString());
           }}
         />
       </div>

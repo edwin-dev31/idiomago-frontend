@@ -95,16 +95,17 @@ const HomePage: React.FC = () => {
               Change photo
             </button>
             {file && (
-              <Button onClick={handleSubmit} disabled={uploading} size="sm" className="h-7 text-xs rounded-lg">
+              <Button
+                onClick={handleSubmit}
+                disabled={uploading}
+                size="sm"
+                className="h-7 text-xs rounded-lg"
+              >
                 {uploading ? "..." : "Save"}
               </Button>
             )}
             {imageSrc && (
-              <button
-                type="button"
-                onClick={clear}
-                className="text-xs text-rose-500"
-              >
+              <button type="button" onClick={clear} className="text-xs text-rose-500">
                 Cancel
               </button>
             )}
@@ -166,7 +167,10 @@ const HomePage: React.FC = () => {
 
       {/* Quick Actions */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Link to="/practice" className="neo-raised rounded-2xl p-6 hover:-translate-y-0.5 transition-transform space-y-2">
+        <Link
+          to="/practice"
+          className="neo-raised rounded-2xl p-6 hover:-translate-y-0.5 transition-transform space-y-2"
+        >
           <GraduationCap className="h-6 w-6 text-[var(--neo-accent)]" />
           <h3 className="font-bold text-[var(--neo-ink)]">Start Daily Practice</h3>
           <p className="text-xs text-[var(--neo-ink-muted)]">
@@ -174,7 +178,10 @@ const HomePage: React.FC = () => {
           </p>
         </Link>
 
-        <Link to="/translate" className="neo-raised rounded-2xl p-6 hover:-translate-y-0.5 transition-transform space-y-2">
+        <Link
+          to="/translate"
+          className="neo-raised rounded-2xl p-6 hover:-translate-y-0.5 transition-transform space-y-2"
+        >
           <Languages className="h-6 w-6 text-[var(--neo-accent)]" />
           <h3 className="font-bold text-[var(--neo-ink)]">Open Translator</h3>
           <p className="text-xs text-[var(--neo-ink-muted)]">
@@ -182,7 +189,10 @@ const HomePage: React.FC = () => {
           </p>
         </Link>
 
-        <Link to="/vault" className="neo-raised rounded-2xl p-6 hover:-translate-y-0.5 transition-transform space-y-2">
+        <Link
+          to="/vault"
+          className="neo-raised rounded-2xl p-6 hover:-translate-y-0.5 transition-transform space-y-2"
+        >
           <Library className="h-6 w-6 text-[var(--neo-accent)]" />
           <h3 className="font-bold text-[var(--neo-ink)]">My Vault &amp; Groups</h3>
           <p className="text-xs text-[var(--neo-ink-muted)]">

@@ -17,7 +17,7 @@ import { useCategories } from "@/lib/hooks/Categories/useCategories";
 import { useUserFavorites } from "@/lib/hooks/Favorites/useUserFavorites";
 import { addFavorite, deleteFavorite } from "@/lib/hooks/Favorites/useFavoriteActions";
 import { Word } from "@/types";
-import { changeImage } from "@/lib/hooks/Words/useChangeImage"; 
+import { changeImage } from "@/lib/hooks/Words/useChangeImage";
 
 type FilterType = "language" | "category" | "description" | "example";
 
@@ -25,9 +25,7 @@ const FilterPage: React.FC = () => {
   const [filterType, setFilterType] = useState<FilterType>(
     () => (localStorage.getItem("filterType") as FilterType) || "language"
   );
-  const [inputValue, setInputValue] = useState(
-    () => localStorage.getItem("filterInput") || ""
-  );
+  const [inputValue, setInputValue] = useState(() => localStorage.getItem("filterInput") || "");
   const [selectedLang, setSelectedLang] = useState(
     () => localStorage.getItem("filterSelectedLang") || ""
   );
@@ -53,8 +51,8 @@ const FilterPage: React.FC = () => {
   const queryType = searchParams.get("type") as FilterType;
 
   useEffect(() => {
-  if (queryType) {
-    setFilterType(queryType);
+    if (queryType) {
+      setFilterType(queryType);
     }
   }, [queryType]);
 
@@ -66,20 +64,17 @@ const FilterPage: React.FC = () => {
     }));
   };
 
-const handleChangeImage = async (wordTranslationId: number) => {
-  const newImageUrl = await changeImage(wordTranslationId);
+  const handleChangeImage = async (wordTranslationId: number) => {
+    const newImageUrl = await changeImage(wordTranslationId);
 
-  if (newImageUrl) {
-    setResults((prevWords) =>
-      prevWords.map((word) =>
-        word.wordTranslationId === wordTranslationId
-          ? { ...word, imageUrl: newImageUrl }
-          : word
-      )
-    );
-  }
-};
-
+    if (newImageUrl) {
+      setResults((prevWords) =>
+        prevWords.map((word) =>
+          word.wordTranslationId === wordTranslationId ? { ...word, imageUrl: newImageUrl } : word
+        )
+      );
+    }
+  };
 
   const handleSubmit = async () => {
     try {
@@ -119,16 +114,13 @@ const handleChangeImage = async (wordTranslationId: number) => {
 
       setResults((prev) =>
         prev.map((word) =>
-          word.wordTranslationId === id
-            ? { ...word, isFavorite: !isFavorite }
-            : word
+          word.wordTranslationId === id ? { ...word, isFavorite: !isFavorite } : word
         )
       );
     } catch (err) {
       console.error("Error toggling favorite:", err);
     }
   };
-
 
   useEffect(() => {
     // Si la opciÃ³n activa es 'language' y hay lenguajes cargados
@@ -138,7 +130,7 @@ const handleChangeImage = async (wordTranslationId: number) => {
 
     // Si la opciÃ³n activa es 'category' y hay categorÃ­as cargadas
     if (filterType === "category" && categories.length > 0 && !selectedCategory) {
-      setSelectedCategory(categories[0].id.toString()); 
+      setSelectedCategory(categories[0].id.toString());
     }
 
     if (filterType === "description" && !inputValue) {
@@ -148,14 +140,12 @@ const handleChangeImage = async (wordTranslationId: number) => {
       setInputValue("sol");
     }
 
-    const shouldSearch =
-    (["description", "example"].includes(filterType) && inputValue);
+    const shouldSearch = ["description", "example"].includes(filterType) && inputValue;
 
     if (shouldSearch) {
       handleSubmit();
     }
   }, [filterType, languages, categories, inputValue]);
-
 
   useEffect(() => {
     if (filterType === "language" && selectedLang) {
@@ -173,24 +163,24 @@ const handleChangeImage = async (wordTranslationId: number) => {
     <div className="py-2">
       <FilterButtonOptions
         onFilterChange={(type) => {
-        setFilterType(type);
-        setResults([]);
-        setInputValue("");
-        setSelectedLang("");
-        setSelectedCategory("");
+          setFilterType(type);
+          setResults([]);
+          setInputValue("");
+          setSelectedLang("");
+          setSelectedCategory("");
 
-        localStorage.setItem("filterType", type);
-        localStorage.removeItem("filterInput");
-        localStorage.removeItem("filterSelectedLang");
-        localStorage.removeItem("filterSelectedCategory");
+          localStorage.setItem("filterType", type);
+          localStorage.removeItem("filterInput");
+          localStorage.removeItem("filterSelectedLang");
+          localStorage.removeItem("filterSelectedCategory");
 
-        const storedInput = localStorage.getItem("filterInput") || "";
-        if (type === "description" || type === "example") {
-          setInputDraft(storedInput);
-        } else {
-          setInputDraft("");
-        }
-      }}
+          const storedInput = localStorage.getItem("filterInput") || "";
+          if (type === "description" || type === "example") {
+            setInputDraft(storedInput);
+          } else {
+            setInputDraft("");
+          }
+        }}
 
         activeFilter={filterType}
       />
@@ -245,9 +235,7 @@ const handleChangeImage = async (wordTranslationId: number) => {
         )}
 
         {results.length === 0 && (
-          <p className="mt-6 text-gray-500 italic">
-            No words found for the selected filter.
-          </p>
+          <p className="mt-6 text-gray-500 italic">No words found for the selected filter.</p>
         )}
       </div>
 

@@ -1,11 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronsUpDown, Check } from "lucide-react";
-import {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-} from "@/components/ui/popover";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import {
   Command,
   CommandEmpty,
@@ -21,10 +17,7 @@ interface Props {
   className?: string;
 }
 
-export const LanguageSelector: React.FC<Props> = ({
-  onLanguageChange,
-  className = "",
-}) => {
+export const LanguageSelector: React.FC<Props> = ({ onLanguageChange, className = "" }) => {
   const [open, setOpen] = useState(false);
   const { languages } = useLanguages();
 
@@ -91,9 +84,7 @@ export const LanguageSelector: React.FC<Props> = ({
                   <span>{lang.label}</span>
                   <Check
                     className={`ml-auto h-4 w-4 text-[var(--neo-accent)] ${
-                      selectedCodes.includes(lang.code)
-                        ? "opacity-100"
-                        : "opacity-0"
+                      selectedCodes.includes(lang.code) ? "opacity-100" : "opacity-0"
                     }`}
                   />
                 </CommandItem>

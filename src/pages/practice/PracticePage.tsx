@@ -14,12 +14,7 @@ import {
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  CollectionDTO,
-  ExerciseMode,
-  PracticeQueueItem,
-  ReviewRating,
-} from "@/types";
+import { CollectionDTO, ExerciseMode, PracticeQueueItem, ReviewRating } from "@/types";
 import {
   fetchCollections,
   fetchDifficultItems,
@@ -234,8 +229,8 @@ const PracticePage: React.FC = () => {
               {loadingLobby
                 ? "Checking your queue..."
                 : totalPending > 0
-                ? `${totalPending} items ready to review`
-                : "You're all caught up for today!"}
+                  ? `${totalPending} items ready to review`
+                  : "You're all caught up for today!"}
             </h2>
             <p className="text-sm text-[var(--neo-ink-muted)]">
               {dueCount} due reviews · {newCount} new items waiting in your Vault.
@@ -291,9 +286,7 @@ const PracticePage: React.FC = () => {
                       {col.itemCount} items · {col.dueCount} due
                     </p>
                   </div>
-                  <span className="text-xs font-semibold text-[var(--neo-accent)]">
-                    Practice →
-                  </span>
+                  <span className="text-xs font-semibold text-[var(--neo-accent)]">Practice →</span>
                 </button>
               ))}
             </div>
@@ -305,8 +298,7 @@ const PracticePage: React.FC = () => {
 
   // --- SUMMARY ---
   if (phase === "summary") {
-    const accuracy =
-      reviewedCount > 0 ? Math.round((correctCount / reviewedCount) * 100) : 0;
+    const accuracy = reviewedCount > 0 ? Math.round((correctCount / reviewedCount) * 100) : 0;
 
     return (
       <div className="min-h-[70vh] flex items-center justify-center px-4">
@@ -316,9 +308,7 @@ const PracticePage: React.FC = () => {
           </div>
 
           <div>
-            <h2 className="text-2xl font-extrabold text-[var(--neo-ink)]">
-              Session complete!
-            </h2>
+            <h2 className="text-2xl font-extrabold text-[var(--neo-ink)]">Session complete!</h2>
             <p className="text-sm text-[var(--neo-ink-muted)] mt-1">
               Great consistency — your intervals have been updated.
             </p>
@@ -541,9 +531,7 @@ const PracticePage: React.FC = () => {
                   ) : (
                     <XCircle className="h-4 w-4" />
                   )}
-                  {answerState === "correct"
-                    ? "Exact match!"
-                    : `You typed: "${typedAnswer}"`}
+                  {answerState === "correct" ? "Exact match!" : `You typed: "${typedAnswer}"`}
                 </span>
                 {answerState === "incorrect" && (
                   <button
@@ -582,9 +570,7 @@ const PracticePage: React.FC = () => {
               )}
 
               {item.personalNote && (
-                <p className="text-xs text-[var(--neo-ink-muted)]">
-                  Note: {item.personalNote}
-                </p>
+                <p className="text-xs text-[var(--neo-ink-muted)]">Note: {item.personalNote}</p>
               )}
             </div>
 

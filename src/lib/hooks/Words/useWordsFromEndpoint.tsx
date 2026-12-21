@@ -21,11 +21,9 @@ function useWordsFromEndpoint(endpoint: string) {
         });
         console.log(`Response from ${endpoint}:`, response.data);
 
-        const wordsWithFavorites: Word[] = response.data.map((word: any) => ({
+        const wordsWithFavorites: Word[] = response.data.map((word: Word) => ({
           ...word,
-          isFavorite: favorites.some(
-            (fav) => fav.wordTranslationId === word.wordTranslationId
-          ),
+          isFavorite: favorites.some((fav) => fav.wordTranslationId === word.wordTranslationId),
         }));
 
         setWords(wordsWithFavorites);

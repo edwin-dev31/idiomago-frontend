@@ -113,10 +113,7 @@ const SaveCustomWordForm: React.FC<Props> = ({ onSearch }) => {
             onSelect={(val) => {
               const numericVal = parseInt(val, 10);
               setCategory(numericVal);
-              localStorage.setItem(
-                "custom_selectedCategory",
-                numericVal.toString()
-              );
+              localStorage.setItem("custom_selectedCategory", numericVal.toString());
             }}
           />
         </div>
@@ -146,21 +143,13 @@ const SaveCustomWordForm: React.FC<Props> = ({ onSearch }) => {
                     : "neo-btn text-[var(--neo-ink-muted)]"
                 }`}
               >
-                <RadioGroupItem
-                  value={option.value}
-                  id={option.value}
-                  className="peer hidden"
-                />
+                <RadioGroupItem value={option.value} id={option.value} className="peer hidden" />
                 <span
                   className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center ${
-                    active
-                      ? "border-[var(--neo-accent)]"
-                      : "border-[var(--neo-ink-muted)]"
+                    active ? "border-[var(--neo-accent)]" : "border-[var(--neo-ink-muted)]"
                   }`}
                 >
-                  {active && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--neo-accent)]" />
-                  )}
+                  {active && <span className="w-1.5 h-1.5 rounded-full bg-[var(--neo-accent)]" />}
                 </span>
                 {option.label}
               </label>

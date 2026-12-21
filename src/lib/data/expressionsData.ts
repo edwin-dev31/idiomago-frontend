@@ -551,10 +551,7 @@ export const IDIOM_MEANINGS: Record<string, IdiomEntry> = {
 };
 
 const NORMALIZED_IDIOM_MEANINGS: Map<string, IdiomEntry> = new Map(
-  Object.entries(IDIOM_MEANINGS).map(([key, value]) => [
-    normalizeExpressionKey(key),
-    value,
-  ])
+  Object.entries(IDIOM_MEANINGS).map(([key, value]) => [normalizeExpressionKey(key), value])
 );
 
 export function lookupIdiomEntry(text: string): IdiomEntry | undefined {

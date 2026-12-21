@@ -1,11 +1,7 @@
 import React, { useState } from "react";
 import html2canvas from "html2canvas";
 import { saveAs } from "file-saver";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,7 +31,7 @@ const WordShareModal: React.FC<Props> = ({ word, onClose, open }) => {
     if (!preview) return null;
 
     const toHide = document.querySelectorAll(".no-capture");
-    toHide.forEach((el) => (el as HTMLElement).style.visibility = "hidden");
+    toHide.forEach((el) => ((el as HTMLElement).style.visibility = "hidden"));
 
     const canvas = await html2canvas(preview, {
       scale,
@@ -45,7 +41,7 @@ const WordShareModal: React.FC<Props> = ({ word, onClose, open }) => {
       logging: false,
     });
 
-    toHide.forEach((el) => (el as HTMLElement).style.visibility = "visible");
+    toHide.forEach((el) => ((el as HTMLElement).style.visibility = "visible"));
 
     return new Promise((resolve) => {
       canvas.toBlob((blob) => resolve(blob || null));
@@ -73,9 +69,6 @@ const WordShareModal: React.FC<Props> = ({ word, onClose, open }) => {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-
-
-
       <DialogContent className="neo-raised border border-border max-w-xs mx-auto p-5 md:p-6 md:max-w-4xl rounded-3xl">
         <DialogTitle className="sr-only">Share Word</DialogTitle>
 
@@ -98,16 +91,15 @@ const WordShareModal: React.FC<Props> = ({ word, onClose, open }) => {
               >
                 <WordCard
                   word={word}
-                  onChangeImage={() => { }}
-                  onFavoriteToggle={() => { }}
-                  onDelete={() => { }}
-                  onUpdate={() => { }}
+                  onChangeImage={() => {}}
+                  onFavoriteToggle={() => {}}
+                  onDelete={() => {}}
+                  onUpdate={() => {}}
                   hideShape={true}
                   hideReactions={true}
                 />
               </div>
             </div>
-
           </div>
 
           <div className="w-full md:w-[260px] flex flex-col justify-center gap-4">

@@ -42,9 +42,7 @@ const SearchPage: React.FC = () => {
       else await addFavorite(id);
 
       setWords((prev) =>
-        prev.map((w) =>
-          w.wordTranslationId === id ? { ...w, isFavorite: !isFavorite } : w
-        )
+        prev.map((w) => (w.wordTranslationId === id ? { ...w, isFavorite: !isFavorite } : w))
       );
     } catch (err) {
       console.error("Error updating favorite:", err);
@@ -55,20 +53,15 @@ const SearchPage: React.FC = () => {
     const newUrl = await changeImage(id);
     if (newUrl) {
       setWords((prev) =>
-        prev.map((w) =>
-          w.wordTranslationId === id ? { ...w, imageUrl: newUrl } : w
-        )
+        prev.map((w) => (w.wordTranslationId === id ? { ...w, imageUrl: newUrl } : w))
       );
     }
   };
 
   return (
-
-
     <>
       <FilterAndSearchHeader />
       <div className="flex flex-col items-center min-h-[80vh] p-4">
-
         <div className="w-full max-w-7xl flex flex-col md:flex-row md:items-start justify-center gap-4 md:gap-8 mt-6">
           <div className="neo-raised w-full md:w-[450px] rounded-3xl p-6">
             <SaveMultipleWordForm onSearch={handleSaveMultiple} />
@@ -88,8 +81,10 @@ const SearchPage: React.FC = () => {
                   }
                   onChangeImage={() => handleChangeImage(currentWord.wordTranslationId)}
                   onDelete={() => {
-                    setWords(prev => {
-                      const newWords = prev.filter(w => w.wordTranslationId !== currentWord.wordTranslationId);
+                    setWords((prev) => {
+                      const newWords = prev.filter(
+                        (w) => w.wordTranslationId !== currentWord.wordTranslationId
+                      );
                       if (currentIndex >= newWords.length) {
                         setCurrentIndex(newWords.length - 1 >= 0 ? newWords.length - 1 : 0);
                       }
@@ -97,21 +92,19 @@ const SearchPage: React.FC = () => {
                     });
                   }}
                   onUpdate={(updatedWord) => {
-                    setWords(prev =>
-                      prev.map(w =>
+                    setWords((prev) =>
+                      prev.map((w) =>
                         w.wordTranslationId === updatedWord.wordTranslationId ? updatedWord : w
                       )
                     );
                   }}
                 />
-
               </FlashCardNavigation>
             )}
           </div>
         </div>
       </div>
     </>
-
   );
 };
 

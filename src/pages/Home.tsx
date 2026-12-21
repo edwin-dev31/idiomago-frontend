@@ -73,11 +73,7 @@ const Home: React.FC = () => {
           sidebarCollapsed ? "md:w-[4.75rem]" : "md:w-60"
         }`}
       >
-        <Sidebar
-          onLogout={handleLogout}
-          userInfo={userInfo}
-          collapsed={sidebarCollapsed}
-        />
+        <Sidebar onLogout={handleLogout} userInfo={userInfo} collapsed={sidebarCollapsed} />
       </aside>
 
       {/* Main area */}

@@ -1,7 +1,7 @@
 ﻿import React from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { X } from "lucide-react"; 
+import { X } from "lucide-react";
 import { reactionTypes } from "@/types";
 
 interface Props {
@@ -11,15 +11,9 @@ interface Props {
   currentReaction?: string;
 }
 
-const ReactionPickerModal: React.FC<Props> = ({
-  open,
-  onClose,
-  onReact,
-  currentReaction,
-}) => (
+const ReactionPickerModal: React.FC<Props> = ({ open, onClose, onReact, currentReaction }) => (
   <Dialog open={open} onOpenChange={onClose}>
-    <DialogContent
-      className="p-3 bg-gray-900 text-white rounded-full flex gap-2 items-center border border-white/20">
+    <DialogContent className="p-3 bg-gray-900 text-white rounded-full flex gap-2 items-center border border-white/20">
       {reactionTypes.map(({ emoji, key }) => (
         <button
           key={key}

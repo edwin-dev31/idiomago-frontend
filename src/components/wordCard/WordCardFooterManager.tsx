@@ -13,7 +13,7 @@ const WordCardFooterManager: React.FC<Props> = ({ word, hideReactions }) => {
 
   if (loading) return null;
 
-  const footer = footers.find(f => f.wordTranslationId === word.wordTranslationId);
+  const footer = footers.find((f) => f.wordTranslationId === word.wordTranslationId);
 
   if (!footer) return null;
 
@@ -25,10 +25,7 @@ const WordCardFooterManager: React.FC<Props> = ({ word, hideReactions }) => {
         language={word.languageName}
         postedAt={formatPostedAt(footer.createdAt)}
       />
-      <WordCardFooterActions
-        word={word}
-        hideReactions={hideReactions}
-      />
+      <WordCardFooterActions word={word} hideReactions={hideReactions} />
     </div>
   );
 };

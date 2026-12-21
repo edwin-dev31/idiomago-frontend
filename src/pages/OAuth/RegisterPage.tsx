@@ -30,9 +30,7 @@ const Register: React.FC = () => {
       const result = await register(form);
 
       if (result.success) {
-        toast.success(
-          result.message || "Registration successful. Please check your email."
-        );
+        toast.success(result.message || "Registration successful. Please check your email.");
         navigate("/login");
       } else {
         toast.error(result.message || "Registration failed.");
@@ -119,7 +117,11 @@ const Register: React.FC = () => {
             />
           </div>
 
-          <Button type="submit" size="lg" className="w-full h-12 rounded-2xl text-base font-semibold">
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full h-12 rounded-2xl text-base font-semibold"
+          >
             Register
           </Button>
         </form>

@@ -41,16 +41,12 @@ export function useUpdateUserAvatar() {
     const formData = new FormData();
     formData.append("file", file);
 
-    const response = await javaAPI.put(
-      apiRoutes.users.uploadAvatar(userId),
-      formData,
-      {
-        headers: {
-          ...authHeaders,
-          "Content-Type": "multipart/form-data",
-        },
-      }
-    );
+    const response = await javaAPI.put(apiRoutes.users.uploadAvatar(userId), formData, {
+      headers: {
+        ...authHeaders,
+        "Content-Type": "multipart/form-data",
+      },
+    });
 
     return response.data;
   };

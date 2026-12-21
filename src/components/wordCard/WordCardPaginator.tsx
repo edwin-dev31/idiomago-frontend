@@ -44,9 +44,7 @@ const WordCardPaginator: React.FC<WordCardPaginatorProps> = ({
 
   const updateWordInState = (updatedWord: Word) => {
     setWords((prev) =>
-      prev.map((w) =>
-        w.wordTranslationId === updatedWord.wordTranslationId ? updatedWord : w
-      )
+      prev.map((w) => (w.wordTranslationId === updatedWord.wordTranslationId ? updatedWord : w))
     );
   };
 
@@ -78,9 +76,7 @@ const WordCardPaginator: React.FC<WordCardPaginatorProps> = ({
           >
             <WordCard
               word={word}
-              onFavoriteToggle={() =>
-                onFavoriteToggle(word.wordTranslationId, word.isFavorite)
-              }
+              onFavoriteToggle={() => onFavoriteToggle(word.wordTranslationId, word.isFavorite)}
               onChangeImage={() => onChangeImage(word.wordTranslationId)}
               onDelete={() => removeWordFromState(word.wordTranslationId)}
               onUpdate={(updated: Word) => updateWordInState(updated)}
@@ -111,8 +107,8 @@ const WordCardPaginator: React.FC<WordCardPaginatorProps> = ({
                 page === "..."
                   ? "text-[var(--neo-ink-muted)] cursor-default"
                   : page === currentPage
-                  ? "neo-inset-sm text-[var(--neo-accent)] font-semibold"
-                  : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5"
+                    ? "neo-inset-sm text-[var(--neo-accent)] font-semibold"
+                    : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5"
               )}
               onClick={() => typeof page === "number" && handlePageChange(page)}
               disabled={page === "..."}
