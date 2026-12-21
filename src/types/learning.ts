@@ -149,6 +149,17 @@ export interface LocalTranslationHistoryItem {
   createdAt: string;
 }
 
+export interface TranslateTextPayload {
+  text: string;
+  sourceLang: string;
+  targetLang: string;
+}
+
+export interface TranslateTextResponse {
+  translatedText: string;
+  detectedSourceLang: string;
+}
+
 export interface RefineTranslationPayload {
   text: string;
   sourceLang: string;

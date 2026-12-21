@@ -17,6 +17,8 @@ import {
   RefineTranslationResponse,
   SubmitReviewPayload,
   SubmitReviewResponse,
+  TranslateTextPayload,
+  TranslateTextResponse,
   UpdateLearningItemPayload,
 } from "@/types";
 
@@ -182,6 +184,18 @@ export async function updateDailyGoal(dailyGoal: number): Promise<number> {
     authConfig()
   );
   return data.dailyGoal;
+}
+
+// --- Base Translator Fallback (gpt-4.1-nano) ---
+export async function translateWithBackend(
+  payload: TranslateTextPayload
+): Promise<TranslateTextResponse> {
+  const { data } = await javaAPI.post<TranslateTextResponse>(
+    apiRoutes.translator.translate,
+    payload,
+    authConfig()
+  );
+  return data;
 }
 
 // --- Contextual Translator Refinement ---

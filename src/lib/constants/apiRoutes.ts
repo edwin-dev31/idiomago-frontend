@@ -67,6 +67,7 @@ export const apiRoutes = {
     },
 
     translator: {
+        translate: "/api/translator/translate",
         refine: "/api/translator/refine",
     },
 };

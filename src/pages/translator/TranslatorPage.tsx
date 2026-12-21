@@ -8,7 +8,6 @@ import {
   Copy,
   Download,
   History,
-  Languages,
   Loader2,
   Sparkles,
   Trash2,
@@ -24,7 +23,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { LocalTranslationHistoryItem, RefineTranslationResponse } from "@/types";
-import { refineContextualTranslation } from "@/lib/learningApi";
+import {
+  refineContextualTranslation,
+  translateWithBackend,
+} from "@/lib/learningApi";
 import {
   TRANSLATOR_LANGUAGES,
   checkPairAvailability,
@@ -49,8 +51,11 @@ import {
   SaveToVaultModal,
 } from "@/components/vault/SaveToVaultModal";
 
+const makeTranslationKey = (text: string, src: string, tgt: string) =>
+  `${src}|${tgt}|${text.trim()}`;
+
 const TranslatorPage: React.FC = () => {
-  const supported = useMemo(() => isNativeTranslatorSupported(), []);
+  const nativeSupported = useMemo(() => isNativeTranslatorSupported(), []);
 
   const [sourceLang, setSourceLang] = useState("auto");
   const [detectedLang, setDetectedLang] = useState<string | null>(null);
@@ -62,6 +67,8 @@ const TranslatorPage: React.FC = () => {
   const [refinedResult, setRefinedResult] = useState<RefineTranslationResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const latestRequestIdRef = useRef(0);
+  const lastTranslatedKeyRef = useRef("");
+  const inFlightKeyRef = useRef("");
 
   // Clean download modal state for non-preloaded language packs
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
@@ -81,10 +88,10 @@ const TranslatorPage: React.FC = () => {
   const [selectedFragment, setSelectedFragment] = useState("");
 
   useEffect(() => {
-    if (supported) {
+    if (nativeSupported) {
       preloadDefaultLanguagePacks();
     }
-  }, [supported]);
+  }, [nativeSupported]);
 
   const recordInHistory = useCallback(
     (srcText: string, trText: string, srcCode: string, tgtCode: string) => {
@@ -114,32 +121,110 @@ const TranslatorPage: React.FC = () => {
       if (!trimmed) {
         setTranslatedText("");
         setErrorMsg(null);
+        lastTranslatedKeyRef.current = "";
+        inFlightKeyRef.current = "";
+        return;
+      }
+
+      const key = makeTranslationKey(trimmed, src, tgt);
+      if (inFlightKeyRef.current === key) {
+        return;
+      }
+      if (!nativeSupported && lastTranslatedKeyRef.current === key) {
         return;
       }
 
       const requestId = ++latestRequestIdRef.current;
+      inFlightKeyRef.current = key;
       setErrorMsg(null);
+
+      const runBackendFallback = async () => {
+        if (src !== "auto" && src === tgt) {
+          if (requestId !== latestRequestIdRef.current) return;
+          setTranslatedText(trimmed);
+          setDetectedLang(src);
+          lastTranslatedKeyRef.current = key;
+          return;
+        }
+
+        const directIdiomMeaning = lookupIdiomMeaning(trimmed, tgt);
+        if (directIdiomMeaning && src !== "auto") {
+          if (requestId !== latestRequestIdRef.current) return;
+          setTranslatedText(directIdiomMeaning);
+          setDetectedLang(src);
+          lastTranslatedKeyRef.current = key;
+          if (saveToHistory) {
+            recordInHistory(trimmed, directIdiomMeaning, src, tgt);
+          }
+          return;
+        }
+
+        setTranslating(true);
+        try {
+          const result = await translateWithBackend({
+            text: trimmed,
+            sourceLang: src,
+            targetLang: tgt,
+          });
+          if (requestId !== latestRequestIdRef.current) return;
+          setTranslatedText(result.translatedText);
+          setDetectedLang(result.detectedSourceLang);
+          lastTranslatedKeyRef.current = key;
+
+          if (saveToHistory) {
+            recordInHistory(
+              trimmed,
+              result.translatedText,
+              result.detectedSourceLang,
+              tgt
+            );
+          }
+        } catch {
+          if (requestId !== latestRequestIdRef.current) return;
+          lastTranslatedKeyRef.current = "";
+          setErrorMsg("Could not translate right now. Please try again.");
+        } finally {
+          if (inFlightKeyRef.current === key) {
+            inFlightKeyRef.current = "";
+          }
+          if (requestId === latestRequestIdRef.current) {
+            setTranslating(false);
+            setDownloadModalOpen(false);
+          }
+        }
+      };
+
+      if (!nativeSupported) {
+        await runBackendFallback();
+        return;
+      }
 
       let resolvedSource = src;
       if (src === "auto") {
         const detected = await detectNativeLanguage(trimmed);
-        if (requestId !== latestRequestIdRef.current) return;
+        if (requestId !== latestRequestIdRef.current) {
+          if (inFlightKeyRef.current === key) inFlightKeyRef.current = "";
+          return;
+        }
         resolvedSource = detected || (tgt === "en" ? "es" : "en");
       }
 
       if (resolvedSource === tgt) {
+        if (inFlightKeyRef.current === key) inFlightKeyRef.current = "";
         if (requestId !== latestRequestIdRef.current) return;
         setTranslatedText(trimmed);
         setDetectedLang(resolvedSource);
+        lastTranslatedKeyRef.current = key;
         return;
       }
 
       const availability = await checkPairAvailability(resolvedSource, tgt);
-      if (requestId !== latestRequestIdRef.current) return;
-      if (availability === "unavailable") {
-        setErrorMsg(
-          "En este momento tu navegador no dispone del paquete de traducción para ese par de idiomas."
-        );
+      if (requestId !== latestRequestIdRef.current) {
+        if (inFlightKeyRef.current === key) inFlightKeyRef.current = "";
+        return;
+      }
+      if (availability === "unavailable" || availability === "unsupported") {
+        await runBackendFallback();
         return;
       }
 
@@ -148,6 +233,7 @@ const TranslatorPage: React.FC = () => {
 
       // If auto-translating on typing and pack is not yet downloaded, wait for explicit button click
       if (needsDownload && !allowDownloadModal) {
+        if (inFlightKeyRef.current === key) inFlightKeyRef.current = "";
         return;
       }
 
@@ -167,6 +253,7 @@ const TranslatorPage: React.FC = () => {
           if (requestId !== latestRequestIdRef.current) return;
           setTranslatedText(directIdiomMeaning);
           setDetectedLang(resolvedSource);
+          lastTranslatedKeyRef.current = key;
           if (saveToHistory) {
             recordInHistory(trimmed, directIdiomMeaning, resolvedSource, tgt);
           }
@@ -182,6 +269,7 @@ const TranslatorPage: React.FC = () => {
         if (requestId !== latestRequestIdRef.current) return;
         setTranslatedText(result.translatedText);
         setDetectedLang(result.detectedSourceLang);
+        lastTranslatedKeyRef.current = key;
 
         if (saveToHistory) {
           recordInHistory(
@@ -193,39 +281,43 @@ const TranslatorPage: React.FC = () => {
         }
       } catch (err: any) {
         if (requestId !== latestRequestIdRef.current) return;
-        if (err?.message === "PAIR_UNAVAILABLE") {
-          setErrorMsg(
-            "En este momento tu navegador no dispone del paquete de traducción para ese par de idiomas."
-          );
-        } else {
-          setErrorMsg(
-            "En este momento no se puede traducir. Verifica que estés usando un navegador basado en Chromium actualizado."
-          );
+        if (
+          err?.message === "PAIR_UNAVAILABLE" ||
+          err?.message === "NATIVE_UNSUPPORTED"
+        ) {
+          setDownloadModalOpen(false);
+          await runBackendFallback();
+          return;
         }
+        lastTranslatedKeyRef.current = "";
+        setErrorMsg("Could not translate right now. Please try again.");
       } finally {
+        if (inFlightKeyRef.current === key) {
+          inFlightKeyRef.current = "";
+        }
         if (requestId === latestRequestIdRef.current) {
           setTranslating(false);
           setDownloadModalOpen(false);
         }
       }
     },
-    [recordInHistory]
+    [nativeSupported, recordInHistory]
   );
 
-  // Instant debounced auto-translation when the language pack is already available (does NOT spam history)
+  // Instant debounced auto-translation (works for both native API and backend fallback)
   useEffect(() => {
     setRefinedResult(null);
-    if (!supported) return;
     if (!sourceText.trim()) {
       setTranslatedText("");
       setErrorMsg(null);
+      lastTranslatedKeyRef.current = "";
       return;
     }
     const timer = setTimeout(() => {
       runTranslation(sourceText, sourceLang, targetLang, false, false);
     }, 550);
     return () => clearTimeout(timer);
-  }, [sourceText, sourceLang, targetLang, supported, runTranslation]);
+  }, [sourceText, sourceLang, targetLang, runTranslation]);
 
   // Record in Recent Translations only after 3 seconds of complete inactivity
   useEffect(() => {
@@ -245,12 +337,21 @@ const TranslatorPage: React.FC = () => {
     runTranslation(sourceText, sourceLang, targetLang, true, true);
   };
 
-  // Trigger download modal smoothly if user picks a non-cached target language
+  // Trigger download modal smoothly if user picks a non-cached target language (native),
+  // or translate immediately via backend fallback if text is already present
   const handleSelectLanguage = async (nextSource: string, nextTarget: string) => {
     setSourceLang(nextSource);
     setTargetLang(nextTarget);
+    lastTranslatedKeyRef.current = "";
     if (nextSource === "auto") {
       setDetectedLang(null);
+    }
+
+    if (!nativeSupported) {
+      if (sourceText.trim()) {
+        await runTranslation(sourceText, nextSource, nextTarget, true, false);
+      }
+      return;
     }
 
     const effectiveSource = nextSource === "auto" ? detectedLang || "en" : nextSource;
@@ -290,6 +391,9 @@ const TranslatorPage: React.FC = () => {
     setSourceText(currentOut);
     setTranslatedText(sourceText);
     setDetectedLang(null);
+    lastTranslatedKeyRef.current = currentOut.trim()
+      ? makeTranslationKey(currentOut, targetLang, effectiveSource)
+      : "";
   };
 
   const displayedTranslation = refinedResult
@@ -350,11 +454,33 @@ const TranslatorPage: React.FC = () => {
       idiomaticMeaning || lookupIdiomMeaning(cleanFragment, targetLang) || "";
 
     if (!fragmentTranslation) {
-      try {
-        const res = await translateWithNativeApi(cleanFragment, effectiveSource, targetLang);
-        fragmentTranslation = res.translatedText;
-      } catch {
-        fragmentTranslation = "";
+      if (nativeSupported) {
+        try {
+          const res = await translateWithNativeApi(cleanFragment, effectiveSource, targetLang);
+          fragmentTranslation = res.translatedText;
+        } catch {
+          try {
+            const res = await translateWithBackend({
+              text: cleanFragment,
+              sourceLang: effectiveSource,
+              targetLang,
+            });
+            fragmentTranslation = res.translatedText;
+          } catch {
+            fragmentTranslation = "";
+          }
+        }
+      } else {
+        try {
+          const res = await translateWithBackend({
+            text: cleanFragment,
+            sourceLang: effectiveSource,
+            targetLang,
+          });
+          fragmentTranslation = res.translatedText;
+        } catch {
+          fragmentTranslation = "";
+        }
       }
     }
 
@@ -440,27 +566,6 @@ const TranslatorPage: React.FC = () => {
     );
   };
 
-  if (!supported) {
-    return (
-      <div className="min-h-[72vh] flex items-center justify-center px-4 py-10">
-        <div className="neo-raised w-full max-w-lg rounded-3xl p-8 md:p-10 text-center flex flex-col items-center gap-4">
-          <div className="h-14 w-14 rounded-2xl bg-[var(--neo-accent)]/10 flex items-center justify-center text-[var(--neo-accent)]">
-            <Languages className="h-7 w-7" />
-          </div>
-          <h2 className="text-2xl font-bold text-[var(--neo-ink)]">
-            En este momento no se puede traducir
-          </h2>
-          <p className="text-sm md:text-base text-[var(--neo-ink-muted)] leading-relaxed">
-            El traductor de IdiomaGo utiliza la API nativa del navegador para traducir al
-            instante sin depender de servidores externos. Esta función solo está disponible en
-            navegadores basados en <strong>Chromium</strong> (Chrome 138+, Edge o Brave
-            actualizados).
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="w-full max-w-7xl mx-auto space-y-6 pb-8">
       {/* Unified Wide Translator Workspace */}
@@ -543,6 +648,8 @@ const TranslatorPage: React.FC = () => {
                 onChange={(e) => {
                   const next = e.target.value;
                   latestRequestIdRef.current += 1;
+                  lastTranslatedKeyRef.current = "";
+                  inFlightKeyRef.current = "";
                   setSourceText(next);
                   setTranslatedText("");
                   setSelectedFragment("");
@@ -552,7 +659,15 @@ const TranslatorPage: React.FC = () => {
                   }
                 }}
                 onSelect={handleTextSelect}
-                onBlur={() => {
+                onBlur={(e) => {
+                  const nextFocus = e.relatedTarget as HTMLElement | null;
+                  if (nextFocus?.closest("[data-skip-blur-translate='true']")) {
+                    return;
+                  }
+                  if (!nativeSupported && sourceText.trim()) {
+                    runTranslation(sourceText, sourceLang, targetLang, true, false);
+                    return;
+                  }
                   if (sourceText.trim() && translatedText.trim()) {
                     const effectiveSource =
                       sourceLang === "auto" ? detectedLang || "en" : sourceLang;
@@ -570,9 +685,15 @@ const TranslatorPage: React.FC = () => {
               {sourceText && (
                 <button
                   type="button"
+                  data-skip-blur-translate="true"
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
+                    latestRequestIdRef.current += 1;
+                    lastTranslatedKeyRef.current = "";
+                    inFlightKeyRef.current = "";
                     setSourceText("");
                     setTranslatedText("");
+                    setRefinedResult(null);
                     setErrorMsg(null);
                   }}
                   title="Clear text"
@@ -925,6 +1046,11 @@ const TranslatorPage: React.FC = () => {
                       setSourceText(entry.sourceText);
                       setTranslatedText(entry.translatedText);
                       setDetectedLang(entry.sourceLang);
+                      lastTranslatedKeyRef.current = makeTranslationKey(
+                        entry.sourceText,
+                        entry.sourceLang,
+                        entry.targetLang
+                      );
                     }}
                     className="text-left min-w-0 flex-1"
                   >
