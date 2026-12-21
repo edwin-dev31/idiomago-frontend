@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { MoreVertical, ImageIcon, Pencil, Trash2 } from "lucide-react";
 import { FaShareAlt } from "react-icons/fa";
 import {
@@ -25,6 +25,9 @@ const WordCardOptionsDropdown: React.FC<Props> = ({
   onShare,
   word,
 }) => {
+  const currentUserId = Number(localStorage.getItem("userId"));
+  const isOwner = Boolean(currentUserId) && word.userId === currentUserId;
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -34,25 +37,31 @@ const WordCardOptionsDropdown: React.FC<Props> = ({
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="w-48" align="end">
-        <DropdownMenuItem onClick={onChangeImage}>
-          <ImageIcon className="mr-2 h-4 w-4" />
-          Change Image
-        </DropdownMenuItem>
+        {isOwner && (
+          <DropdownMenuItem onClick={onChangeImage}>
+            <ImageIcon className="mr-2 h-4 w-4" />
+            Change Image
+          </DropdownMenuItem>
+        )}
 
-        <DropdownMenuItem onClick={onEditTranslation}>
-          <Pencil className="mr-2 h-4 w-4" />
-          Edit Translation
-        </DropdownMenuItem>
+        {isOwner && (
+          <DropdownMenuItem onClick={onEditTranslation}>
+            <Pencil className="mr-2 h-4 w-4" />
+            Edit Translation
+          </DropdownMenuItem>
+        )}
 
         <DropdownMenuItem onClick={() => onShare?.(word)}>
           <FaShareAlt className="mr-2 h-4 w-4" />
           Share word card
         </DropdownMenuItem>
 
-        <DropdownMenuItem onClick={onDeleteCard}>
-          <Trash2 className="mr-2 h-4 w-4 text-red-500" />
-          Delete Card
-        </DropdownMenuItem>
+        {isOwner && (
+          <DropdownMenuItem onClick={onDeleteCard}>
+            <Trash2 className="mr-2 h-4 w-4 text-red-500" />
+            Delete Card
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
