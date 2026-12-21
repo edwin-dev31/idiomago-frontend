@@ -127,26 +127,32 @@
   .neo-raised {
     background-color: var(--neo-surface);
     border: 1px solid var(--neo-border);
-    box-shadow: 5px 5px 12px var(--neo-shadow-dark), -4px -4px 10px var(--neo-shadow-light);
+    box-shadow:
+      5px 5px 12px var(--neo-shadow-dark),
+      -4px -4px 10px var(--neo-shadow-light);
   }
 
   .neo-raised-sm {
     background-color: var(--neo-surface);
     border: 1px solid var(--neo-border);
-    box-shadow: 3px 3px 7px var(--neo-shadow-dark), -2px -2px 6px var(--neo-shadow-light);
+    box-shadow:
+      3px 3px 7px var(--neo-shadow-dark),
+      -2px -2px 6px var(--neo-shadow-light);
   }
 
   .neo-inset {
     background-color: var(--neo-surface);
     border: 1px solid transparent;
-    box-shadow: inset 3px 3px 6px var(--neo-shadow-dark),
+    box-shadow:
+      inset 3px 3px 6px var(--neo-shadow-dark),
       inset -3px -3px 6px var(--neo-shadow-light);
   }
 
   .neo-inset-sm {
     background-color: var(--neo-surface);
     border: 1px solid transparent;
-    box-shadow: inset 2px 2px 4px var(--neo-shadow-dark),
+    box-shadow:
+      inset 2px 2px 4px var(--neo-shadow-dark),
       inset -2px -2px 4px var(--neo-shadow-light);
   }
 
@@ -154,18 +160,26 @@
     background-color: var(--neo-surface);
     color: var(--neo-ink);
     border: 1px solid var(--neo-border);
-    box-shadow: 3px 3px 8px var(--neo-shadow-dark), -3px -3px 7px var(--neo-shadow-light);
-    transition: box-shadow 180ms ease, transform 150ms ease, color 150ms ease,
+    box-shadow:
+      3px 3px 8px var(--neo-shadow-dark),
+      -3px -3px 7px var(--neo-shadow-light);
+    transition:
+      box-shadow 180ms ease,
+      transform 150ms ease,
+      color 150ms ease,
       background-color 150ms ease;
   }
 
   .neo-btn:hover {
-    box-shadow: 5px 5px 11px var(--neo-shadow-dark), -4px -4px 9px var(--neo-shadow-light);
+    box-shadow:
+      5px 5px 11px var(--neo-shadow-dark),
+      -4px -4px 9px var(--neo-shadow-light);
     transform: translateY(-1px);
   }
 
   .neo-btn:active {
-    box-shadow: inset 2.5px 2.5px 5px var(--neo-shadow-dark),
+    box-shadow:
+      inset 2.5px 2.5px 5px var(--neo-shadow-dark),
       inset -2.5px -2.5px 5px var(--neo-shadow-light);
     transform: translateY(0);
   }
@@ -174,9 +188,14 @@
     background: linear-gradient(135deg, #2563eb 0%, #0b2d5b 100%);
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 4px 4px 10px var(--neo-shadow-dark), -3px -3px 8px var(--neo-shadow-light),
+    box-shadow:
+      4px 4px 10px var(--neo-shadow-dark),
+      -3px -3px 8px var(--neo-shadow-light),
       inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    transition: box-shadow 180ms ease, transform 150ms ease, filter 150ms ease;
+    transition:
+      box-shadow 180ms ease,
+      transform 150ms ease,
+      filter 150ms ease;
   }
 
   .neo-btn-primary:hover {
@@ -187,7 +206,8 @@
   .neo-btn-primary:active {
     filter: brightness(0.96);
     transform: translateY(0);
-    box-shadow: inset 2px 2px 6px rgba(0, 50, 90, 0.3),
+    box-shadow:
+      inset 2px 2px 6px rgba(0, 50, 90, 0.3),
       inset -2px -2px 5px rgba(255, 255, 255, 0.18);
   }
 
@@ -195,8 +215,12 @@
     background-color: var(--neo-surface);
     color: var(--neo-ink);
     border: 1px solid var(--neo-border);
-    box-shadow: 3px 3px 6px var(--neo-shadow-dark), -2px -2px 6px var(--neo-shadow-light);
-    transition: box-shadow 180ms ease, transform 150ms ease;
+    box-shadow:
+      3px 3px 6px var(--neo-shadow-dark),
+      -2px -2px 6px var(--neo-shadow-light);
+    transition:
+      box-shadow 180ms ease,
+      transform 150ms ease;
   }
 
   .neo-icon-btn:hover {
@@ -204,7 +228,8 @@
   }
 
   .neo-icon-btn:active {
-    box-shadow: inset 2px 2px 4px var(--neo-shadow-dark),
+    box-shadow:
+      inset 2px 2px 4px var(--neo-shadow-dark),
       inset -2px -2px 4px var(--neo-shadow-light);
     transform: translateY(0);
   }
@@ -213,9 +238,12 @@
     background-color: var(--neo-surface);
     color: var(--neo-ink);
     border: 1px solid var(--neo-border);
-    box-shadow: inset 2.5px 2.5px 5px var(--neo-shadow-dark),
+    box-shadow:
+      inset 2.5px 2.5px 5px var(--neo-shadow-dark),
       inset -2.5px -2.5px 5px var(--neo-shadow-light);
-    transition: box-shadow 180ms ease, border-color 180ms ease;
+    transition:
+      box-shadow 180ms ease,
+      border-color 180ms ease;
   }
 
   .neo-input::placeholder {
@@ -226,7 +254,9 @@
   .neo-input:focus {
     outline: none;
     border-color: var(--neo-accent);
-    box-shadow: inset 2.5px 2.5px 5px var(--neo-shadow-dark),
-      inset -2.5px -2.5px 5px var(--neo-shadow-light), 0 0 0 2.5px rgba(37, 99, 235, 0.22);
+    box-shadow:
+      inset 2.5px 2.5px 5px var(--neo-shadow-dark),
+      inset -2.5px -2.5px 5px var(--neo-shadow-light),
+      0 0 0 2.5px rgba(37, 99, 235, 0.22);
   }
 }
