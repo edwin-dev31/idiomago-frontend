@@ -7,6 +7,11 @@ on:
         description: "Backend API base URL (optional; defaults to repo secret VITE_BACKEND_URL)"
         required: false
         type: string
+      release_tag:
+        description: "Release tag name (optional; defaults to 'latest' on manual runs)"
+        required: false
+        default: "latest"
+        type: string
   push:
     tags:
       - "v*"
@@ -20,16 +25,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
@@ -58,6 +63,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
+          mkdir -p ../dist-apk
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > app/release.keystore
             ./gradlew assembleRelease \
@@ -65,23 +71,36 @@ jobs:
               -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
               -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
               -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
-            echo "apk_path=android/app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_OUTPUT"
+            cp app/build/outputs/apk/release/app-release.apk ../dist-apk/idiomago-release.apk
+            echo "apk_path=dist-apk/idiomago-release.apk" >> "$GITHUB_OUTPUT"
             echo "apk_name=idiomago-release.apk" >> "$GITHUB_OUTPUT"
           else
             ./gradlew assembleDebug
-            echo "apk_path=android/app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_OUTPUT"
+            cp app/build/outputs/apk/debug/app-debug.apk ../dist-apk/idiomago-debug.apk
+            echo "apk_path=dist-apk/idiomago-debug.apk" >> "$GITHUB_OUTPUT"
             echo "apk_name=idiomago-debug.apk" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Resolve release tag
+        id: release_meta
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${{ inputs.release_tag || 'latest' }}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.build_apk.outputs.apk_name }}
           path: ${{ steps.build_apk.outputs.apk_path }}
 
-      - name: Publish APK to GitHub Release (on tag push)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.release_meta.outputs.tag }}
+          name: IdiomaGo Android (${{ steps.release_meta.outputs.tag }})
           files: ${{ steps.build_apk.outputs.apk_path }}
+          make_latest: true
           generate_release_notes: true
