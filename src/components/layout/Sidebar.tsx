@@ -98,22 +98,11 @@ const Sidebar: React.FC<SidebarProps> = ({ onLogout, userInfo, collapsed = false
       <div className="flex flex-col flex-1 min-h-0">
         <div className={`flex items-center justify-center py-1 ${collapsed ? "mb-4" : "mb-5"}`}>
           {collapsed ? (
-            <>
-              <img
-                src="/idiomago-white.svg"
-                alt="IdiomaGo"
-                className="w-9 h-9 object-contain dark:hidden"
-              />
-              <img
-                src="/idiomago-dark.svg"
-                alt="IdiomaGo"
-                className="w-9 h-9 object-contain hidden dark:block"
-              />
-            </>
+            <img src="/icon.webp" alt="Idiomago" className="w-10 h-10 object-contain rounded-xl" />
           ) : (
             <>
-              <img src="/idiomago-white.svg" alt="IdiomaGo" className="w-20 dark:hidden" />
-              <img src="/idiomago-dark.svg" alt="IdiomaGo" className="w-20 hidden dark:block" />
+              <img src="/idiomago-white.webp" alt="Idiomago" className="w-28 dark:hidden" />
+              <img src="/idiomago-dark.webp" alt="Idiomago" className="w-28 hidden dark:block" />
             </>
           )}
         </div>

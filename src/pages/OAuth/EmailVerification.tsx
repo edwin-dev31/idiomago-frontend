@@ -14,34 +14,32 @@ const EmailVerification = () => {
     status === "success"
       ? "Congratulations, your account has been verified!"
       : status === "already"
-        ? "Your account was already verified."
-        : "The verification link is invalid or has expired.";
+      ? "Your account was already verified."
+      : "The verification link is invalid or has expired.";
 
   const subtitle =
     status === "success"
       ? "You can now log in to IdiomaGo and start exploring new words."
       : status === "already"
-        ? "Try logging in directly."
-        : "Please request a new verification link or check the URL.";
+      ? "Try logging in directly."
+      : "Please request a new verification link or check the URL.";
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 dark:from-black">
-      <div className="text-center max-w-xl">
+    <div className="min-h-screen flex items-center justify-center neo-surface px-4">
+      <div className="neo-raised rounded-[2rem] p-8 sm:p-10 text-center max-w-xl w-full">
         <img
-          src={isDark ? "/idiomago-dark.svg" : "/idiomago-white.svg"}
-          alt="IdiomaGo Logo"
-          className="mx-auto mb-8 w-52"
+          src={isDark ? "/idiomago-dark.webp" : "/idiomago-white.webp"}
+          alt="Idiomago Logo"
+          className="mx-auto mb-6 w-44"
         />
 
-        <h1 className="text-3xl md:text-4xl font-bold text-[#0F172A] dark:text-white mb-4">
-          {title}
-        </h1>
-        <p className="text-md md:text-lg text-gray-700 dark:text-gray-300">{subtitle}</p>
+        <h1 className="text-2xl md:text-3xl font-bold text-[var(--neo-ink)] mb-3">{title}</h1>
+        <p className="text-base text-[var(--neo-ink-muted)]">{subtitle}</p>
 
         <div className="mt-8">
           <a
             href="/login"
-            className="inline-block px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition"
+            className="neo-btn-primary inline-block px-7 py-3 font-semibold rounded-2xl"
           >
             Go to Login
           </a>
