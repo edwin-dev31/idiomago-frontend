@@ -1,15 +1,21 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Activity,
   AlertTriangle,
   ArrowLeft,
   BookmarkPlus,
+  BookOpen,
   Briefcase,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Compass,
+  Film,
   Heart,
   Home as HomeIcon,
+  Laptop,
+  MapPin,
   MessageCircle,
-  Pencil,
   Plane,
   Plus,
   RotateCcw,
@@ -17,6 +23,7 @@ import {
   Sparkles,
   Utensils,
   Volume2,
+  Wallet,
   XCircle,
 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -28,12 +35,10 @@ import {
   createExploreExpression,
   ExpressionRegister,
   ExpressionType,
-  fetchBaseVerbs,
   fetchExpressions,
   fetchSituations,
   LearningExpressionDTO,
   LearningSituationDTO,
-  patchExploreExpression,
 } from "@/lib/exploreApi";
 import { speakText } from "@/lib/speech";
 
@@ -78,6 +83,18 @@ function renderSituationIcon(icon: string, className = "h-5 w-5") {
       return <MessageCircle className={className} />;
     case "heart":
       return <Heart className={className} />;
+    case "laptop":
+      return <Laptop className={className} />;
+    case "activity":
+      return <Activity className={className} />;
+    case "wallet":
+      return <Wallet className={className} />;
+    case "book-open":
+      return <BookOpen className={className} />;
+    case "map-pin":
+      return <MapPin className={className} />;
+    case "film":
+      return <Film className={className} />;
     default:
       return <Compass className={className} />;
   }
@@ -118,15 +135,19 @@ const EMPTY_FORM: ExpressionFormState = {
   nuanceNote: "",
 };
 
+const PAGE_SIZE = 12;
+
 const LearnHubPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<HubTab>("situations");
   const [situations, setSituations] = useState<LearningSituationDTO[]>([]);
-  const [baseVerbs, setBaseVerbs] = useState<string[]>([]);
+  const [situationSearch, setSituationSearch] = useState("");
   const [selectedSituation, setSelectedSituation] = useState<LearningSituationDTO | null>(null);
 
   const [typeFilter, setTypeFilter] = useState<ExpressionType | "ALL">("ALL");
-  const [baseVerbFilter, setBaseVerbFilter] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
   const [expressions, setExpressions] = useState<LearningExpressionDTO[]>([]);
   const [loadingSituations, setLoadingSituations] = useState(true);
   const [loadingExpressions, setLoadingExpressions] = useState(false);
@@ -144,18 +165,16 @@ const LearnHubPage: React.FC = () => {
     SaveToVaultInitialValues | undefined
   >(undefined);
 
-  // Create / Edit expression modal
+  // Create expression modal
   const [editorOpen, setEditorOpen] = useState(false);
-  const [editingId, setEditingId] = useState<number | null>(null);
   const [formState, setFormState] = useState<ExpressionFormState>(EMPTY_FORM);
   const [savingForm, setSavingForm] = useState(false);
 
   const loadMetadata = useCallback(async () => {
     try {
       setLoadingSituations(true);
-      const [sitData, verbData] = await Promise.all([fetchSituations(), fetchBaseVerbs()]);
+      const sitData = await fetchSituations();
       setSituations(sitData);
-      setBaseVerbs(verbData);
     } catch (err) {
       console.error("Error loading explore metadata:", err);
       toast.error("No se pudo cargar el catálogo de situaciones.");
@@ -174,22 +193,35 @@ const LearnHubPage: React.FC = () => {
 
     try {
       setLoadingExpressions(true);
-      const page = await fetchExpressions({
+      const res = await fetchExpressions({
         situation: activeTab === "situations" ? selectedSituation?.slug : undefined,
         type: typeFilter === "ALL" ? undefined : typeFilter,
-        baseVerb: baseVerbFilter || undefined,
-        q: searchQuery || undefined,
-        page: 0,
-        size: 100,
+        q: activeTab === "catalog" ? searchQuery || undefined : undefined,
+        page,
+        size: PAGE_SIZE,
       });
-      setExpressions(page.content);
+      setExpressions(res.content);
+      setTotalPages(res.totalPages);
+      setTotalElements(res.totalElements);
     } catch (err) {
       console.error("Error loading expressions:", err);
       toast.error("No se pudieron cargar las expresiones.");
     } finally {
       setLoadingExpressions(false);
     }
-  }, [activeTab, selectedSituation, typeFilter, baseVerbFilter, searchQuery]);
+  }, [activeTab, selectedSituation, typeFilter, searchQuery, page]);
+
+  useEffect(() => {
+    setPage(0);
+  }, [activeTab, selectedSituation, typeFilter, searchQuery]);
+
+  const filteredSituations = useMemo(() => {
+    const q = situationSearch.trim().toLowerCase();
+    if (!q) return situations;
+    return situations.filter(
+      (s) => s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)
+    );
+  }, [situations, situationSearch]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -257,7 +289,6 @@ const LearnHubPage: React.FC = () => {
   };
 
   const openCreateModal = () => {
-    setEditingId(null);
     setFormState({
       ...EMPTY_FORM,
       situationSlug: selectedSituation?.slug || situations[0]?.slug || "home",
@@ -266,28 +297,11 @@ const LearnHubPage: React.FC = () => {
     setEditorOpen(true);
   };
 
-  const openEditModal = (expr: LearningExpressionDTO) => {
-    setEditingId(expr.id);
-    setFormState({
-      situationSlug: expr.situationSlug,
-      type: expr.type,
-      expression: expr.expression,
-      baseVerb: expr.baseVerb || "",
-      meaningEs: expr.meaningEs,
-      literalMeaning: expr.literalMeaning || "",
-      register: expr.register,
-      exampleSentence: expr.exampleSentence,
-      exampleTranslation: expr.exampleTranslation,
-      nuanceNote: expr.nuanceNote || "",
-    });
-    setEditorOpen(true);
-  };
-
   const handleSaveExpression = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       setSavingForm(true);
-      const payload = {
+      await createExploreExpression({
         situationSlug: formState.situationSlug,
         type: formState.type,
         languageCode: "en",
@@ -299,15 +313,8 @@ const LearnHubPage: React.FC = () => {
         exampleSentence: formState.exampleSentence.trim(),
         exampleTranslation: formState.exampleTranslation.trim(),
         nuanceNote: formState.nuanceNote.trim() || undefined,
-      };
-
-      if (editingId) {
-        await patchExploreExpression(editingId, payload);
-        toast.success("Expresión actualizada.");
-      } else {
-        await createExploreExpression(payload);
-        toast.success("Expresión agregada al catálogo.");
-      }
+      });
+      toast.success("Expresión agregada al catálogo.");
 
       setEditorOpen(false);
       loadMetadata();
@@ -346,32 +353,20 @@ const LearnHubPage: React.FC = () => {
       >
         <div className="space-y-2.5">
           {/* Top badges */}
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span
-                className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${meta.badgeClass}`}
-              >
-                {meta.label}
-              </span>
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-[var(--neo-ink-muted)]">
-                {REGISTER_LABEL[expr.register]}
-              </span>
-              {activeTab === "catalog" && (
-                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--neo-accent)]/10 text-[var(--neo-accent)]">
-                  {expr.situationName}
-                </span>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => openEditModal(expr)}
-              title="Editar expresión"
-              aria-label="Editar expresión"
-              className="h-7 w-7 rounded-lg flex items-center justify-center text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5"
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span
+              className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${meta.badgeClass}`}
             >
-              <Pencil className="h-3.5 w-3.5" />
-            </button>
+              {meta.label}
+            </span>
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-[var(--neo-ink-muted)]">
+              {REGISTER_LABEL[expr.register]}
+            </span>
+            {activeTab === "catalog" && (
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--neo-accent)]/10 text-[var(--neo-accent)]">
+                {expr.situationName}
+              </span>
+            )}
           </div>
 
           {/* Main expression + TTS */}
@@ -510,24 +505,39 @@ const LearnHubPage: React.FC = () => {
 
       {/* TAB 1: SITUATIONS GRID */}
       {activeTab === "situations" && !selectedSituation && (
-        <div>
+        <div className="space-y-4">
+          <div className="relative max-w-md">
+            <Search className="h-4 w-4 text-[var(--neo-ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Input
+              value={situationSearch}
+              onChange={(e) => setSituationSearch(e.target.value)}
+              placeholder="Buscar categoría o situación (ej. viajes, dinero, salud)..."
+              className="pl-10 h-11"
+            />
+          </div>
+
           {loadingSituations ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <div key={n} className="neo-raised rounded-3xl p-5 h-44 animate-pulse" />
               ))}
             </div>
+          ) : filteredSituations.length === 0 ? (
+            <div className="neo-raised rounded-3xl p-8 text-center">
+              <p className="text-sm font-medium text-[var(--neo-ink-muted)]">
+                No se encontraron categorías para &ldquo;{situationSearch}&rdquo;.
+              </p>
+            </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {situations.map((sit) => (
+              {filteredSituations.map((sit) => (
                 <button
                   key={sit.id}
                   type="button"
                   onClick={() => {
                     setSelectedSituation(sit);
                     setTypeFilter("ALL");
-                    setBaseVerbFilter("");
-                    setSearchQuery("");
+                    setPage(0);
                   }}
                   className="neo-raised rounded-3xl p-5 text-left flex flex-col justify-between gap-4 hover:-translate-y-0.5 transition-transform"
                 >
@@ -618,10 +628,7 @@ const LearnHubPage: React.FC = () => {
                 <button
                   key={pill.id}
                   type="button"
-                  onClick={() => {
-                    setTypeFilter(pill.id);
-                    if (pill.id !== "PHRASAL_VERB") setBaseVerbFilter("");
-                  }}
+                  onClick={() => setTypeFilter(pill.id)}
                   className={`shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
                     typeFilter === pill.id
                       ? "bg-[var(--neo-accent)] text-white shadow-sm"
@@ -633,50 +640,18 @@ const LearnHubPage: React.FC = () => {
               ))}
             </div>
 
-            <div className="relative w-full md:w-72 shrink-0">
-              <Search className="h-4 w-4 text-[var(--neo-ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Buscar expresión o significado..."
-                className="pl-10 h-11"
-              />
-            </div>
+            {activeTab === "catalog" && (
+              <div className="relative w-full md:w-72 shrink-0">
+                <Search className="h-4 w-4 text-[var(--neo-ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar expresión o significado..."
+                  className="pl-10 h-11"
+                />
+              </div>
+            )}
           </div>
-
-          {/* Base verb filter chips for Phrasal Verbs */}
-          {typeFilter === "PHRASAL_VERB" && baseVerbs.length > 0 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-0.5 -mx-1 px-1">
-              <span className="shrink-0 text-xs font-semibold text-[var(--neo-ink-muted)] mr-1">
-                Verbo base:
-              </span>
-              <button
-                type="button"
-                onClick={() => setBaseVerbFilter("")}
-                className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-medium ${
-                  !baseVerbFilter
-                    ? "bg-[var(--neo-accent)]/15 text-[var(--neo-accent)] font-semibold"
-                    : "text-[var(--neo-ink-muted)] hover:bg-black/5 dark:hover:bg-white/5"
-                }`}
-              >
-                Todos
-              </button>
-              {baseVerbs.map((verb) => (
-                <button
-                  key={verb}
-                  type="button"
-                  onClick={() => setBaseVerbFilter(verb === baseVerbFilter ? "" : verb)}
-                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-medium capitalize ${
-                    baseVerbFilter === verb
-                      ? "bg-[var(--neo-accent)]/15 text-[var(--neo-accent)] font-semibold"
-                      : "text-[var(--neo-ink-muted)] hover:bg-black/5 dark:hover:bg-white/5"
-                  }`}
-                >
-                  {verb}
-                </button>
-              ))}
-            </div>
-          )}
 
           {/* Expressions grid */}
           {loadingExpressions ? (
@@ -695,9 +670,59 @@ const LearnHubPage: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {expressions.map(renderExpressionCard)}
-            </div>
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {expressions.map(renderExpressionCard)}
+              </div>
+
+              {/* Pagination controls */}
+              {totalPages > 1 && (
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                  <p className="text-xs text-[var(--neo-ink-muted)]">
+                    Mostrando{" "}
+                    <span className="font-semibold text-[var(--neo-ink)]">
+                      {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, totalElements)}
+                    </span>{" "}
+                    de <span className="font-semibold text-[var(--neo-ink)]">{totalElements}</span>{" "}
+                    expresiones
+                  </p>
+
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={page <= 0}
+                      onClick={() => {
+                        setPage((p) => Math.max(0, p - 1));
+                        document.querySelector("main")?.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="h-9 px-3 rounded-xl gap-1 text-xs"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                      Anterior
+                    </Button>
+
+                    <span className="text-xs font-semibold text-[var(--neo-ink)] px-2 tabular-nums">
+                      {page + 1} / {totalPages}
+                    </span>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={page + 1 >= totalPages}
+                      onClick={() => {
+                        setPage((p) => p + 1);
+                        document.querySelector("main")?.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="h-9 px-3 rounded-xl gap-1 text-xs"
+                    >
+                      Siguiente
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
       )}
@@ -850,13 +875,11 @@ const LearnHubPage: React.FC = () => {
         initialValues={vaultInitialValues}
       />
 
-      {/* Create / Edit Expression Modal */}
+      {/* Create Expression Modal */}
       <Dialog open={editorOpen} onOpenChange={(o) => !o && setEditorOpen(false)}>
         <DialogContent className="neo-raised border border-border max-w-lg rounded-3xl max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-[var(--neo-ink)]">
-              {editingId ? "Editar expresión" : "Agregar nueva expresión"}
-            </DialogTitle>
+            <DialogTitle className="text-[var(--neo-ink)]">Agregar nueva expresión</DialogTitle>
           </DialogHeader>
 
           <form onSubmit={handleSaveExpression} className="space-y-3.5 mt-2">
@@ -1015,7 +1038,7 @@ const LearnHubPage: React.FC = () => {
                 Cancelar
               </Button>
               <Button type="submit" disabled={savingForm} className="rounded-xl">
-                {savingForm ? "Guardando..." : editingId ? "Guardar cambios" : "Crear"}
+                {savingForm ? "Guardando..." : "Crear"}
               </Button>
             </div>
           </form>
