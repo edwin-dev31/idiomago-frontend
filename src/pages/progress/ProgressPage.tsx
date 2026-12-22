@@ -1,6 +1,15 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, Award, Flame, Library, Target, Volume2 } from "lucide-react";
+import {
+  AlertTriangle,
+  Award,
+  CheckCircle2,
+  Flame,
+  Library,
+  Target,
+  Trophy,
+  Volume2,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +20,7 @@ import {
   fetchProgressSummary,
   updateDailyGoal,
 } from "@/lib/learningApi";
+import { ChallengeProgressDTO, fetchMyChallenges } from "@/lib/challengesApi";
 import { speakText } from "@/lib/speech";
 
 const STATUS_META: {
@@ -29,6 +39,7 @@ const ProgressPage: React.FC = () => {
   const [summary, setSummary] = useState<ProgressSummary | null>(null);
   const [history, setHistory] = useState<DailyActivity[]>([]);
   const [difficult, setDifficult] = useState<PracticeQueueItem[]>([]);
+  const [challenges, setChallenges] = useState<ChallengeProgressDTO[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [editingGoal, setEditingGoal] = useState(false);
@@ -37,14 +48,16 @@ const ProgressPage: React.FC = () => {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [sum, hist, diff] = await Promise.all([
+      const [sum, hist, diff, chall] = await Promise.all([
         fetchProgressSummary(),
         fetchProgressHistory(30),
         fetchDifficultItems(10),
+        fetchMyChallenges().catch(() => [] as ChallengeProgressDTO[]),
       ]);
       setSummary(sum);
       setHistory(hist);
       setDifficult(diff);
+      setChallenges(chall);
       setGoalDraft(String(sum.dailyGoal));
     } catch {
       toast.error("Failed to load progress metrics");
@@ -200,6 +213,66 @@ const ProgressPage: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {/* Short intentional challenges */}
+      {challenges.length > 0 && (
+        <div className="neo-raised rounded-3xl p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Trophy className="h-4 w-4 text-amber-500" />
+              <h2 className="text-base font-bold text-[var(--neo-ink)]">Retos por situación</h2>
+            </div>
+            <span className="text-xs font-semibold text-[var(--neo-ink-muted)]">
+              {challenges.filter((c) => c.completed).length} / {challenges.length} completados
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {challenges.map((ch) => {
+              const pct = Math.min(
+                100,
+                Math.round((ch.currentCount / Math.max(1, ch.targetCount)) * 100)
+              );
+              return (
+                <div
+                  key={ch.id}
+                  className={`rounded-2xl p-4 border transition-colors space-y-2 ${
+                    ch.completed
+                      ? "border-emerald-500/40 bg-emerald-500/5"
+                      : "border-border/50 bg-black/[0.02] dark:bg-white/[0.02]"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <h3 className="font-bold text-sm text-[var(--neo-ink)] truncate">
+                          {ch.title}
+                        </h3>
+                        {ch.completed && (
+                          <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                        )}
+                      </div>
+                      <p className="text-xs text-[var(--neo-ink-muted)] mt-0.5">{ch.description}</p>
+                    </div>
+                    <span className="text-xs font-extrabold text-[var(--neo-accent)] shrink-0">
+                      {ch.currentCount}/{ch.targetCount}
+                    </span>
+                  </div>
+
+                  <div className="h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                    <div
+                      className={`h-full transition-all ${
+                        ch.completed ? "bg-emerald-500" : "bg-[var(--neo-accent)]"
+                      }`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* 30-day review activity */}
       <div className="neo-raised rounded-3xl p-6 space-y-4">

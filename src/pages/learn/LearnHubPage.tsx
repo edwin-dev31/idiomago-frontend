@@ -13,6 +13,7 @@ import {
   Film,
   Heart,
   Home as HomeIcon,
+  Info,
   Laptop,
   MapPin,
   MessageCircle,
@@ -31,6 +32,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SaveToVaultInitialValues, SaveToVaultModal } from "@/components/vault/SaveToVaultModal";
+import { ScenesTab } from "@/components/learn/ScenesTab";
+import { incrementChallenge } from "@/lib/challengesApi";
+import { fetchVaultItems } from "@/lib/learningApi";
 import {
   createExploreExpression,
   ExpressionRegister,
@@ -42,7 +46,7 @@ import {
 } from "@/lib/exploreApi";
 import { speakText } from "@/lib/speech";
 
-type HubTab = "situations" | "catalog" | "false-friends-quiz";
+type HubTab = "situations" | "scenes" | "catalog" | "false-friends-quiz";
 
 const TYPE_META: Record<ExpressionType, { label: string; badgeClass: string }> = {
   PHRASAL_VERB: {
@@ -139,6 +143,17 @@ const PAGE_SIZE = 12;
 
 const LearnHubPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<HubTab>("situations");
+  const [pendingSceneSlug, setPendingSceneSlug] = useState<string | null>(null);
+  const [showFalseFriendsInfo, setShowFalseFriendsInfo] = useState(false);
+  const [savedVaultKeys, setSavedVaultKeys] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    fetchVaultItems({ size: 250 })
+      .then((res) => {
+        setSavedVaultKeys(new Set(res.content.map((i) => i.sourceText.trim().toLowerCase())));
+      })
+      .catch(() => {});
+  }, []);
   const [situations, setSituations] = useState<LearningSituationDTO[]>([]);
   const [situationSearch, setSituationSearch] = useState("");
   const [selectedSituation, setSelectedSituation] = useState<LearningSituationDTO | null>(null);
@@ -274,6 +289,14 @@ const LearnHubPage: React.FC = () => {
     const noteParts: string[] = [];
     if (expr.literalMeaning) noteParts.push(`Literal/Trampa: ${expr.literalMeaning}`);
     if (expr.nuanceNote) noteParts.push(expr.nuanceNote);
+
+    if (expr.situationSlug === "travel") {
+      incrementChallenge("master-travel-pack", 1).catch(() => {});
+    } else if (expr.situationSlug === "work") {
+      incrementChallenge("ace-work-english", 1).catch(() => {});
+    } else if (expr.situationSlug === "home") {
+      incrementChallenge("everyday-home-phrases", 1).catch(() => {});
+    }
 
     setVaultInitialValues({
       itemType: expr.type === "VOCABULARY" || expr.type === "FALSE_FRIEND" ? "WORD" : "EXPRESSION",
@@ -437,15 +460,34 @@ const LearnHubPage: React.FC = () => {
           )}
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => openSaveToVault(expr)}
-          className="w-full h-10 rounded-xl gap-2 text-xs font-semibold"
-        >
-          <BookmarkPlus className="h-4 w-4 text-[var(--neo-accent)]" />
-          Guardar en mi Bóveda
-        </Button>
+        {(() => {
+          const isSaved = savedVaultKeys.has(expr.expression.trim().toLowerCase());
+          return (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSaved}
+              onClick={() => openSaveToVault(expr)}
+              className={`w-full h-10 rounded-xl gap-2 text-xs font-semibold ${
+                isSaved
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 opacity-100"
+                  : ""
+              }`}
+            >
+              {isSaved ? (
+                <>
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                  Guardado en Bóveda
+                </>
+              ) : (
+                <>
+                  <BookmarkPlus className="h-4 w-4 text-[var(--neo-accent)]" />
+                  Guardar en mi Bóveda
+                </>
+              )}
+            </Button>
+          );
+        })()}
       </div>
     );
   };
@@ -474,10 +516,11 @@ const LearnHubPage: React.FC = () => {
       </div>
 
       {/* Mode tabs — clean single-row segmented control on mobile */}
-      <div className="neo-inset-sm p-1 rounded-2xl grid grid-cols-3 sm:inline-flex gap-1">
+      <div className="neo-inset-sm p-1 rounded-2xl grid grid-cols-4 sm:inline-flex gap-1">
         {(
           [
             { id: "situations", label: "Por situación", shortLabel: "Situaciones" },
+            { id: "scenes", label: "Mini-escenas", shortLabel: "Escenas" },
             { id: "catalog", label: "Catálogo general", shortLabel: "Catálogo" },
             { id: "false-friends-quiz", label: "Quiz: Falsos amigos", shortLabel: "Quiz" },
           ] as { id: HubTab; label: string; shortLabel: string }[]
@@ -491,7 +534,7 @@ const LearnHubPage: React.FC = () => {
                 setSelectedSituation(null);
               }
             }}
-            className={`px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-center truncate transition-all ${
+            className={`px-2 sm:px-4 py-2 rounded-xl text-[11px] sm:text-sm font-semibold text-center truncate transition-all ${
               activeTab === tab.id
                 ? "neo-btn-primary text-white shadow-sm"
                 : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
@@ -502,6 +545,19 @@ const LearnHubPage: React.FC = () => {
           </button>
         ))}
       </div>
+
+      {/* TAB: INTERACTIVE MINI-SCENES */}
+      {activeTab === "scenes" && (
+        <ScenesTab
+          initialSceneSlug={pendingSceneSlug}
+          onInitialSceneConsumed={() => setPendingSceneSlug(null)}
+          savedVaultKeys={savedVaultKeys}
+          onSaveToVault={(initialValues) => {
+            setVaultInitialValues({ ...initialValues, studyEnabled: true });
+            setVaultModalOpen(true);
+          }}
+        />
+      )}
 
       {/* TAB 1: SITUATIONS GRID */}
       {activeTab === "situations" && !selectedSituation && (
@@ -610,6 +666,20 @@ const LearnHubPage: React.FC = () => {
                   </p>
                 </div>
               </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setPendingSceneSlug(selectedSituation.slug);
+                  setActiveTab("scenes");
+                }}
+                className="rounded-xl gap-1.5 shrink-0 self-start sm:self-auto border-[var(--neo-accent)]/40 text-[var(--neo-accent)] hover:bg-[var(--neo-accent)]/10"
+              >
+                <BookOpen className="h-4 w-4" />
+                Practicar mini-escena
+              </Button>
             </div>
           )}
 
@@ -638,6 +708,17 @@ const LearnHubPage: React.FC = () => {
                   {pill.label}
                 </button>
               ))}
+              {typeFilter === "FALSE_FRIEND" && (
+                <button
+                  type="button"
+                  onClick={() => setShowFalseFriendsInfo((v) => !v)}
+                  title="¿Qué son los falsos amigos?"
+                  aria-label="¿Qué son los falsos amigos?"
+                  className="shrink-0 h-8 w-8 rounded-full bg-rose-500/12 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 flex items-center justify-center transition-colors"
+                >
+                  <Info className="h-4 w-4" />
+                </button>
+              )}
             </div>
 
             {activeTab === "catalog" && (
@@ -652,6 +733,26 @@ const LearnHubPage: React.FC = () => {
               </div>
             )}
           </div>
+
+          {/* Optional False Friends explanation card */}
+          {typeFilter === "FALSE_FRIEND" && showFalseFriendsInfo && (
+            <div className="neo-raised rounded-2xl p-4 border border-rose-500/25 bg-rose-500/[0.04] text-xs sm:text-sm space-y-1.5">
+              <p className="font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
+                <Info className="h-4 w-4 shrink-0" />
+                ¿Qué son los Falsos Amigos (False Friends)?
+              </p>
+              <p className="text-[var(--neo-ink-muted)] leading-relaxed">
+                Son palabras en inglés que se escriben o suenan muy parecido a una palabra en
+                español, pero tienen un significado totalmente distinto. Por ejemplo:{" "}
+                <strong className="text-[var(--neo-ink)]">actually</strong> no significa
+                &ldquo;actualmente&rdquo;, sino <em>en realidad</em>;{" "}
+                <strong className="text-[var(--neo-ink)]">embarrassed</strong> significa{" "}
+                <em>avergonzado</em> (no embarazada); y{" "}
+                <strong className="text-[var(--neo-ink)]">library</strong> es <em>biblioteca</em>{" "}
+                (no librería).
+              </p>
+            </div>
+          )}
 
           {/* Expressions grid */}
           {loadingExpressions ? (
@@ -729,7 +830,38 @@ const LearnHubPage: React.FC = () => {
 
       {/* TAB 3: FALSE FRIENDS MICRO-QUIZ */}
       {activeTab === "false-friends-quiz" && (
-        <div className="max-w-xl mx-auto">
+        <div className="max-w-xl mx-auto space-y-4">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <span className="text-xs font-semibold text-[var(--neo-ink-muted)]">
+              Entrena tu oído contra palabras trampa
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowFalseFriendsInfo((v) => !v)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline"
+            >
+              <Info className="h-4 w-4" />
+              ¿Qué son los falsos amigos?
+            </button>
+          </div>
+
+          {showFalseFriendsInfo && (
+            <div className="neo-raised rounded-2xl p-4 border border-rose-500/25 bg-rose-500/[0.04] text-xs sm:text-sm space-y-1.5">
+              <p className="font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
+                <Info className="h-4 w-4 shrink-0" />
+                ¿Qué son los Falsos Amigos (False Friends)?
+              </p>
+              <p className="text-[var(--neo-ink-muted)] leading-relaxed">
+                Son palabras en inglés que parecen idénticas a una en español, pero significan otra
+                cosa. Ejemplos clásicos: <strong className="text-[var(--neo-ink)]">actually</strong>{" "}
+                = <em>en realidad</em> (no actualmente),{" "}
+                <strong className="text-[var(--neo-ink)]">fabric</strong> = <em>tela</em> (no
+                fábrica), y <strong className="text-[var(--neo-ink)]">carpet</strong> ={" "}
+                <em>alfombra</em> (no carpeta).
+              </p>
+            </div>
+          )}
+
           {loadingExpressions ? (
             <div className="neo-raised rounded-3xl p-8 h-64 animate-pulse" />
           ) : quizItems.length === 0 ? (
@@ -873,6 +1005,13 @@ const LearnHubPage: React.FC = () => {
         open={vaultModalOpen}
         onClose={() => setVaultModalOpen(false)}
         initialValues={vaultInitialValues}
+        onSaved={(item) => {
+          setSavedVaultKeys((prev) => {
+            const next = new Set(prev);
+            next.add(item.sourceText.trim().toLowerCase());
+            return next;
+          });
+        }}
       />
 
       {/* Create Expression Modal */}

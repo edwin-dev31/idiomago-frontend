@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   CheckCircle2,
@@ -6,6 +6,8 @@ import {
   GraduationCap,
   Headphones,
   Layers,
+  Mic,
+  MicOff,
   RotateCcw,
   Sparkles,
   Volume2,
@@ -21,7 +23,14 @@ import {
   fetchPracticeQueue,
   submitPracticeReview,
 } from "@/lib/learningApi";
+import { incrementChallenge } from "@/lib/challengesApi";
 import { speakText } from "@/lib/speech";
+import {
+  BrowserSpeechRecognition,
+  isSpeechRecognitionSupported,
+  scorePronunciation,
+  startSpeechRecognition,
+} from "@/lib/speechRecognition";
 
 function normalizeAnswer(input: string): string {
   return input
@@ -40,11 +49,14 @@ function buildClozeSentence(context: string, target: string): string {
   return regex.test(context) ? context.replace(regex, "_____") : context;
 }
 
-const MODE_LABELS: { mode: ExerciseMode; label: string }[] = [
+type PracticeExerciseMode = ExerciseMode | "SPEAKING";
+
+const MODE_LABELS: { mode: PracticeExerciseMode; label: string }[] = [
   { mode: "FLASHCARD", label: "Flashcard" },
   { mode: "CLOZE", label: "Fill blank" },
   { mode: "REVERSE_TRANSLATION", label: "Type target" },
   { mode: "LISTENING", label: "Listening" },
+  { mode: "SPEAKING", label: "Speaking" },
 ];
 
 const RATING_BUTTONS: {
@@ -72,11 +84,17 @@ const PracticePage: React.FC = () => {
   // Active session state
   const [queue, setQueue] = useState<PracticeQueueItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [activeMode, setActiveMode] = useState<ExerciseMode>("FLASHCARD");
+  const [activeMode, setActiveMode] = useState<PracticeExerciseMode>("FLASHCARD");
   const [revealed, setRevealed] = useState(false);
   const [typedAnswer, setTypedAnswer] = useState("");
   const [answerState, setAnswerState] = useState<"idle" | "correct" | "incorrect">("idle");
   const [submitting, setSubmitting] = useState(false);
+
+  // Speaking mode state
+  const [isRecording, setIsRecording] = useState(false);
+  const [spokenResult, setSpokenResult] = useState<{ text: string; score: number } | null>(null);
+  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
+  const micSupported = useMemo(() => isSpeechRecognitionSupported(), []);
 
   // Session summary stats
   const [reviewedCount, setReviewedCount] = useState(0);
@@ -175,11 +193,16 @@ const PracticePage: React.FC = () => {
     if (!currentCard || submitting) return;
     setSubmitting(true);
     try {
+      const apiExerciseMode: ExerciseMode = activeMode === "SPEAKING" ? "LISTENING" : activeMode;
       const res = await submitPracticeReview({
         learningItemId: currentCard.item.id,
         rating,
-        exerciseMode: activeMode,
+        exerciseMode: apiExerciseMode,
       });
+
+      if (activeMode === "SPEAKING" || activeMode === "LISTENING") {
+        incrementChallenge("speaking-practice-5", 1).catch(() => {});
+      }
 
       setReviewedCount((c) => c + 1);
       if (rating !== "AGAIN") {
@@ -206,6 +229,9 @@ const PracticePage: React.FC = () => {
         setRevealed(false);
         setTypedAnswer("");
         setAnswerState("idle");
+        setSpokenResult(null);
+        recognitionRef.current?.abort();
+        setIsRecording(false);
       }
     } catch {
       toast.error("Could not save review");
@@ -388,7 +414,8 @@ const PracticePage: React.FC = () => {
       {/* Mode Switcher */}
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         {MODE_LABELS.map(({ mode, label }) => {
-          const disabled = mode === "CLOZE" && !canUseCloze;
+          const disabled =
+            (mode === "CLOZE" && !canUseCloze) || (mode === "SPEAKING" && !micSupported);
           const active = activeMode === mode;
           return (
             <button
@@ -396,6 +423,9 @@ const PracticePage: React.FC = () => {
               type="button"
               disabled={disabled}
               onClick={() => {
+                recognitionRef.current?.abort();
+                setIsRecording(false);
+                setSpokenResult(null);
                 setActiveMode(mode);
                 setRevealed(false);
                 setTypedAnswer("");
@@ -484,8 +514,70 @@ const PracticePage: React.FC = () => {
           </div>
         )}
 
+        {activeMode === "SPEAKING" && (
+          <div className="text-center space-y-4 py-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)]">
+              Pronounce this out loud in {item.sourceLanguageCode.toUpperCase()}
+            </p>
+            <h2 className="text-2xl md:text-3xl font-extrabold text-[var(--neo-ink)] break-words">
+              {item.sourceText}
+            </h2>
+            <p className="text-sm text-[var(--neo-ink-muted)]">{item.translatedText}</p>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => speakText(item.sourceText, item.sourceLanguageCode, 0.85)}
+                className="rounded-2xl gap-1.5"
+              >
+                <Volume2 className="h-4 w-4" /> Model audio
+              </Button>
+              <Button
+                type="button"
+                variant={isRecording ? "destructive" : "default"}
+                onClick={() => {
+                  if (isRecording) {
+                    recognitionRef.current?.stop();
+                    setIsRecording(false);
+                    return;
+                  }
+                  recognitionRef.current?.abort();
+                  setIsRecording(true);
+                  recognitionRef.current = startSpeechRecognition({
+                    langCode: item.sourceLanguageCode,
+                    onResult: (transcript) => {
+                      const score = scorePronunciation(item.sourceText, transcript);
+                      setSpokenResult({ text: transcript, score });
+                      setAnswerState(score >= 70 ? "correct" : "incorrect");
+                      setTypedAnswer(transcript);
+                      setRevealed(true);
+                    },
+                    onError: (err) => {
+                      if (err !== "no-speech" && err !== "aborted") {
+                        toast.error("Microphone unavailable");
+                      }
+                    },
+                    onEnd: () => setIsRecording(false),
+                  });
+                }}
+                className={`rounded-2xl gap-2 px-6 ${isRecording ? "animate-pulse" : ""}`}
+              >
+                {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                {isRecording ? "Listening..." : "Speak now"}
+              </Button>
+            </div>
+
+            {spokenResult && (
+              <p className="text-xs font-semibold text-[var(--neo-ink-muted)]">
+                Match score: <span className="text-[var(--neo-accent)]">{spokenResult.score}%</span>
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Typed input for active production modes */}
-        {activeMode !== "FLASHCARD" && !revealed && (
+        {activeMode !== "FLASHCARD" && activeMode !== "SPEAKING" && !revealed && (
           <form onSubmit={handleCheckTyped} className="flex flex-col sm:flex-row gap-2.5">
             <Input
               value={typedAnswer}

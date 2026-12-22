@@ -71,6 +71,7 @@ const TranslatorPage: React.FC = () => {
   const [saveInitialValues, setSaveInitialValues] = useState<SaveToVaultInitialValues | undefined>(
     undefined
   );
+  const [savedVaultKeys, setSavedVaultKeys] = useState<Set<string>>(() => new Set());
   const [selectedFragment, setSelectedFragment] = useState("");
 
   useEffect(() => {
@@ -824,14 +825,33 @@ const TranslatorPage: React.FC = () => {
                       )}
                     </button>
                   )}
-                  <Button
-                    type="button"
-                    onClick={openSaveFull}
-                    className="rounded-xl px-5 h-9 gap-2 text-sm"
-                  >
-                    <BookmarkPlus className="h-4 w-4" />
-                    Save to Vault
-                  </Button>
+                  {(() => {
+                    const isAlreadySaved = savedVaultKeys.has(sourceText.trim().toLowerCase());
+                    return (
+                      <Button
+                        type="button"
+                        disabled={isAlreadySaved}
+                        onClick={openSaveFull}
+                        className={`rounded-xl px-5 h-9 gap-2 text-sm ${
+                          isAlreadySaved
+                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 opacity-100"
+                            : ""
+                        }`}
+                      >
+                        {isAlreadySaved ? (
+                          <>
+                            <Check className="h-4 w-4" />
+                            Saved in Vault
+                          </>
+                        ) : (
+                          <>
+                            <BookmarkPlus className="h-4 w-4" />
+                            Save to Vault
+                          </>
+                        )}
+                      </Button>
+                    );
+                  })()}
                 </div>
               )}
             </div>
@@ -1077,6 +1097,13 @@ const TranslatorPage: React.FC = () => {
         open={saveModalOpen}
         onClose={() => setSaveModalOpen(false)}
         initialValues={saveInitialValues}
+        onSaved={(item) => {
+          setSavedVaultKeys((prev) => {
+            const next = new Set(prev);
+            next.add(item.sourceText.trim().toLowerCase());
+            return next;
+          });
+        }}
       />
     </div>
   );
