@@ -597,7 +597,7 @@ const TranslatorPage: React.FC = () => {
         {/* Dual-Pane Writing & Output Canvas */}
         <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border/60">
           {/* Source pane */}
-          <div className="p-5 md:p-7 flex flex-col justify-between min-h-[260px] md:min-h-[340px] relative">
+          <div className="p-4 sm:p-5 md:p-7 flex flex-col justify-between min-h-[155px] md:min-h-[300px] relative">
             <div className="flex-1 flex items-start gap-2">
               <textarea
                 value={sourceText}
@@ -636,7 +636,7 @@ const TranslatorPage: React.FC = () => {
                   }
                 }}
                 placeholder="Type or paste a word, expression, or sentence..."
-                className="w-full h-full min-h-[200px] md:min-h-[250px] bg-transparent resize-none text-lg md:text-2xl font-normal text-[var(--neo-ink)] placeholder:text-[var(--neo-ink-muted)]/50 focus:outline-none leading-relaxed"
+                className="w-full h-full min-h-[105px] md:min-h-[230px] bg-transparent resize-none text-lg md:text-2xl font-normal text-[var(--neo-ink)] placeholder:text-[var(--neo-ink-muted)]/50 focus:outline-none leading-relaxed"
               />
               {sourceText && (
                 <button
@@ -684,7 +684,7 @@ const TranslatorPage: React.FC = () => {
           </div>
 
           {/* Target pane */}
-          <div className="p-5 md:p-7 flex flex-col justify-between min-h-[260px] md:min-h-[340px] bg-black/[0.015] dark:bg-white/[0.015]">
+          <div className="p-4 sm:p-5 md:p-7 flex flex-col justify-between min-h-[155px] md:min-h-[300px] bg-black/[0.015] dark:bg-white/[0.015]">
             <div className="flex-1">
               {errorMsg ? (
                 <div className="flex items-start gap-2.5 text-amber-600 dark:text-amber-400 text-sm md:text-base">

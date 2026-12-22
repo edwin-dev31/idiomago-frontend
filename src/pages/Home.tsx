@@ -1,6 +1,14 @@
 import React, { useState } from "react";
 import { Outlet, useLocation, useNavigate, Link } from "react-router-dom";
-import { Menu, PanelLeftClose, Languages, GraduationCap, BookMarked } from "lucide-react";
+import {
+  Menu,
+  PanelLeftClose,
+  Languages,
+  GraduationCap,
+  BookMarked,
+  Home as HomeIcon,
+  Library,
+} from "lucide-react";
 import Sidebar from "@/components/layout/Sidebar";
 import UserUpdateModal from "@/components/layout/UserUpdateModal";
 import Login from "@/pages/OAuth/LoginPage";
@@ -63,13 +71,20 @@ const Home: React.FC = () => {
 
   if (!isAuthenticated) return <Login />;
 
-  const pageTitle = ROUTE_TITLES[location.pathname] || "IdiomaGo";
+  const pageTitle = ROUTE_TITLES[location.pathname] || "Idiomago";
+
+  const mobileNavItems = [
+    { to: "/home", label: "Home", icon: HomeIcon, match: ["/", "/home"] },
+    { to: "/translate", label: "Translate", icon: Languages, match: ["/translate"] },
+    { to: "/vault", label: "Vault", icon: Library, match: ["/vault"] },
+    { to: "/practice", label: "Practice", icon: GraduationCap, match: ["/practice"] },
+  ];
 
   return (
-    <div className="min-h-screen h-screen flex flex-col md:flex-row neo-surface transition-colors duration-300">
+    <div className="min-h-[100dvh] h-[100dvh] flex flex-col md:flex-row neo-surface transition-colors duration-300">
       {/* Desktop collapsible sidebar (flat chrome, subtle hairline border) */}
       <aside
-        className={`hidden md:flex md:fixed md:h-screen border-r border-border/50 transition-all duration-300 ${
+        className={`hidden md:flex md:fixed md:h-[100dvh] border-r border-border/50 transition-all duration-300 ${
           sidebarCollapsed ? "md:w-[4.75rem]" : "md:w-60"
         }`}
       >
@@ -78,7 +93,7 @@ const Home: React.FC = () => {
 
       {/* Main area */}
       <div
-        className={`flex-1 flex flex-col min-w-0 h-screen transition-all duration-300 ${
+        className={`flex-1 flex flex-col min-w-0 h-[100dvh] transition-all duration-300 ${
           sidebarCollapsed ? "md:ml-[4.75rem]" : "md:ml-60"
         }`}
       >
@@ -162,6 +177,30 @@ const Home: React.FC = () => {
         <main className="flex-1 px-4 md:px-6 py-5 overflow-y-auto scrollbar-hide">
           <Outlet />
         </main>
+
+        {/* Mobile Bottom Navigation Bar */}
+        <nav
+          aria-label="Mobile navigation"
+          className="md:hidden shrink-0 border-t border-border/60 neo-surface px-2 py-1.5 flex items-center justify-around"
+        >
+          {mobileNavItems.map(({ to, label, icon: Icon, match }) => {
+            const active = match.includes(location.pathname);
+            return (
+              <Link
+                key={to}
+                to={to}
+                className={`flex flex-col items-center justify-center gap-0.5 min-w-[64px] py-1.5 px-2 rounded-xl text-[11px] font-medium transition-colors ${
+                  active
+                    ? "text-[var(--neo-accent)] bg-[var(--neo-accent)]/10 font-semibold"
+                    : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
+                }`}
+              >
+                <Icon className="h-5 w-5" />
+                <span>{label}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
 
       <UserUpdateModal
