@@ -10,7 +10,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         type={type}
         ref={ref}
         {...props}
-        className={cn("neo-input w-full h-11 px-4 rounded-2xl text-sm md:text-base", className)}
+        className={cn("neo-input w-full h-12 md:h-11 px-4 rounded-2xl text-base", className)}
       />
     );
   }

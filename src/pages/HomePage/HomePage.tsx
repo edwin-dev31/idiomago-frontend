@@ -1,5 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useUserInfo, useUpdateUserAvatar } from "@/lib/hooks/Users/useUserInfo";
+import {
+  useUserInfo,
+  useUpdateUserAvatar,
+  USER_UPDATED_EVENT,
+} from "@/lib/hooks/Users/useUserInfo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Flame, GraduationCap, Languages, Library, Target } from "lucide-react";
@@ -34,7 +38,8 @@ const HomePage: React.FC = () => {
       setUploading(true);
       await uploadAvatar(file);
       toast.success("Avatar updated!");
-      window.location.reload();
+      clear();
+      window.dispatchEvent(new Event(USER_UPDATED_EVENT));
     } catch (error) {
       console.error(error);
       toast.error("Failed to upload image.");

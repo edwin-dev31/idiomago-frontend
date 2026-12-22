@@ -488,13 +488,16 @@ const PracticePage: React.FC = () => {
         {activeMode !== "FLASHCARD" && !revealed && (
           <form onSubmit={handleCheckTyped} className="flex flex-col sm:flex-row gap-2.5">
             <Input
-              autoFocus
               value={typedAnswer}
               onChange={(e) => setTypedAnswer(e.target.value)}
               placeholder="Type your answer..."
-              className="flex-1"
+              className="w-full sm:flex-1 h-12 text-base"
             />
-            <Button type="submit" disabled={!typedAnswer.trim()} className="rounded-2xl px-6">
+            <Button
+              type="submit"
+              disabled={!typedAnswer.trim()}
+              className="h-12 rounded-2xl px-6 text-base sm:text-sm"
+            >
               Check
             </Button>
           </form>
