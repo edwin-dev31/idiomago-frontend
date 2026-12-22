@@ -6,7 +6,7 @@ import {
 } from "@/lib/hooks/Users/useUserInfo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Flame, GraduationCap, Languages, Library, Target } from "lucide-react";
+import { Flame, GraduationCap, Languages, Library, MessageSquare, Target } from "lucide-react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAvatarCropper } from "@/lib/hooks/Users/useAvatarCropper";
@@ -171,7 +171,7 @@ const HomePage: React.FC = () => {
       )}
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Link
           to="/practice"
           className="neo-raised rounded-2xl p-6 hover:-translate-y-0.5 transition-transform space-y-2"
@@ -179,7 +179,18 @@ const HomePage: React.FC = () => {
           <GraduationCap className="h-6 w-6 text-[var(--neo-accent)]" />
           <h3 className="font-bold text-[var(--neo-ink)]">Start Daily Practice</h3>
           <p className="text-xs text-[var(--neo-ink-muted)]">
-            Active recall sessions powered by spaced repetition (SM-2).
+            Active recall, listening &amp; speaking sessions powered by SM-2.
+          </p>
+        </Link>
+
+        <Link
+          to="/roleplay"
+          className="neo-raised rounded-2xl p-6 hover:-translate-y-0.5 transition-transform space-y-2"
+        >
+          <MessageSquare className="h-6 w-6 text-[var(--neo-accent)]" />
+          <h3 className="font-bold text-[var(--neo-ink)]">AI Roleplay</h3>
+          <p className="text-xs text-[var(--neo-ink-muted)]">
+            Practice real conversations with instant feedback and Vault phrases.
           </p>
         </Link>
 

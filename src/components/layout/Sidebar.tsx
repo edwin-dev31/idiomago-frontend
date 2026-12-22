@@ -5,6 +5,7 @@ import {
   Languages,
   Library,
   GraduationCap,
+  MessageSquare,
   TrendingUp,
   LayoutDashboard,
   Brain,
@@ -42,7 +43,8 @@ const Sidebar: React.FC<SidebarProps> = ({ onLogout, userInfo, collapsed = false
 
   const learningItems: MenuItem[] = [
     { id: "home", label: "Home", icon: Home, path: "/home" },
-    { id: "learn", label: "Situations & Idioms", icon: Compass, path: "/learn", badge: "New" },
+    { id: "learn", label: "Situations & Idioms", icon: Compass, path: "/learn" },
+    { id: "roleplay", label: "AI Roleplay", icon: MessageSquare, path: "/roleplay", badge: "New" },
     { id: "translate", label: "Translator", icon: Languages, path: "/translate" },
     { id: "vault", label: "My Vault", icon: Library, path: "/vault" },
     { id: "practice", label: "Practice", icon: GraduationCap, path: "/practice" },

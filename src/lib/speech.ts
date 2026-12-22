@@ -90,9 +90,22 @@ function pickBestWebVoice(locale: string): SpeechSynthesisVoice | null {
   return null;
 }
 
-export function speakText(text: string, langCode?: string, rate = 1): void {
+export function stopSpeaking(): void {
+  if (Capacitor.isNativePlatform()) {
+    TextToSpeech.stop().catch(() => {});
+    return;
+  }
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+export function speakText(text: string, langCode?: string, rate = 1, onEnd?: () => void): void {
   const trimmed = text.trim();
-  if (!trimmed) return;
+  if (!trimmed) {
+    onEnd?.();
+    return;
+  }
 
   const targetLocale = resolveLocale(langCode);
 
@@ -107,14 +120,21 @@ export function speakText(text: string, langCode?: string, rate = 1): void {
           pitch: 1.0,
           volume: 1.0,
           category: "ambient",
-        }).catch(() => {
-          // Ignore native TTS errors if voice pack is unavailable
-        });
+        })
+          .catch(() => {
+            // Ignore native TTS errors if voice pack is unavailable
+          })
+          .finally(() => {
+            onEnd?.();
+          });
       });
     return;
   }
 
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    onEnd?.();
+    return;
+  }
 
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(trimmed);
@@ -126,5 +146,9 @@ export function speakText(text: string, langCode?: string, rate = 1): void {
     }
   }
   utterance.rate = rate;
+  if (onEnd) {
+    utterance.onend = () => onEnd();
+    utterance.onerror = () => onEnd();
+  }
   window.speechSynthesis.speak(utterance);
 }
