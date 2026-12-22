@@ -478,14 +478,14 @@ const LearnHubPage: React.FC = () => {
         </Button>
       </div>
 
-      {/* Mode tabs */}
-      <div className="flex flex-wrap gap-2">
+      {/* Mode tabs — clean single-row segmented control on mobile */}
+      <div className="neo-inset-sm p-1 rounded-2xl grid grid-cols-3 sm:inline-flex gap-1">
         {(
           [
-            { id: "situations", label: "Por situación" },
-            { id: "catalog", label: "Catálogo general" },
-            { id: "false-friends-quiz", label: "Quiz: Falsos amigos" },
-          ] as { id: HubTab; label: string }[]
+            { id: "situations", label: "Por situación", shortLabel: "Situaciones" },
+            { id: "catalog", label: "Catálogo general", shortLabel: "Catálogo" },
+            { id: "false-friends-quiz", label: "Quiz: Falsos amigos", shortLabel: "Quiz" },
+          ] as { id: HubTab; label: string; shortLabel: string }[]
         ).map((tab) => (
           <button
             key={tab.id}
@@ -496,13 +496,14 @@ const LearnHubPage: React.FC = () => {
                 setSelectedSituation(null);
               }
             }}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+            className={`px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-center truncate transition-all ${
               activeTab === tab.id
-                ? "neo-btn-primary text-white"
-                : "neo-btn text-[var(--neo-ink-muted)]"
+                ? "neo-btn-primary text-white shadow-sm"
+                : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
             }`}
           >
-            {tab.label}
+            <span className="sm:hidden">{tab.shortLabel}</span>
+            <span className="hidden sm:inline">{tab.label}</span>
           </button>
         ))}
       </div>
@@ -602,9 +603,9 @@ const LearnHubPage: React.FC = () => {
             </div>
           )}
 
-          {/* Filter bar */}
+          {/* Filter bar — single-row horizontal chip scroll on mobile */}
           <div className="flex flex-col md:flex-row gap-3 md:items-center justify-between">
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide py-0.5 -mx-1 px-1">
               {(
                 [
                   { id: "ALL", label: "Todos" },
@@ -621,9 +622,9 @@ const LearnHubPage: React.FC = () => {
                     setTypeFilter(pill.id);
                     if (pill.id !== "PHRASAL_VERB") setBaseVerbFilter("");
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
                     typeFilter === pill.id
-                      ? "bg-[var(--neo-accent)] text-white"
+                      ? "bg-[var(--neo-accent)] text-white shadow-sm"
                       : "neo-btn text-[var(--neo-ink-muted)]"
                   }`}
                 >
@@ -632,7 +633,7 @@ const LearnHubPage: React.FC = () => {
               ))}
             </div>
 
-            <div className="relative w-full md:w-72">
+            <div className="relative w-full md:w-72 shrink-0">
               <Search className="h-4 w-4 text-[var(--neo-ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <Input
                 value={searchQuery}
@@ -645,14 +646,14 @@ const LearnHubPage: React.FC = () => {
 
           {/* Base verb filter chips for Phrasal Verbs */}
           {typeFilter === "PHRASAL_VERB" && baseVerbs.length > 0 && (
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs font-semibold text-[var(--neo-ink-muted)] mr-1">
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-0.5 -mx-1 px-1">
+              <span className="shrink-0 text-xs font-semibold text-[var(--neo-ink-muted)] mr-1">
                 Verbo base:
               </span>
               <button
                 type="button"
                 onClick={() => setBaseVerbFilter("")}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium ${
+                className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-medium ${
                   !baseVerbFilter
                     ? "bg-[var(--neo-accent)]/15 text-[var(--neo-accent)] font-semibold"
                     : "text-[var(--neo-ink-muted)] hover:bg-black/5 dark:hover:bg-white/5"
@@ -665,7 +666,7 @@ const LearnHubPage: React.FC = () => {
                   key={verb}
                   type="button"
                   onClick={() => setBaseVerbFilter(verb === baseVerbFilter ? "" : verb)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium capitalize ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-medium capitalize ${
                     baseVerbFilter === verb
                       ? "bg-[var(--neo-accent)]/15 text-[var(--neo-accent)] font-semibold"
                       : "text-[var(--neo-ink-muted)] hover:bg-black/5 dark:hover:bg-white/5"
