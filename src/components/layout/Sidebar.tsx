@@ -1,6 +1,7 @@
 import React from "react";
 import {
   Home,
+  Compass,
   Languages,
   Library,
   GraduationCap,
@@ -41,6 +42,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onLogout, userInfo, collapsed = false
 
   const learningItems: MenuItem[] = [
     { id: "home", label: "Home", icon: Home, path: "/home" },
+    { id: "learn", label: "Situations & Idioms", icon: Compass, path: "/learn", badge: "New" },
     { id: "translate", label: "Translator", icon: Languages, path: "/translate" },
     { id: "vault", label: "My Vault", icon: Library, path: "/vault" },
     { id: "practice", label: "Practice", icon: GraduationCap, path: "/practice" },

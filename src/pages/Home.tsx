@@ -7,6 +7,7 @@ import {
   GraduationCap,
   BookMarked,
   Home as HomeIcon,
+  Compass,
   Library,
 } from "lucide-react";
 import Sidebar from "@/components/layout/Sidebar";
@@ -20,6 +21,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 const ROUTE_TITLES: Record<string, string> = {
   "/": "Home",
   "/home": "Home",
+  "/learn": "Situations & Idioms",
   "/translate": "Translator",
   "/vault": "My Vault",
   "/practice": "Practice",
@@ -75,6 +77,7 @@ const Home: React.FC = () => {
 
   const mobileNavItems = [
     { to: "/home", label: "Home", icon: HomeIcon, match: ["/", "/home"] },
+    { to: "/learn", label: "Learn", icon: Compass, match: ["/learn"] },
     { to: "/translate", label: "Translate", icon: Languages, match: ["/translate"] },
     { to: "/vault", label: "Vault", icon: Library, match: ["/vault"] },
     { to: "/practice", label: "Practice", icon: GraduationCap, match: ["/practice"] },

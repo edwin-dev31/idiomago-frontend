@@ -13,6 +13,7 @@ const OAuthSuccess = lazy(() => import("@/pages/OAuth/OAuthSuccess"));
 const EmailVerification = lazy(() => import("@/pages/OAuth/EmailVerification"));
 const Home = lazy(() => import("./pages/Home"));
 const HomePage = lazy(() => import("@/pages/HomePage/HomePage"));
+const LearnHubPage = lazy(() => import("@/pages/learn/LearnHubPage"));
 const TranslatorPage = lazy(() => import("@/pages/translator/TranslatorPage"));
 const VaultPage = lazy(() => import("@/pages/vault/VaultPage"));
 const PracticePage = lazy(() => import("@/pages/practice/PracticePage"));
@@ -117,6 +118,7 @@ const App: React.FC = () => {
           >
             <Route index element={<HomePage />} />
             <Route path="home" element={<HomePage />} />
+            <Route path="learn" element={<LearnHubPage />} />
             <Route path="translate" element={<TranslatorPage />} />
             <Route path="vault" element={<VaultPage />} />
             <Route path="practice" element={<PracticePage />} />
