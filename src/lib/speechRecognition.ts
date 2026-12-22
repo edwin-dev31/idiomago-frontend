@@ -67,6 +67,8 @@ export function resolveRecognitionLocale(langCode?: string): string {
 export function startSpeechRecognition(options: {
   langCode?: string;
   continuous?: boolean;
+  silenceTimeoutMs?: number;
+  initialTimeoutMs?: number;
   onInterim?: (transcript: string) => void;
   onResult: (transcript: string) => void;
   onError?: (error: string) => void;
@@ -81,12 +83,34 @@ export function startSpeechRecognition(options: {
 
   const recognition = new Ctor();
   recognition.lang = resolveRecognitionLocale(options.langCode);
-  recognition.continuous = options.continuous ?? false;
+  recognition.continuous = options.continuous ?? true;
   recognition.interimResults = true;
   recognition.maxAlternatives = 1;
 
+  const silenceMs = options.silenceTimeoutMs ?? 2500;
+  const initialMs = options.initialTimeoutMs ?? 6000;
+
   let latestTranscript = "";
   let deliveredFinal = false;
+  let silenceTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const clearSilenceTimer = () => {
+    if (silenceTimer !== null) {
+      clearTimeout(silenceTimer);
+      silenceTimer = null;
+    }
+  };
+
+  const scheduleStopAfterSilence = (delayMs: number) => {
+    clearSilenceTimer();
+    silenceTimer = setTimeout(() => {
+      try {
+        recognition.stop();
+      } catch {
+        // ignore if already stopped
+      }
+    }, delayMs);
+  };
 
   recognition.onresult = (event) => {
     const finalParts: string[] = [];
@@ -109,17 +133,17 @@ export function startSpeechRecognition(options: {
     latestTranscript = combined;
     options.onInterim?.(combined);
 
-    if (!recognition.continuous && finalParts.length > 0 && interimParts.length === 0) {
-      deliveredFinal = true;
-      options.onResult(finalParts.join(" ").replace(/\s+/g, " ").trim());
-    }
+    // Keep listening while the user is speaking; stop only after sustained silence
+    scheduleStopAfterSilence(silenceMs);
   };
 
   recognition.onerror = (event) => {
+    clearSilenceTimer();
     options.onError?.(event.error || "unknown");
   };
 
   recognition.onend = () => {
+    clearSilenceTimer();
     if (!deliveredFinal && latestTranscript) {
       deliveredFinal = true;
       options.onResult(latestTranscript);
@@ -129,8 +153,10 @@ export function startSpeechRecognition(options: {
 
   try {
     recognition.start();
+    scheduleStopAfterSilence(initialMs);
     return recognition;
   } catch {
+    clearSilenceTimer();
     options.onError?.("start-failed");
     options.onEnd?.();
     return null;
