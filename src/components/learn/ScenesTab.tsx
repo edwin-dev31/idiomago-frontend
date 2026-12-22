@@ -33,6 +33,7 @@ interface ScenesTabProps {
   onSaveToVault: (initialValues: SaveToVaultInitialValues) => void;
   initialSceneSlug?: string | null;
   onInitialSceneConsumed?: () => void;
+  savedVaultKeys?: Set<string>;
 }
 
 const LEVELS = ["ALL", "A2", "B1", "B2"] as const;
@@ -97,6 +98,7 @@ export const ScenesTab: React.FC<ScenesTabProps> = ({
   onSaveToVault,
   initialSceneSlug,
   onInitialSceneConsumed,
+  savedVaultKeys,
 }) => {
   const [scenes, setScenes] = useState<LearningSceneDTO[]>([]);
   const [loading, setLoading] = useState(true);
@@ -539,25 +541,46 @@ export const ScenesTab: React.FC<ScenesTabProps> = ({
                         </p>
                       )}
 
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="rounded-xl gap-1.5 h-9 text-xs"
-                        onClick={() =>
-                          onSaveToVault({
-                            itemType: lineHighlight.text.includes(" ") ? "EXPRESSION" : "WORD",
-                            sourceLanguageCode: selectedScene.languageCode || "en",
-                            targetLanguageCode: "es",
-                            sourceText: lineHighlight.text,
-                            translatedText: lineHighlight.meaningEs,
-                            contextSentence: line.text,
-                            usageNote: lineHighlight.nuance,
-                          })
-                        }
-                      >
-                        <BookmarkPlus className="h-3.5 w-3.5" />
-                        Guardar en mi Bóveda
-                      </Button>
+                      {(() => {
+                        const isSaved = !!savedVaultKeys?.has(
+                          lineHighlight.text.trim().toLowerCase()
+                        );
+                        return (
+                          <Button
+                            type="button"
+                            size="sm"
+                            disabled={isSaved}
+                            className={`rounded-xl gap-1.5 h-9 text-xs ${
+                              isSaved
+                                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 opacity-100"
+                                : ""
+                            }`}
+                            onClick={() =>
+                              onSaveToVault({
+                                itemType: lineHighlight.text.includes(" ") ? "EXPRESSION" : "WORD",
+                                sourceLanguageCode: selectedScene.languageCode || "en",
+                                targetLanguageCode: "es",
+                                sourceText: lineHighlight.text,
+                                translatedText: lineHighlight.meaningEs,
+                                contextSentence: line.text,
+                                personalNote: lineHighlight.nuance,
+                              })
+                            }
+                          >
+                            {isSaved ? (
+                              <>
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                Guardado en Bóveda
+                              </>
+                            ) : (
+                              <>
+                                <BookmarkPlus className="h-3.5 w-3.5" />
+                                Guardar en mi Bóveda
+                              </>
+                            )}
+                          </Button>
+                        );
+                      })()}
                     </div>
                   )}
 

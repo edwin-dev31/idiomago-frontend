@@ -34,6 +34,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { SaveToVaultInitialValues, SaveToVaultModal } from "@/components/vault/SaveToVaultModal";
 import { ScenesTab } from "@/components/learn/ScenesTab";
 import { incrementChallenge } from "@/lib/challengesApi";
+import { fetchVaultItems } from "@/lib/learningApi";
 import {
   createExploreExpression,
   ExpressionRegister,
@@ -144,6 +145,15 @@ const LearnHubPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<HubTab>("situations");
   const [pendingSceneSlug, setPendingSceneSlug] = useState<string | null>(null);
   const [showFalseFriendsInfo, setShowFalseFriendsInfo] = useState(false);
+  const [savedVaultKeys, setSavedVaultKeys] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    fetchVaultItems({ size: 250 })
+      .then((res) => {
+        setSavedVaultKeys(new Set(res.content.map((i) => i.sourceText.trim().toLowerCase())));
+      })
+      .catch(() => {});
+  }, []);
   const [situations, setSituations] = useState<LearningSituationDTO[]>([]);
   const [situationSearch, setSituationSearch] = useState("");
   const [selectedSituation, setSelectedSituation] = useState<LearningSituationDTO | null>(null);
@@ -450,15 +460,34 @@ const LearnHubPage: React.FC = () => {
           )}
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => openSaveToVault(expr)}
-          className="w-full h-10 rounded-xl gap-2 text-xs font-semibold"
-        >
-          <BookmarkPlus className="h-4 w-4 text-[var(--neo-accent)]" />
-          Guardar en mi Bóveda
-        </Button>
+        {(() => {
+          const isSaved = savedVaultKeys.has(expr.expression.trim().toLowerCase());
+          return (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSaved}
+              onClick={() => openSaveToVault(expr)}
+              className={`w-full h-10 rounded-xl gap-2 text-xs font-semibold ${
+                isSaved
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 opacity-100"
+                  : ""
+              }`}
+            >
+              {isSaved ? (
+                <>
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                  Guardado en Bóveda
+                </>
+              ) : (
+                <>
+                  <BookmarkPlus className="h-4 w-4 text-[var(--neo-accent)]" />
+                  Guardar en mi Bóveda
+                </>
+              )}
+            </Button>
+          );
+        })()}
       </div>
     );
   };
@@ -522,6 +551,7 @@ const LearnHubPage: React.FC = () => {
         <ScenesTab
           initialSceneSlug={pendingSceneSlug}
           onInitialSceneConsumed={() => setPendingSceneSlug(null)}
+          savedVaultKeys={savedVaultKeys}
           onSaveToVault={(initialValues) => {
             setVaultInitialValues({ ...initialValues, studyEnabled: true });
             setVaultModalOpen(true);
@@ -975,6 +1005,13 @@ const LearnHubPage: React.FC = () => {
         open={vaultModalOpen}
         onClose={() => setVaultModalOpen(false)}
         initialValues={vaultInitialValues}
+        onSaved={(item) => {
+          setSavedVaultKeys((prev) => {
+            const next = new Set(prev);
+            next.add(item.sourceText.trim().toLowerCase());
+            return next;
+          });
+        }}
       />
 
       {/* Create Expression Modal */}

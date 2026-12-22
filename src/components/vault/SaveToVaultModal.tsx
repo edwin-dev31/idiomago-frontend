@@ -1,5 +1,11 @@
-import React, { useEffect, useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Plus, Check } from "lucide-react";
 import toast from "react-hot-toast";
@@ -63,10 +69,15 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
   const [collections, setCollections] = useState<CollectionDTO[]>([]);
   const [showNewGroup, setShowNewGroup] = useState(false);
   const [newGroupName, setNewGroupName] = useState("");
+  const [showDetails, setShowDetails] = useState(false);
   const [saving, setSaving] = useState(false);
+  const savingLockRef = useRef(false);
 
   useEffect(() => {
     if (!open) return;
+
+    savingLockRef.current = false;
+    setSaving(false);
 
     fetchCollections()
       .then(setCollections)
@@ -84,8 +95,11 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
       setPersonalNote(editingItem.personalNote || "");
       setStudyEnabled(editingItem.studyEnabled);
       setSelectedCollectionIds(editingItem.collections.map((c) => c.id));
+      setShowDetails(true);
     } else {
-      const wordCount = initialValues?.sourceText?.trim().split(/\s+/).filter(Boolean).length || 0;
+      const initialSource = initialValues?.sourceText || "";
+      const initialTranslated = initialValues?.translatedText || "";
+      const wordCount = initialSource.trim().split(/\s+/).filter(Boolean).length || 0;
       const inferredType =
         initialValues?.itemType ||
         (wordCount >= 4 ? "PHRASE" : wordCount >= 2 ? "EXPRESSION" : "WORD");
@@ -93,12 +107,13 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
       setItemType(inferredType);
       setSourceLanguageCode(initialValues?.sourceLanguageCode || "en");
       setTargetLanguageCode(initialValues?.targetLanguageCode || "es");
-      setSourceText(initialValues?.sourceText || "");
-      setTranslatedText(initialValues?.translatedText || "");
+      setSourceText(initialSource);
+      setTranslatedText(initialTranslated);
       setContextSentence(initialValues?.contextSentence || "");
       setPersonalNote(initialValues?.personalNote || "");
       setStudyEnabled(initialValues?.studyEnabled ?? true);
       setSelectedCollectionIds(initialValues?.collectionIds || []);
+      setShowDetails(!initialSource.trim() || !initialTranslated.trim());
     }
     setShowNewGroup(false);
     setNewGroupName("");
@@ -131,11 +146,15 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingLockRef.current || saving) return;
+
     if (!sourceText.trim() || !translatedText.trim()) {
+      setShowDetails(true);
       toast.error("Both original text and translation are required");
       return;
     }
 
+    savingLockRef.current = true;
     setSaving(true);
     try {
       const saved = editingItem
@@ -166,6 +185,7 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
       onSaved?.(saved);
       onClose();
     } catch (err: unknown) {
+      savingLockRef.current = false;
       const message =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
         "Failed to save item";
@@ -177,153 +197,225 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent className="bg-[var(--neo-surface-alt)] dark:bg-[#141416] border border-border/80 shadow-2xl rounded-2xl p-6 max-w-lg max-h-[90vh] overflow-y-auto scrollbar-hide">
+      <DialogContent className="bg-[var(--neo-surface-alt)] dark:bg-[#141416] border border-border/80 shadow-2xl rounded-2xl p-5 sm:p-6 max-w-md max-h-[90vh] overflow-y-auto scrollbar-hide">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-[var(--neo-ink)] tracking-tight">
-            {editingItem ? "Edit vault item" : "Save to My Vault"}
+            {editingItem ? "Editar elemento" : "Guardar en mi Bóveda"}
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            Guarda o edita una expresión en tu Bóveda personal
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-1">
-          {/* Segmented Control for Type */}
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-              Type
-            </label>
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.05] border border-border/50">
-              {ITEM_TYPES.map((t) => {
-                const active = itemType === t.value;
-                return (
-                  <button
-                    key={t.value}
-                    type="button"
-                    onClick={() => setItemType(t.value)}
-                    className={`py-1.5 rounded-lg text-xs font-medium transition-all ${
-                      active
-                        ? "bg-white dark:bg-zinc-800 text-[var(--neo-accent)] font-semibold shadow-sm"
-                        : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                );
-              })}
+          {/* Compact Preview Card (when adding pre-filled item) */}
+          {!editingItem && !showDetails && (
+            <div className="rounded-2xl p-4 bg-black/[0.03] dark:bg-white/[0.04] border border-border/60 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--neo-accent)]">
+                  {ITEM_TYPES.find((t) => t.value === itemType)?.label || itemType} ·{" "}
+                  {sourceLanguageCode.toUpperCase()} → {targetLanguageCode.toUpperCase()}
+                </span>
+                <a
+                  href="#edit-details"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowDetails(true);
+                  }}
+                  className="text-xs font-medium text-[var(--neo-accent)] underline underline-offset-2 hover:opacity-80"
+                >
+                  Editar detalles
+                </a>
+              </div>
+              <p className="text-base font-extrabold text-[var(--neo-ink)] leading-snug">
+                {sourceText}
+              </p>
+              <p className="text-sm font-medium text-[var(--neo-ink-muted)]">{translatedText}</p>
+              {contextSentence && (
+                <p className="text-xs italic text-[var(--neo-ink-muted)]/90 pt-1 border-t border-border/40">
+                  &ldquo;{contextSentence}&rdquo;
+                </p>
+              )}
             </div>
-          </div>
+          )}
 
-          {/* Language pair */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-                Source language
+          {/* Expandable Full Editor */}
+          {showDetails && (
+            <div className="space-y-3.5">
+              {!editingItem && sourceText.trim() && translatedText.trim() && (
+                <div className="flex justify-end">
+                  <a
+                    href="#hide-details"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setShowDetails(false);
+                    }}
+                    className="text-xs font-medium text-[var(--neo-accent)] underline underline-offset-2 hover:opacity-80"
+                  >
+                    Ocultar detalles
+                  </a>
+                </div>
+              )}
+
+              {/* Segmented Control for Type */}
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+                  Tipo
+                </label>
+                <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.05] border border-border/50">
+                  {ITEM_TYPES.map((t) => {
+                    const active = itemType === t.value;
+                    return (
+                      <button
+                        key={t.value}
+                        type="button"
+                        onClick={() => setItemType(t.value)}
+                        className={`py-1.5 rounded-lg text-xs font-medium transition-all ${
+                          active
+                            ? "bg-white dark:bg-zinc-800 text-[var(--neo-accent)] font-semibold shadow-sm"
+                            : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Language pair */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+                    Idioma origen
+                  </label>
+                  <select
+                    value={sourceLanguageCode}
+                    onChange={(e) => setSourceLanguageCode(e.target.value)}
+                    className={`${FIELD_CLASS} h-10 py-0 cursor-pointer`}
+                  >
+                    {TRANSLATOR_LANGUAGES.map((l) => (
+                      <option
+                        key={l.code}
+                        value={l.code}
+                        className="bg-popover text-popover-foreground"
+                      >
+                        {l.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+                    Idioma destino
+                  </label>
+                  <select
+                    value={targetLanguageCode}
+                    onChange={(e) => setTargetLanguageCode(e.target.value)}
+                    className={`${FIELD_CLASS} h-10 py-0 cursor-pointer`}
+                  >
+                    {TRANSLATOR_LANGUAGES.map((l) => (
+                      <option
+                        key={l.code}
+                        value={l.code}
+                        className="bg-popover text-popover-foreground"
+                      >
+                        {l.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Source & Translation */}
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+                  Original *
+                </label>
+                <input
+                  type="text"
+                  value={sourceText}
+                  onChange={(e) => setSourceText(e.target.value)}
+                  placeholder="Palabra, expresión o frase"
+                  className={FIELD_CLASS}
+                  required
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+                  Traducción *
+                </label>
+                <input
+                  type="text"
+                  value={translatedText}
+                  onChange={(e) => setTranslatedText(e.target.value)}
+                  placeholder="Significado en tu idioma"
+                  className={FIELD_CLASS}
+                  required
+                />
+              </div>
+
+              {/* Context sentence */}
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+                  Frase de contexto (opcional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={contextSentence}
+                  onChange={(e) => setContextSentence(e.target.value)}
+                  placeholder="Oración donde la viste o escuchaste"
+                  className={`${FIELD_CLASS} resize-none`}
+                />
+              </div>
+
+              {/* Personal note */}
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+                  Nota personal (opcional)
+                </label>
+                <input
+                  type="text"
+                  value={personalNote}
+                  onChange={(e) => setPersonalNote(e.target.value)}
+                  placeholder="Matiz, truco de memoria..."
+                  className={FIELD_CLASS}
+                />
+              </div>
+
+              {/* Study toggle */}
+              <label className="flex items-center justify-between pt-2 border-t border-border/50 cursor-pointer select-none">
+                <div>
+                  <p className="text-sm font-medium text-[var(--neo-ink)]">
+                    Incluir en práctica diaria (SRS)
+                  </p>
+                  <p className="text-xs text-[var(--neo-ink-muted)]">
+                    Desactívalo para guardarla solo como referencia
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={studyEnabled}
+                  onChange={(e) => setStudyEnabled(e.target.checked)}
+                  className="h-4 w-4 accent-sky-500 rounded"
+                />
               </label>
-              <select
-                value={sourceLanguageCode}
-                onChange={(e) => setSourceLanguageCode(e.target.value)}
-                className={`${FIELD_CLASS} h-10 py-0 cursor-pointer`}
-              >
-                {TRANSLATOR_LANGUAGES.map((l) => (
-                  <option
-                    key={l.code}
-                    value={l.code}
-                    className="bg-popover text-popover-foreground"
-                  >
-                    {l.label}
-                  </option>
-                ))}
-              </select>
             </div>
-            <div className="space-y-1">
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-                Target language
-              </label>
-              <select
-                value={targetLanguageCode}
-                onChange={(e) => setTargetLanguageCode(e.target.value)}
-                className={`${FIELD_CLASS} h-10 py-0 cursor-pointer`}
-              >
-                {TRANSLATOR_LANGUAGES.map((l) => (
-                  <option
-                    key={l.code}
-                    value={l.code}
-                    className="bg-popover text-popover-foreground"
-                  >
-                    {l.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+          )}
 
-          {/* Source & Translation */}
-          <div className="space-y-1">
-            <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-              Original *
-            </label>
-            <input
-              type="text"
-              value={sourceText}
-              onChange={(e) => setSourceText(e.target.value)}
-              placeholder="Word, expression, or phrase"
-              className={FIELD_CLASS}
-              required
-            />
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-              Translation *
-            </label>
-            <input
-              type="text"
-              value={translatedText}
-              onChange={(e) => setTranslatedText(e.target.value)}
-              placeholder="Meaning in your language"
-              className={FIELD_CLASS}
-              required
-            />
-          </div>
-
-          {/* Context sentence */}
-          <div className="space-y-1">
-            <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-              Context sentence (optional)
-            </label>
-            <textarea
-              rows={2}
-              value={contextSentence}
-              onChange={(e) => setContextSentence(e.target.value)}
-              placeholder="Sentence where you saw or heard it (used for fill-in-the-blank practice)"
-              className={`${FIELD_CLASS} resize-none`}
-            />
-          </div>
-
-          {/* Personal note */}
-          <div className="space-y-1">
-            <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-              Personal note (optional)
-            </label>
-            <input
-              type="text"
-              value={personalNote}
-              onChange={(e) => setPersonalNote(e.target.value)}
-              placeholder="Mnemonic, nuance, or where you heard it..."
-              className={FIELD_CLASS}
-            />
-          </div>
-
-          {/* Groups / Collections */}
+          {/* Groups / Collections (compact, always accessible) */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)]">
-                Groups
+                Grupos (opcional)
               </label>
               <button
                 type="button"
                 onClick={() => setShowNewGroup((v) => !v)}
                 className="text-xs font-medium text-[var(--neo-accent)] hover:underline inline-flex items-center gap-1"
               >
-                <Plus className="h-3.5 w-3.5" /> New group
+                <Plus className="h-3.5 w-3.5" /> Nuevo grupo
               </button>
             </div>
 
@@ -333,20 +425,16 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
                   type="text"
                   value={newGroupName}
                   onChange={(e) => setNewGroupName(e.target.value)}
-                  placeholder="e.g. Interviews, Travel..."
+                  placeholder="Ej: Entrevistas, Viajes..."
                   className={`${FIELD_CLASS} h-9 py-0`}
                 />
                 <Button type="button" size="sm" onClick={handleCreateGroup} className="rounded-xl">
-                  Add
+                  Crear
                 </Button>
               </div>
             )}
 
-            {collections.length === 0 ? (
-              <p className="text-xs text-[var(--neo-ink-muted)]">
-                No groups yet. You can save without a group or create one above.
-              </p>
-            ) : (
+            {collections.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {collections.map((col) => {
                   const active = selectedCollectionIds.includes(col.id);
@@ -374,30 +462,12 @@ export const SaveToVaultModal: React.FC<SaveToVaultModalProps> = ({
             )}
           </div>
 
-          {/* Study toggle */}
-          <label className="flex items-center justify-between pt-2 border-t border-border/50 cursor-pointer select-none">
-            <div>
-              <p className="text-sm font-medium text-[var(--neo-ink)]">
-                Include in daily SRS practice
-              </p>
-              <p className="text-xs text-[var(--neo-ink-muted)]">
-                Turn off to keep as reference only
-              </p>
-            </div>
-            <input
-              type="checkbox"
-              checked={studyEnabled}
-              onChange={(e) => setStudyEnabled(e.target.checked)}
-              className="h-4 w-4 accent-sky-500 rounded"
-            />
-          </label>
-
-          <div className="flex justify-end gap-2.5 pt-2">
+          <div className="flex justify-end gap-2.5 pt-1">
             <Button type="button" variant="ghost" onClick={onClose} className="rounded-xl">
-              Cancel
+              Cancelar
             </Button>
             <Button type="submit" disabled={saving} className="rounded-xl px-5">
-              {saving ? "Saving..." : editingItem ? "Update" : "Save to Vault"}
+              {saving ? "Guardando..." : editingItem ? "Actualizar" : "Guardar en Bóveda"}
             </Button>
           </div>
         </form>

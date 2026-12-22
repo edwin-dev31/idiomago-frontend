@@ -25,6 +25,7 @@ interface SidebarProps {
   onLogout: () => void;
   userInfo: User | null;
   collapsed?: boolean;
+  onNavigate?: () => void;
 }
 
 interface MenuItem {
@@ -35,7 +36,7 @@ interface MenuItem {
   badge?: string;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ onLogout, userInfo, collapsed = false }) => {
+const Sidebar: React.FC<SidebarProps> = ({ onLogout, userInfo, collapsed = false, onNavigate }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -68,7 +69,10 @@ const Sidebar: React.FC<SidebarProps> = ({ onLogout, userInfo, collapsed = false
         type="button"
         title={label}
         aria-label={label}
-        onClick={() => navigate(path)}
+        onClick={() => {
+          navigate(path);
+          onNavigate?.();
+        }}
         className={`w-full flex items-center rounded-xl text-sm font-medium transition-all duration-150 ${
           collapsed ? "justify-center h-10 px-0" : "justify-between px-3 py-2"
         } ${
