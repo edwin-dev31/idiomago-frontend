@@ -22,6 +22,7 @@ const ROUTE_TITLES: Record<string, string> = {
   "/": "Home",
   "/home": "Home",
   "/learn": "Situations & Idioms",
+  "/interview": "Interview Prep",
   "/roleplay": "AI Roleplay",
   "/translate": "Translator",
   "/vault": "My Vault",

@@ -6,7 +6,15 @@ import {
 } from "@/lib/hooks/Users/useUserInfo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Flame, GraduationCap, Languages, Library, MessageSquare, Target } from "lucide-react";
+import {
+  Briefcase,
+  Flame,
+  GraduationCap,
+  Languages,
+  Library,
+  MessageSquare,
+  Target,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAvatarCropper } from "@/lib/hooks/Users/useAvatarCropper";
@@ -180,6 +188,17 @@ const HomePage: React.FC = () => {
           <h3 className="font-bold text-[var(--neo-ink)]">Start Daily Practice</h3>
           <p className="text-xs text-[var(--neo-ink-muted)]">
             Active recall, listening &amp; speaking sessions powered by SM-2.
+          </p>
+        </Link>
+
+        <Link
+          to="/interview"
+          className="neo-raised rounded-2xl p-6 hover:-translate-y-0.5 transition-transform space-y-2 border border-[var(--neo-accent)]/25"
+        >
+          <Briefcase className="h-6 w-6 text-[var(--neo-accent)]" />
+          <h3 className="font-bold text-[var(--neo-ink)]">Interview Prep</h3>
+          <p className="text-xs text-[var(--neo-ink-muted)]">
+            Personal, behavioral, situational &amp; technical interview drills.
           </p>
         </Link>
 
