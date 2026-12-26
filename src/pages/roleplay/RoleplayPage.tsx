@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   Briefcase,
@@ -200,6 +201,7 @@ function writeSavedSessions(sessions: Record<string, SavedRoleplaySession>) {
 }
 
 const RoleplayPage: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [savedSessions, setSavedSessions] = useState<Record<string, SavedRoleplaySession>>(() =>
     readSavedSessions()
   );
@@ -254,6 +256,21 @@ const RoleplayPage: React.FC = () => {
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const scenarioParam = searchParams.get("scenario");
+    const contextParam = searchParams.get("context");
+    if (!scenarioParam) return;
+    const match = SCENARIOS.find((s) => s.id === scenarioParam);
+    if (match) {
+      setSelectedScenario(null);
+      setConfiguringScenario(match);
+      if (contextParam) {
+        setCustomContext(contextParam.slice(0, 500));
+      }
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   useEffect(() => {
     return () => {
