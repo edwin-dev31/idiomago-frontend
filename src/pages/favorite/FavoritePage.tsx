@@ -1,4 +1,4 @@
-﻿// src/pages/Favorites.tsx
+// src/pages/Favorites.tsx
 import React, { useEffect, useState } from "react";
 import WordCardPaginator from "@/components/wordCard/WordCardPaginator";
 import { useWordsTFavorite } from "@/lib/hooks/Words/useWords";
@@ -45,14 +45,21 @@ const FavoritePage: React.FC = () => {
   return (
     <div className="mt-6">
       <DashboardHeader />
-      <h1 className="text-2xl font-bold text-[#1B3B48] dark:text-white mb-6">
-        Your Favorite Words
-      </h1>
+      <div className="mb-5 space-y-0.5">
+        <h1 className="text-xl font-extrabold text-[var(--neo-ink)] tracking-tight">
+          Your Favorites
+        </h1>
+        <p className="text-xs sm:text-sm text-[var(--neo-ink-muted)]">
+          Community flashcards you liked with a heart.
+        </p>
+      </div>
 
       {loading ? (
-        <p className="text-gray-500">Loading favorites...</p>
+        <p className="text-sm text-[var(--neo-ink-muted)] animate-pulse">Loading favorites...</p>
       ) : favoriteWords.length === 0 ? (
-        <p className="text-gray-500 dark:text-white">You don't have any favorite words yet.</p>
+        <p className="text-sm text-[var(--neo-ink-muted)]">
+          You don&apos;t have any favorite cards yet.
+        </p>
       ) : (
         <WordCardPaginator
           words={favoriteWords}

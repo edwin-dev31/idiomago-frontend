@@ -30,8 +30,9 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
+import { ViewModeToggle, useViewMode } from "@/components/ui/ViewModeToggle";
 import { SaveToVaultInitialValues, SaveToVaultModal } from "@/components/vault/SaveToVaultModal";
-import { fetchVaultItems } from "@/lib/learningApi";
+import { fetchVaultItems } from "@/lib/api/learningApi";
 import {
   TYPICAL_INTERVIEW_QUESTIONS,
   TypicalInterviewQuestion,
@@ -44,14 +45,14 @@ import {
   InterviewActivityDTO,
   InterviewHubResponseDTO,
   InterviewVocabDTO,
-} from "@/lib/interviewApi";
-import { speakText, stopSpeaking } from "@/lib/speech";
+} from "@/lib/api/interviewApi";
+import { speakText, stopSpeaking } from "@/lib/audio/speech";
 import {
   BrowserSpeechRecognition,
   isSpeechRecognitionSupported,
   scorePronunciation,
   startSpeechRecognition,
-} from "@/lib/speechRecognition";
+} from "@/lib/audio/speechRecognition";
 
 const ROLE_FILTERS = [
   { id: "ALL", label: "Todos los roles" },
@@ -165,6 +166,7 @@ const InterviewPrepPage: React.FC = () => {
   const micSupported = useMemo(() => isSpeechRecognitionSupported(), []);
 
   // Save to Vault integration
+  const [viewMode, setViewMode] = useViewMode("interview-activities-view-mode", "grid");
   const [savedVaultKeys, setSavedVaultKeys] = useState<Set<string>>(() => new Set());
   const [vaultModalOpen, setVaultModalOpen] = useState(false);
   const [vaultInitialValues, setVaultInitialValues] = useState<
@@ -1663,32 +1665,35 @@ const InterviewPrepPage: React.FC = () => {
               ))}
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide pb-0.5">
-              <button
-                type="button"
-                onClick={() => setTypeFilter("ALL")}
-                className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                  typeFilter === "ALL"
-                    ? "neo-inset-sm text-[var(--neo-accent)]"
-                    : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
-                }`}
-              >
-                Todas
-              </button>
-              {Object.entries(ACTIVITY_TYPE_META).map(([key, meta]) => (
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide pb-0.5">
                 <button
-                  key={key}
                   type="button"
-                  onClick={() => setTypeFilter(key)}
+                  onClick={() => setTypeFilter("ALL")}
                   className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                    typeFilter === key
+                    typeFilter === "ALL"
                       ? "neo-inset-sm text-[var(--neo-accent)]"
                       : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
                   }`}
                 >
-                  {meta.shortLabel}
+                  Todas
                 </button>
-              ))}
+                {Object.entries(ACTIVITY_TYPE_META).map(([key, meta]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setTypeFilter(key)}
+                    className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                      typeFilter === key
+                        ? "neo-inset-sm text-[var(--neo-accent)]"
+                        : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
+                    }`}
+                  >
+                    {meta.shortLabel}
+                  </button>
+                ))}
+              </div>
+              <ViewModeToggle value={viewMode} onChange={setViewMode} />
             </div>
           </div>
 
@@ -1719,71 +1724,128 @@ const InterviewPrepPage: React.FC = () => {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {paginatedActivities.map((act) => {
-                  const typeMeta = ACTIVITY_TYPE_META[act.activityType] || {
-                    label: act.activityType,
-                    shortLabel: act.activityType,
-                    icon: Sparkles,
-                  };
-                  const TypeIcon = typeMeta.icon;
-
-                  return (
-                    <button
-                      key={act.id}
-                      type="button"
-                      onClick={() => startSingleActivity(act)}
-                      className={`neo-raised rounded-2xl p-5 text-left hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3 border ${
-                        act.completed ? "border-emerald-500/35" : "border-transparent"
-                      }`}
-                    >
-                      <div className="space-y-2.5">
-                        <div className="flex items-center justify-between gap-2">
+              {viewMode === "list" ? (
+                <div className="neo-raised rounded-2xl divide-y divide-border/50 overflow-hidden">
+                  {paginatedActivities.map((act) => {
+                    const typeMeta = ACTIVITY_TYPE_META[act.activityType] || {
+                      label: act.activityType,
+                      shortLabel: act.activityType,
+                      icon: Sparkles,
+                    };
+                    const TypeIcon = typeMeta.icon;
+                    return (
+                      <button
+                        key={act.id}
+                        type="button"
+                        onClick={() => startSingleActivity(act)}
+                        className="w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-black/[0.025] dark:hover:bg-white/[0.03] transition-colors group"
+                      >
+                        <span className="h-9 w-9 rounded-xl bg-[var(--neo-accent)]/10 text-[var(--neo-accent)] flex items-center justify-center shrink-0">
+                          <TypeIcon className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-bold text-sm text-[var(--neo-ink)] truncate">
+                              {act.title}
+                            </span>
                             <span
-                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                                 ROLE_BADGE[act.roleFocus] || ROLE_BADGE.GENERAL
                               }`}
                             >
                               {act.roleFocus}
                             </span>
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[var(--neo-ink-muted)]">
-                              {CATEGORY_META[act.category]?.label || act.category}
-                            </span>
-                            <span className="text-[10px] font-bold text-[var(--neo-ink-muted)]">
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[var(--neo-ink-muted)] shrink-0">
                               {act.level}
                             </span>
                           </div>
-
+                          <p className="text-xs text-[var(--neo-ink-muted)] truncate mt-0.5">
+                            {act.promptEs}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
                           {act.completed && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                               <CheckCircle2 className="h-3.5 w-3.5" />
                               {act.bestScore}%
                             </span>
                           )}
+                          <span className="hidden sm:inline text-xs font-semibold text-[var(--neo-accent)]">
+                            {act.completed ? "Repasar" : "Entrenar"}
+                          </span>
+                          <ChevronRight className="h-4 w-4 text-[var(--neo-ink-muted)]/60 group-hover:text-[var(--neo-accent)]" />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {paginatedActivities.map((act) => {
+                    const typeMeta = ACTIVITY_TYPE_META[act.activityType] || {
+                      label: act.activityType,
+                      shortLabel: act.activityType,
+                      icon: Sparkles,
+                    };
+                    const TypeIcon = typeMeta.icon;
+
+                    return (
+                      <button
+                        key={act.id}
+                        type="button"
+                        onClick={() => startSingleActivity(act)}
+                        className={`neo-raised rounded-2xl p-5 text-left hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3 border ${
+                          act.completed ? "border-emerald-500/35" : "border-transparent"
+                        }`}
+                      >
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span
+                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                  ROLE_BADGE[act.roleFocus] || ROLE_BADGE.GENERAL
+                                }`}
+                              >
+                                {act.roleFocus}
+                              </span>
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[var(--neo-ink-muted)]">
+                                {CATEGORY_META[act.category]?.label || act.category}
+                              </span>
+                              <span className="text-[10px] font-bold text-[var(--neo-ink-muted)]">
+                                {act.level}
+                              </span>
+                            </div>
+
+                            {act.completed && (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                {act.bestScore}%
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="font-bold text-base text-[var(--neo-ink)] leading-snug">
+                            {act.title}
+                          </h3>
+                          <p className="text-xs text-[var(--neo-ink-muted)] line-clamp-2">
+                            {act.promptEs}
+                          </p>
                         </div>
 
-                        <h3 className="font-bold text-base text-[var(--neo-ink)] leading-snug">
-                          {act.title}
-                        </h3>
-                        <p className="text-xs text-[var(--neo-ink-muted)] line-clamp-2">
-                          {act.promptEs}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center justify-between text-[11px] pt-2 border-t border-border/40">
-                        <span className="inline-flex items-center gap-1 font-semibold text-[var(--neo-accent)]">
-                          <TypeIcon className="h-3.5 w-3.5" />
-                          {typeMeta.label}
-                        </span>
-                        <span className="text-[var(--neo-ink-muted)] font-medium">
-                          {act.completed ? "Repasar →" : "Entrenar →"}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+                        <div className="flex items-center justify-between text-[11px] pt-2 border-t border-border/40">
+                          <span className="inline-flex items-center gap-1 font-semibold text-[var(--neo-accent)]">
+                            <TypeIcon className="h-3.5 w-3.5" />
+                            {typeMeta.label}
+                          </span>
+                          <span className="text-[var(--neo-ink-muted)] font-medium">
+                            {act.completed ? "Repasar →" : "Entrenar →"}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               {totalPages > 1 && (
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">

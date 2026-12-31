@@ -1,4 +1,4 @@
-import { InterviewCategory, InterviewVocabDTO } from "@/lib/interviewApi";
+import { InterviewCategory, InterviewVocabDTO } from "@/lib/api/interviewApi";
 
 export interface TypicalInterviewQuestion {
   id: string;

@@ -15,8 +15,9 @@ import {
   createVaultItem,
   fetchCollections,
   updateVaultItem,
-} from "@/lib/learningApi";
+} from "@/lib/api/learningApi";
 import { TRANSLATOR_LANGUAGES } from "@/lib/nativeTranslator";
+import { GROUP_COLORS, LEARNING_ITEM_TYPES as ITEM_TYPES } from "@/lib/constants/vault";
 
 export interface SaveToVaultInitialValues {
   itemType?: LearningItemType;
@@ -37,14 +38,6 @@ interface SaveToVaultModalProps {
   editingItem?: LearningItem | null;
   onSaved?: (item: LearningItem) => void;
 }
-
-const ITEM_TYPES: { value: LearningItemType; label: string }[] = [
-  { value: "WORD", label: "Word" },
-  { value: "EXPRESSION", label: "Expression" },
-  { value: "PHRASE", label: "Phrase" },
-];
-
-const GROUP_COLORS = ["#0ea5e9", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#ef4444"];
 
 const FIELD_CLASS =
   "w-full rounded-xl px-3.5 py-2.5 text-sm text-[var(--neo-ink)] bg-black/[0.03] dark:bg-white/[0.04] border border-border/70 placeholder:text-[var(--neo-ink-muted)]/60 focus:outline-none focus:border-[var(--neo-accent)] focus:ring-2 focus:ring-[var(--neo-accent)]/15 transition-colors";

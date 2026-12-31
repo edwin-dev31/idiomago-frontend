@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
+  ChevronRight,
+  Dumbbell,
   FolderPlus,
   PauseCircle,
   Pencil,
@@ -7,6 +10,7 @@ import {
   Plus,
   Search,
   Trash2,
+  Upload,
   Volume2,
   X,
 } from "lucide-react";
@@ -22,33 +26,31 @@ import {
   fetchCollections,
   fetchVaultItems,
   toggleVaultItemStudy,
-} from "@/lib/learningApi";
-import { speakText } from "@/lib/speech";
+} from "@/lib/api/learningApi";
+import { speakText } from "@/lib/audio/speech";
 import { SaveToVaultModal } from "@/components/vault/SaveToVaultModal";
+import { ImportVaultModal } from "@/components/vault/ImportVaultModal";
+import { VaultItemDetailModal } from "@/components/vault/VaultItemDetailModal";
+import { ViewModeToggle, useViewMode } from "@/components/ui/ViewModeToggle";
+import { GROUP_COLORS, MASTERY_BADGES, STORAGE_KEYS } from "@/lib/constants/vault";
 
-const MASTERY_BADGES: Record<MasteryStatus, { label: string; className: string }> = {
-  NEW: { label: "New", className: "bg-sky-500/12 text-sky-600 dark:text-sky-400" },
-  LEARNING: { label: "Learning", className: "bg-amber-500/12 text-amber-600 dark:text-amber-400" },
-  REVIEWING: {
-    label: "Reviewing",
-    className: "bg-violet-500/12 text-violet-600 dark:text-violet-400",
-  },
-  MASTERED: {
-    label: "Mastered",
-    className: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
-  },
-};
-
-const GROUP_COLORS = ["#0ea5e9", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#ef4444"];
+const VALID_STATUSES: MasteryStatus[] = ["NEW", "LEARNING", "REVIEWING", "MASTERED"];
 
 const VaultPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const initialStatusParam = searchParams.get("status") as MasteryStatus | null;
+  const initialStatus =
+    initialStatusParam && VALID_STATUSES.includes(initialStatusParam)
+      ? initialStatusParam
+      : undefined;
+
   const [items, setItems] = useState<LearningItem[]>([]);
   const [collections, setCollections] = useState<CollectionDTO[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => searchParams.get("q") || "");
   const [selectedCollectionId, setSelectedCollectionId] = useState<number | undefined>(undefined);
-  const [selectedStatus, setSelectedStatus] = useState<MasteryStatus | undefined>(undefined);
+  const [selectedStatus, setSelectedStatus] = useState<MasteryStatus | undefined>(initialStatus);
   const [selectedType, setSelectedType] = useState<LearningItemType | undefined>(undefined);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
@@ -56,6 +58,10 @@ const VaultPage: React.FC = () => {
 
   const [itemModalOpen, setItemModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<LearningItem | null>(null);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [detailItemId, setDetailItemId] = useState<number | null>(null);
+  const [detailInitialTab, setDetailInitialTab] = useState<"details" | "exercise">("details");
+  const [viewMode, setViewMode] = useViewMode(STORAGE_KEYS.VAULT_VIEW_MODE, "list");
 
   const [groupModalOpen, setGroupModalOpen] = useState(false);
   const [newGroupName, setNewGroupName] = useState("");
@@ -80,7 +86,7 @@ const VaultPage: React.FC = () => {
         masteryStatus: selectedStatus,
         itemType: selectedType,
         page,
-        size: 12,
+        size: viewMode === "list" ? 20 : 12,
       });
       setItems(res.content);
       setTotalPages(res.totalPages);
@@ -90,7 +96,7 @@ const VaultPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [query, selectedCollectionId, selectedStatus, selectedType, page]);
+  }, [query, selectedCollectionId, selectedStatus, selectedType, page, viewMode]);
 
   useEffect(() => {
     loadCollections();
@@ -165,7 +171,15 @@ const VaultPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-8">
+    <div className="max-w-6xl mx-auto space-y-5 pb-8">
+      {/* Clear section identity */}
+      <div className="space-y-0.5">
+        <h2 className="text-xl font-extrabold text-[var(--neo-ink)] tracking-tight">My Vault</h2>
+        <p className="text-xs sm:text-sm text-[var(--neo-ink-muted)]">
+          Your personal vocabulary for daily spaced repetition (SRS), organized by groups.
+        </p>
+      </div>
+
       {/* Search + Primary actions */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative flex-1 max-w-md">
@@ -173,15 +187,41 @@ const VaultPage: React.FC = () => {
           <Input
             value={query}
             onChange={(e) => {
-              setQuery(e.target.value);
+              const next = e.target.value;
+              setQuery(next);
+              if (next.trim() && selectedType !== undefined) {
+                setSelectedType(undefined);
+              }
               setPage(0);
             }}
-            placeholder="Search words, phrases, or notes..."
-            className="pl-10 h-10"
+            placeholder="Search across all words, expressions, and phrases..."
+            className="pl-10 pr-9 h-10"
           />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setPage(0);
+              }}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setImportModalOpen(true)}
+            className="rounded-xl h-10 gap-1.5"
+          >
+            <Upload className="h-4 w-4" />
+            Import
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -286,27 +326,50 @@ const VaultPage: React.FC = () => {
           })}
         </div>
 
-        <div className="flex items-center gap-1.5">
-          {(["WORD", "EXPRESSION", "PHRASE"] as LearningItemType[]).map((tp) => {
-            const active = selectedType === tp;
-            return (
-              <button
-                key={tp}
-                type="button"
-                onClick={() => {
-                  setSelectedType(active ? undefined : tp);
-                  setPage(0);
-                }}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-colors ${
-                  active
-                    ? "bg-[var(--neo-accent)]/15 text-[var(--neo-accent)]"
-                    : "text-[var(--neo-ink-muted)] hover:bg-black/5 dark:hover:bg-white/5"
-                }`}
-              >
-                {tp}
-              </button>
-            );
-          })}
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedType(undefined);
+                setPage(0);
+              }}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+                selectedType === undefined
+                  ? "bg-[var(--neo-accent)]/15 text-[var(--neo-accent)]"
+                  : "text-[var(--neo-ink-muted)] hover:bg-black/5 dark:hover:bg-white/5"
+              }`}
+            >
+              All
+            </button>
+            {(["WORD", "EXPRESSION", "PHRASE"] as LearningItemType[]).map((tp) => {
+              const active = selectedType === tp;
+              return (
+                <button
+                  key={tp}
+                  type="button"
+                  onClick={() => {
+                    setSelectedType(active ? undefined : tp);
+                    setPage(0);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+                    active
+                      ? "bg-[var(--neo-accent)]/15 text-[var(--neo-accent)]"
+                      : "text-[var(--neo-ink-muted)] hover:bg-black/5 dark:hover:bg-white/5"
+                  }`}
+                >
+                  {tp}
+                </button>
+              );
+            })}
+          </div>
+          <ViewModeToggle
+            value={viewMode}
+            onChange={(mode) => {
+              setViewMode(mode);
+              setPage(0);
+            }}
+          />
         </div>
       </div>
 
@@ -316,22 +379,187 @@ const VaultPage: React.FC = () => {
           Loading your vault...
         </div>
       ) : items.length === 0 ? (
-        <div className="neo-raised rounded-3xl p-10 text-center space-y-3 max-w-md mx-auto my-8">
-          <p className="text-base font-semibold text-[var(--neo-ink)]">Your vault is empty here</p>
-          <p className="text-sm text-[var(--neo-ink-muted)]">
-            Save words or phrases from the Translator, or add one manually to start building your
-            daily SRS queue.
-          </p>
-          <Button
-            type="button"
-            onClick={() => {
-              setEditingItem(null);
-              setItemModalOpen(true);
-            }}
-            className="rounded-xl mt-2"
-          >
-            <Plus className="h-4 w-4 mr-1" /> Add first item
-          </Button>
+        (() => {
+          const hasActiveFilters =
+            Boolean(query.trim()) ||
+            selectedCollectionId !== undefined ||
+            selectedStatus !== undefined ||
+            selectedType !== undefined;
+          return (
+            <div className="neo-raised rounded-3xl p-10 text-center space-y-3 max-w-md mx-auto my-8">
+              <p className="text-base font-semibold text-[var(--neo-ink)]">
+                {hasActiveFilters ? "No matching items" : "Your Vault is empty"}
+              </p>
+              <p className="text-sm text-[var(--neo-ink-muted)]">
+                {hasActiveFilters
+                  ? "Try clearing your filters or searching with another term."
+                  : "Save words or phrases from the Translator, import from Excel, or add one manually."}
+              </p>
+              {hasActiveFilters ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setQuery("");
+                    setSelectedCollectionId(undefined);
+                    setSelectedStatus(undefined);
+                    setSelectedType(undefined);
+                    setPage(0);
+                  }}
+                  className="rounded-xl mt-2"
+                >
+                  Clear filters
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setEditingItem(null);
+                    setItemModalOpen(true);
+                  }}
+                  className="rounded-xl mt-2"
+                >
+                  <Plus className="h-4 w-4 mr-1" /> Add first item
+                </Button>
+              )}
+            </div>
+          );
+        })()
+      ) : viewMode === "list" ? (
+        <div className="neo-raised rounded-2xl divide-y divide-border/50 overflow-hidden">
+          {items.map((item) => {
+            const badge = MASTERY_BADGES[item.masteryStatus];
+            return (
+              <div
+                key={item.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  setDetailInitialTab("details");
+                  setDetailItemId(item.id);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setDetailInitialTab("details");
+                    setDetailItemId(item.id);
+                  }
+                }}
+                className="group px-4 py-3 flex items-center gap-3 hover:bg-black/[0.025] dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+              >
+                {/* Audio */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    speakText(item.sourceText, item.sourceLanguageCode);
+                  }}
+                  title="Escuchar"
+                  className="h-8 w-8 rounded-full flex items-center justify-center text-[var(--neo-accent)] bg-[var(--neo-accent)]/10 hover:bg-[var(--neo-accent)]/20 shrink-0"
+                >
+                  <Volume2 className="h-3.5 w-3.5" />
+                </button>
+
+                {/* Main text + translation */}
+                <div className="min-w-0 flex-1 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-3 items-center">
+                  <div className="sm:col-span-5 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-bold text-sm text-[var(--neo-ink)] truncate">
+                        {item.sourceText}
+                      </span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${badge.className}`}
+                      >
+                        {badge.label}
+                      </span>
+                      {!item.studyEnabled && (
+                        <span className="text-[10px] text-[var(--neo-ink-muted)] shrink-0">
+                          · Pausada
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-4 min-w-0">
+                    <p className="text-xs sm:text-sm text-[var(--neo-ink-muted)] truncate">
+                      {item.translatedText}
+                    </p>
+                  </div>
+
+                  <div className="hidden sm:flex sm:col-span-3 items-center gap-1.5 min-w-0 overflow-hidden">
+                    {item.collections.slice(0, 2).map((c) => (
+                      <span
+                        key={c.id}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] bg-black/5 dark:bg-white/5 text-[var(--neo-ink-muted)] truncate max-w-[110px]"
+                      >
+                        <span
+                          className="w-1.5 h-1.5 rounded-full shrink-0"
+                          style={{ backgroundColor: c.color || "#0ea5e9" }}
+                        />
+                        <span className="truncate">{c.name}</span>
+                      </span>
+                    ))}
+                    {item.collections.length > 2 && (
+                      <span className="text-[10px] text-[var(--neo-ink-muted)]">
+                        +{item.collections.length - 2}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Quick actions */}
+                <div
+                  className="flex items-center gap-1 shrink-0"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDetailInitialTab("exercise");
+                      setDetailItemId(item.id);
+                    }}
+                    title="Ejercicio rápido"
+                    className="h-7 px-2 rounded-lg inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--neo-accent)] bg-[var(--neo-accent)]/10 hover:bg-[var(--neo-accent)]/20 transition-colors"
+                  >
+                    <Dumbbell className="h-3.5 w-3.5" />
+                    <span className="hidden md:inline">Practice</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleStudy(item)}
+                    title={item.studyEnabled ? "Pausar SRS" : "Reanudar SRS"}
+                    className="hidden sm:flex h-7 w-7 rounded-lg items-center justify-center text-[var(--neo-ink-muted)] hover:bg-black/5 dark:hover:bg-white/5"
+                  >
+                    {item.studyEnabled ? (
+                      <PauseCircle className="h-3.5 w-3.5" />
+                    ) : (
+                      <PlayCircle className="h-3.5 w-3.5 text-emerald-500" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingItem(item);
+                      setItemModalOpen(true);
+                    }}
+                    title="Editar"
+                    className="hidden sm:flex h-7 w-7 rounded-lg items-center justify-center text-[var(--neo-ink-muted)] hover:bg-black/5 dark:hover:bg-white/5"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteItem(item.id)}
+                    title="Eliminar"
+                    className="hidden sm:flex h-7 w-7 rounded-lg items-center justify-center text-[var(--neo-ink-muted)] hover:text-rose-500 hover:bg-rose-500/10"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                  <ChevronRight className="h-4 w-4 text-[var(--neo-ink-muted)]/60 group-hover:text-[var(--neo-accent)] group-hover:translate-x-0.5 transition-all" />
+                </div>
+              </div>
+            );
+          })}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -340,7 +568,20 @@ const VaultPage: React.FC = () => {
             return (
               <div
                 key={item.id}
-                className="neo-raised rounded-2xl p-5 flex flex-col justify-between gap-3"
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  setDetailInitialTab("details");
+                  setDetailItemId(item.id);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setDetailInitialTab("details");
+                    setDetailItemId(item.id);
+                  }
+                }}
+                className="neo-raised rounded-2xl p-5 flex flex-col justify-between gap-3 hover:-translate-y-0.5 transition-transform cursor-pointer border border-transparent hover:border-[var(--neo-accent)]/25"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
@@ -367,7 +608,10 @@ const VaultPage: React.FC = () => {
 
                     <button
                       type="button"
-                      onClick={() => speakText(item.sourceText, item.sourceLanguageCode)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        speakText(item.sourceText, item.sourceLanguageCode);
+                      }}
                       title="Listen"
                       className="h-8 w-8 rounded-full flex items-center justify-center text-[var(--neo-accent)] hover:bg-[var(--neo-accent)]/10 shrink-0"
                     >
@@ -380,13 +624,15 @@ const VaultPage: React.FC = () => {
                   </p>
 
                   {item.contextSentence && (
-                    <p className="text-xs italic text-[var(--neo-ink-muted)] border-l-2 border-[var(--neo-accent)]/40 pl-2.5 leading-relaxed">
+                    <p className="text-xs italic text-[var(--neo-ink-muted)] border-l-2 border-[var(--neo-accent)]/40 pl-2.5 leading-relaxed line-clamp-2">
                       &ldquo;{item.contextSentence}&rdquo;
                     </p>
                   )}
 
                   {item.personalNote && (
-                    <p className="text-xs text-[var(--neo-ink-muted)]">Note: {item.personalNote}</p>
+                    <p className="text-xs text-[var(--neo-ink-muted)] line-clamp-1">
+                      Note: {item.personalNote}
+                    </p>
                   )}
 
                   {item.collections.length > 0 && (
@@ -407,10 +653,21 @@ const VaultPage: React.FC = () => {
                   )}
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-border/40 text-xs text-[var(--neo-ink-muted)]">
-                  <span>
-                    {item.intervalDays > 0 ? `Interval: ${item.intervalDays}d` : "Not reviewed yet"}
-                  </span>
+                <div
+                  className="flex items-center justify-between pt-2 border-t border-border/40 text-xs text-[var(--neo-ink-muted)]"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDetailInitialTab("exercise");
+                      setDetailItemId(item.id);
+                    }}
+                    className="inline-flex items-center gap-1 font-semibold text-[var(--neo-accent)] hover:underline"
+                  >
+                    <Dumbbell className="h-3.5 w-3.5" />
+                    Practice
+                  </button>
 
                   <div className="flex items-center gap-1">
                     <button
@@ -486,6 +743,52 @@ const VaultPage: React.FC = () => {
         }}
         editingItem={editingItem}
         onSaved={() => {
+          loadItems();
+          loadCollections();
+        }}
+      />
+
+      {/* Item Detail & Quick Exercise Modal */}
+      {(() => {
+        const currentIndex = items.findIndex((i) => i.id === detailItemId);
+        const activeItem = currentIndex >= 0 ? items[currentIndex] : null;
+        return (
+          <VaultItemDetailModal
+            item={activeItem}
+            open={activeItem !== null}
+            onClose={() => setDetailItemId(null)}
+            initialTab={detailInitialTab}
+            hasPrev={currentIndex > 0}
+            hasNext={currentIndex >= 0 && currentIndex < items.length - 1}
+            onPrev={() => {
+              if (currentIndex > 0) setDetailItemId(items[currentIndex - 1].id);
+            }}
+            onNext={() => {
+              if (currentIndex >= 0 && currentIndex < items.length - 1) {
+                setDetailItemId(items[currentIndex + 1].id);
+              }
+            }}
+            onEdit={(it) => {
+              setEditingItem(it);
+              setItemModalOpen(true);
+            }}
+            onDelete={handleDeleteItem}
+            onToggleStudy={handleToggleStudy}
+            onReviewed={(updated) => {
+              setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
+              loadCollections();
+            }}
+          />
+        );
+      })()}
+
+      {/* Batch Import Modal */}
+      <ImportVaultModal
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        collections={collections}
+        onImported={() => {
+          setPage(0);
           loadItems();
           loadCollections();
         }}

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import WordCardPaginator from "@/components/wordCard/WordCardPaginator";
 import { useWords } from "@/lib/hooks/Words/useWords";
 import { Word } from "@/types";
@@ -52,14 +52,19 @@ const DashboardPage: React.FC = () => {
     <>
       <FilterAndSearchHeader />
 
-      <h2 className="text-xl font-semibold text-[#1B3B48] dark:text-white mb-4">
-        Words in all languages
-      </h2>
+      <div className="mb-4 space-y-0.5">
+        <h2 className="text-xl font-extrabold text-[var(--neo-ink)] tracking-tight">
+          Explore Community
+        </h2>
+        <p className="text-xs sm:text-sm text-[var(--neo-ink-muted)]">
+          Flashcards shared by the community across all languages.
+        </p>
+      </div>
 
       {loading ? (
-        <p className="text-gray-500">Loading words...</p>
+        <p className="text-sm text-[var(--neo-ink-muted)] animate-pulse">Loading cards...</p>
       ) : localWords.length === 0 ? (
-        <p className="text-gray-500">No words available.</p>
+        <p className="text-sm text-[var(--neo-ink-muted)]">No cards available yet.</p>
       ) : (
         <WordCardPaginator
           words={localWords}

@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
+  ArrowRight,
   Award,
   CheckCircle2,
+  ChevronRight,
   Flame,
   Library,
   Target,
@@ -19,9 +21,9 @@ import {
   fetchProgressHistory,
   fetchProgressSummary,
   updateDailyGoal,
-} from "@/lib/learningApi";
-import { ChallengeProgressDTO, fetchMyChallenges } from "@/lib/challengesApi";
-import { speakText } from "@/lib/speech";
+} from "@/lib/api/learningApi";
+import { ChallengeProgressDTO, fetchMyChallenges } from "@/lib/api/challengesApi";
+import { speakText } from "@/lib/audio/speech";
 
 const STATUS_META: {
   key: MasteryStatus;
@@ -35,7 +37,29 @@ const STATUS_META: {
   { key: "MASTERED", label: "Mastered", barColor: "bg-emerald-500", textColor: "text-emerald-500" },
 ];
 
+function getChallengeDestination(ch: ChallengeProgressDTO): { to: string; ctaLabel: string } {
+  switch (ch.challengeType) {
+    case "SAVE_FROM_SITUATION":
+      if (ch.situationSlug) {
+        return {
+          to: `/learn?situation=${encodeURIComponent(ch.situationSlug)}`,
+          ctaLabel: ch.situationName ? `Explore ${ch.situationName}` : "Explore situation",
+        };
+      }
+      return { to: "/learn", ctaLabel: "Explore catalog" };
+    case "COMPLETE_SCENE":
+      return { to: "/learn?tab=scenes", ctaLabel: "Open mini-scenes" };
+    case "ROLEPLAY_TURN":
+      return { to: "/roleplay", ctaLabel: "Start AI Roleplay" };
+    case "PRACTICE_REVIEWS":
+      return { to: "/practice", ctaLabel: "Start Practice" };
+    default:
+      return { to: "/learn", ctaLabel: "Open Learn" };
+  }
+}
+
 const ProgressPage: React.FC = () => {
+  const navigate = useNavigate();
   const [summary, setSummary] = useState<ProgressSummary | null>(null);
   const [history, setHistory] = useState<DailyActivity[]>([]);
   const [difficult, setDifficult] = useState<PracticeQueueItem[]>([]);
@@ -44,6 +68,7 @@ const ProgressPage: React.FC = () => {
 
   const [editingGoal, setEditingGoal] = useState(false);
   const [goalDraft, setGoalDraft] = useState("15");
+  const [selectedDay, setSelectedDay] = useState<DailyActivity | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -103,9 +128,12 @@ const ProgressPage: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-10">
-      {/* KPI cards */}
+      {/* KPI cards — every card is interactive */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="neo-raised rounded-2xl p-5 space-y-1.5">
+        <Link
+          to="/practice"
+          className="group neo-raised rounded-2xl p-5 space-y-1.5 hover:-translate-y-0.5 transition-all border border-transparent hover:border-[var(--neo-accent)]/30"
+        >
           <div className="flex items-center justify-between text-xs text-[var(--neo-ink-muted)]">
             <span>Current Streak</span>
             <Flame className="h-4 w-4 text-amber-500" />
@@ -114,12 +142,26 @@ const ProgressPage: React.FC = () => {
             {summary.currentStreakDays}
             <span className="text-sm font-medium text-[var(--neo-ink-muted)] ml-1">days</span>
           </p>
-          <p className="text-xs text-[var(--neo-ink-muted)]">
-            Best: {summary.longestStreakDays} days
-          </p>
-        </div>
+          <div className="flex items-center justify-between text-xs text-[var(--neo-ink-muted)]">
+            <span>Best: {summary.longestStreakDays} days</span>
+            <ArrowRight className="h-3.5 w-3.5 text-[var(--neo-accent)] opacity-0 group-hover:opacity-100 transition-opacity" />
+          </div>
+        </Link>
 
-        <div className="neo-raised rounded-2xl p-5 space-y-1.5">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => {
+            if (!editingGoal) navigate("/practice");
+          }}
+          onKeyDown={(e) => {
+            if (!editingGoal && (e.key === "Enter" || e.key === " ")) {
+              e.preventDefault();
+              navigate("/practice");
+            }
+          }}
+          className="group neo-raised rounded-2xl p-5 space-y-1.5 hover:-translate-y-0.5 transition-all border border-transparent hover:border-[var(--neo-accent)]/30 cursor-pointer"
+        >
           <div className="flex items-center justify-between text-xs text-[var(--neo-ink-muted)]">
             <span>Today&apos;s Goal</span>
             <Target className="h-4 w-4 text-sky-500" />
@@ -136,13 +178,20 @@ const ProgressPage: React.FC = () => {
           {!editingGoal ? (
             <button
               type="button"
-              onClick={() => setEditingGoal(true)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setEditingGoal(true);
+              }}
               className="text-[11px] text-[var(--neo-accent)] hover:underline"
             >
               Change daily goal
             </button>
           ) : (
-            <form onSubmit={handleSaveGoal} className="flex items-center gap-1.5 pt-1">
+            <form
+              onSubmit={handleSaveGoal}
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center gap-1.5 pt-1"
+            >
               <Input
                 type="number"
                 min={1}
@@ -158,16 +207,25 @@ const ProgressPage: React.FC = () => {
           )}
         </div>
 
-        <div className="neo-raised rounded-2xl p-5 space-y-1.5">
+        <Link
+          to="/vault"
+          className="group neo-raised rounded-2xl p-5 space-y-1.5 hover:-translate-y-0.5 transition-all border border-transparent hover:border-[var(--neo-accent)]/30"
+        >
           <div className="flex items-center justify-between text-xs text-[var(--neo-ink-muted)]">
             <span>Total Vault</span>
             <Library className="h-4 w-4 text-violet-500" />
           </div>
           <p className="text-3xl font-extrabold text-[var(--neo-ink)]">{summary.totalItems}</p>
-          <p className="text-xs text-[var(--neo-ink-muted)]">{summary.dueToday} pending today</p>
-        </div>
+          <div className="flex items-center justify-between text-xs text-[var(--neo-ink-muted)]">
+            <span>{summary.dueToday} pending today</span>
+            <ArrowRight className="h-3.5 w-3.5 text-[var(--neo-accent)] opacity-0 group-hover:opacity-100 transition-opacity" />
+          </div>
+        </Link>
 
-        <div className="neo-raised rounded-2xl p-5 space-y-1.5">
+        <Link
+          to="/vault?status=MASTERED"
+          className="group neo-raised rounded-2xl p-5 space-y-1.5 hover:-translate-y-0.5 transition-all border border-transparent hover:border-emerald-500/35"
+        >
           <div className="flex items-center justify-between text-xs text-[var(--neo-ink-muted)]">
             <span>Mastered</span>
             <Award className="h-4 w-4 text-emerald-500" />
@@ -175,55 +233,69 @@ const ProgressPage: React.FC = () => {
           <p className="text-3xl font-extrabold text-emerald-500">
             {summary.countsByStatus.MASTERED || 0}
           </p>
-          <p className="text-xs text-[var(--neo-ink-muted)]">Interval ≥ 30 days</p>
-        </div>
+          <div className="flex items-center justify-between text-xs text-[var(--neo-ink-muted)]">
+            <span>Interval ≥ 30 days</span>
+            <ArrowRight className="h-3.5 w-3.5 text-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+          </div>
+        </Link>
       </div>
 
-      {/* Mastery distribution */}
+      {/* Mastery distribution — each status links to filtered Vault */}
       <div className="neo-raised rounded-3xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-[var(--neo-ink)]">Mastery Journey</h2>
-          <span className="text-xs text-[var(--neo-ink-muted)]">
+          <Link
+            to="/vault"
+            className="text-xs font-semibold text-[var(--neo-accent)] hover:underline inline-flex items-center gap-1"
+          >
             {summary.totalItems} total items
-          </span>
+            <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
 
         <div className="h-3 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden flex">
-          {STATUS_META.map(({ key, barColor }) => {
+          {STATUS_META.map(({ key, label, barColor }) => {
             const count = summary.countsByStatus[key] || 0;
             const pct = summary.totalItems > 0 ? (count / summary.totalItems) * 100 : 0;
             if (pct === 0) return null;
             return (
-              <div
+              <Link
                 key={key}
-                className={`${barColor} h-full transition-all`}
+                to={`/vault?status=${key}`}
+                className={`${barColor} h-full transition-all hover:brightness-110`}
                 style={{ width: `${pct}%` }}
-                title={`${key}: ${count}`}
+                title={`View ${label} items (${count})`}
               />
             );
           })}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
           {STATUS_META.map(({ key, label, textColor }) => (
-            <div key={key} className="flex items-center justify-between text-sm">
-              <span className="text-[var(--neo-ink-muted)]">{label}</span>
+            <Link
+              key={key}
+              to={`/vault?status=${key}`}
+              className="group flex items-center justify-between px-3 py-2 rounded-xl border border-border/50 hover:border-[var(--neo-accent)]/40 hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors text-sm"
+            >
+              <span className="text-[var(--neo-ink-muted)] group-hover:text-[var(--neo-ink)] transition-colors">
+                {label}
+              </span>
               <span className={`font-bold ${textColor}`}>{summary.countsByStatus[key] || 0}</span>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
 
-      {/* Short intentional challenges */}
+      {/* Situational Challenges — every challenge redirects to its relevant section */}
       {challenges.length > 0 && (
         <div className="neo-raised rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Trophy className="h-4 w-4 text-amber-500" />
-              <h2 className="text-base font-bold text-[var(--neo-ink)]">Retos por situación</h2>
+              <h2 className="text-base font-bold text-[var(--neo-ink)]">Situational Challenges</h2>
             </div>
             <span className="text-xs font-semibold text-[var(--neo-ink-muted)]">
-              {challenges.filter((c) => c.completed).length} / {challenges.length} completados
+              {challenges.filter((c) => c.completed).length} / {challenges.length} completed
             </span>
           </div>
 
@@ -233,13 +305,15 @@ const ProgressPage: React.FC = () => {
                 100,
                 Math.round((ch.currentCount / Math.max(1, ch.targetCount)) * 100)
               );
+              const dest = getChallengeDestination(ch);
               return (
-                <div
+                <Link
                   key={ch.id}
-                  className={`rounded-2xl p-4 border transition-colors space-y-2 ${
+                  to={dest.to}
+                  className={`group rounded-2xl p-4 border transition-all hover:-translate-y-0.5 space-y-2.5 block ${
                     ch.completed
-                      ? "border-emerald-500/40 bg-emerald-500/5"
-                      : "border-border/50 bg-black/[0.02] dark:bg-white/[0.02]"
+                      ? "border-emerald-500/40 bg-emerald-500/5 hover:border-emerald-500/70"
+                      : "border-border/50 bg-black/[0.02] dark:bg-white/[0.02] hover:border-[var(--neo-accent)]/45"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -267,20 +341,35 @@ const ProgressPage: React.FC = () => {
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                </div>
+
+                  <div className="flex items-center justify-end">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--neo-accent)] group-hover:underline">
+                      {dest.ctaLabel}
+                      <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                    </span>
+                  </div>
+                </Link>
               );
             })}
           </div>
         </div>
       )}
 
-      {/* 30-day review activity */}
+      {/* 30-day review activity — clickable bars */}
       <div className="neo-raised rounded-3xl p-6 space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-[var(--neo-ink)]">Last 30 Days Activity</h2>
-          <span className="text-xs text-[var(--neo-ink-muted)]">
-            Total reviews: {history.reduce((sum, d) => sum + d.reviewsCount, 0)}
-          </span>
+          <div className="flex items-center gap-2">
+            {selectedDay && (
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--neo-accent)]/12 text-[var(--neo-accent)]">
+                {selectedDay.date}: {selectedDay.reviewsCount} reviews
+                {selectedDay.masteredCount > 0 ? ` · ${selectedDay.masteredCount} mastered` : ""}
+              </span>
+            )}
+            <span className="text-xs text-[var(--neo-ink-muted)]">
+              Total reviews: {history.reduce((sum, d) => sum + d.reviewsCount, 0)}
+            </span>
+          </div>
         </div>
 
         <div className="h-32 flex items-end gap-1.5 pt-2">
@@ -289,29 +378,34 @@ const ProgressPage: React.FC = () => {
               day.reviewsCount > 0
                 ? Math.max(12, Math.round((day.reviewsCount / maxReviewsInDay) * 100))
                 : 4;
+            const isSelected = selectedDay?.date === day.date;
             return (
-              <div
+              <button
                 key={day.date}
-                className="flex-1 flex flex-col items-center justify-end h-full group"
+                type="button"
+                onClick={() => setSelectedDay(isSelected ? null : day)}
+                className="flex-1 flex flex-col items-center justify-end h-full group cursor-pointer"
                 title={`${day.date}: ${day.reviewsCount} reviews${
                   day.masteredCount > 0 ? ` (${day.masteredCount} mastered)` : ""
                 }`}
               >
                 <div
                   className={`w-full rounded-t-md transition-all ${
-                    day.reviewsCount > 0
-                      ? "bg-[var(--neo-accent)] group-hover:brightness-110"
-                      : "bg-black/10 dark:bg-white/10"
+                    isSelected
+                      ? "bg-emerald-500 ring-2 ring-emerald-500/40"
+                      : day.reviewsCount > 0
+                        ? "bg-[var(--neo-accent)] group-hover:brightness-110"
+                        : "bg-black/10 dark:bg-white/10 group-hover:bg-black/20 dark:group-hover:bg-white/20"
                   }`}
                   style={{ height: `${heightPct}%` }}
                 />
-              </div>
+              </button>
             );
           })}
         </div>
       </div>
 
-      {/* Difficult words */}
+      {/* Difficult words — each row links to Vault search */}
       <div className="neo-raised rounded-3xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -337,7 +431,19 @@ const ProgressPage: React.FC = () => {
         ) : (
           <div className="divide-y divide-border/50">
             {difficult.map(({ item }) => (
-              <div key={item.id} className="py-3 flex items-center justify-between gap-3">
+              <div
+                key={item.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => navigate(`/vault?q=${encodeURIComponent(item.sourceText)}`)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    navigate(`/vault?q=${encodeURIComponent(item.sourceText)}`);
+                  }
+                }}
+                className="group py-3 px-2 -mx-2 rounded-xl flex items-center justify-between gap-3 hover:bg-black/[0.025] dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+              >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-sm text-[var(--neo-ink)] truncate">
@@ -345,8 +451,12 @@ const ProgressPage: React.FC = () => {
                     </span>
                     <button
                       type="button"
-                      onClick={() => speakText(item.sourceText, item.sourceLanguageCode)}
-                      className="text-[var(--neo-accent)]"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        speakText(item.sourceText, item.sourceLanguageCode);
+                      }}
+                      className="text-[var(--neo-accent)] hover:scale-110 transition-transform"
+                      title="Listen"
                     >
                       <Volume2 className="h-3.5 w-3.5" />
                     </button>
@@ -356,9 +466,10 @@ const ProgressPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="text-right shrink-0 text-xs text-[var(--neo-ink-muted)]">
+                <div className="flex items-center gap-2 shrink-0 text-xs text-[var(--neo-ink-muted)]">
                   <span className="text-rose-500 font-semibold">{item.lapses} lapses</span>
-                  <span className="ml-2">EF {item.easeFactor.toFixed(2)}</span>
+                  <span>EF {item.easeFactor.toFixed(2)}</span>
+                  <ChevronRight className="h-4 w-4 opacity-50 group-hover:opacity-100 group-hover:text-[var(--neo-accent)]" />
                 </div>
               </div>
             ))}

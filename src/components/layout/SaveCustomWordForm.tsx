@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Globe, Lock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,6 @@ import SingleSelector from "@/components/layout/SingleSelector";
 import { useLanguages } from "@/lib/hooks/Languages/useLanguages";
 import { toast } from "react-hot-toast";
 import { SaveSingleWordDTO, Visibility } from "@/types";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import CategorySelectorWithCreate from "./CategorySelectorWithCreate";
 
 interface Props {
@@ -28,23 +28,24 @@ const SaveCustomWordForm: React.FC<Props> = ({ onSearch }) => {
 
   const { languages } = useLanguages();
 
-  const handleSubmit = () => {
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     if (!word.trim()) return toast.error("Word is required");
     if (!language) return toast.error("Language is required");
     if (!category) return toast.error("Category is required");
-    if (!description) return toast.error("Description is required");
-    if (!example) return toast.error("Example is required");
+    if (!description.trim()) return toast.error("Description is required");
+    if (!example.trim()) return toast.error("Example is required");
 
     const user = Number(localStorage.getItem("userId"));
     if (!user) return toast.error("User not found");
 
     onSearch({
       user,
-      word,
+      word: word.trim(),
       languageCode: language,
       categoryId: category,
-      description,
-      example,
+      description: description.trim(),
+      example: example.trim(),
       visibility,
     });
 
@@ -59,151 +60,136 @@ const SaveCustomWordForm: React.FC<Props> = ({ onSearch }) => {
   };
 
   return (
-    <div className="w-full space-y-4">
-      <h2 className="text-xl font-bold text-center text-[var(--neo-ink)] tracking-tight mb-2">
-        Save personal word
-      </h2>
+    <form onSubmit={handleSubmit} className="w-full flex-1 flex flex-col justify-between gap-4">
+      <div className="space-y-4">
+        {/* Row 1: Word + Compact Visibility segmented control */}
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div className="sm:col-span-7 space-y-1">
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+              Word *
+            </label>
+            <Input
+              maxLength={20}
+              placeholder="e.g. resilient"
+              value={word}
+              onChange={(e) => setWord(e.target.value)}
+              className="h-10"
+            />
+          </div>
 
-      <div className="space-y-1.5">
-        <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-          Word *
-        </label>
-        <Input
-          maxLength={21}
-          placeholder="Enter word"
-          value={word}
-          onChange={(e) => {
-            const val = e.target.value;
-            if (val.length > 20) {
-              toast.error("Word must be 20 characters or less");
-              return;
-            }
-            setWord(val);
-          }}
-        />
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-            Language *
-          </label>
-          <SingleSelector
-            title="Select Language"
-            options={languages.map((lang) => ({
-              label: lang.label,
-              value: lang.code,
-              color: lang.color,
-            }))}
-            selected={language}
-            onSelect={(val) => {
-              setLanguage(val);
-              localStorage.setItem("custom_selectedLanguage", val);
-            }}
-            className="w-full"
-          />
+          <div className="sm:col-span-5 space-y-1">
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+              Visibility
+            </label>
+            <div className="grid grid-cols-2 gap-1 p-1 h-10 rounded-xl bg-black/[0.04] dark:bg-white/[0.05] border border-border/50">
+              {[
+                { label: "Private", value: Visibility.PRIVATE, icon: Lock },
+                { label: "Public", value: Visibility.PUBLIC, icon: Globe },
+              ].map(({ label, value, icon: Icon }) => {
+                const active = visibility === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setVisibility(value)}
+                    className={`rounded-lg text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-all ${
+                      active
+                        ? "bg-white dark:bg-zinc-800 text-[var(--neo-accent)] shadow-sm"
+                        : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
+                    }`}
+                  >
+                    <Icon className="h-3 w-3" />
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-            Category *
-          </label>
-          <CategorySelectorWithCreate
-            selected={category.toString()}
-            onSelect={(val) => {
-              const numericVal = parseInt(val, 10);
-              setCategory(numericVal);
-              localStorage.setItem("custom_selectedCategory", numericVal.toString());
-            }}
-          />
-        </div>
-      </div>
+        {/* Row 2: Language + Category */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+              Language *
+            </label>
+            <SingleSelector
+              title="Select language"
+              options={languages.map((lang) => ({
+                label: lang.label,
+                value: lang.code,
+                color: lang.color,
+              }))}
+              selected={language}
+              onSelect={(val) => {
+                setLanguage(val);
+                localStorage.setItem("custom_selectedLanguage", val);
+              }}
+              className="w-full"
+            />
+          </div>
 
-      <div className="space-y-1.5">
-        <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-          Visibility *
-        </label>
-        <RadioGroup
-          value={visibility}
-          onValueChange={(val) => setVisibility(val as Visibility)}
-          className="grid grid-cols-2 gap-3"
-        >
-          {[
-            { label: "Private", value: Visibility.PRIVATE },
-            { label: "Public", value: Visibility.PUBLIC },
-          ].map((option) => {
-            const active = visibility === option.value;
-            return (
-              <label
-                key={option.value}
-                htmlFor={option.value}
-                className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium cursor-pointer transition-all ${
-                  active
-                    ? "neo-inset-sm text-[var(--neo-accent)] font-semibold"
-                    : "neo-btn text-[var(--neo-ink-muted)]"
-                }`}
-              >
-                <RadioGroupItem value={option.value} id={option.value} className="peer hidden" />
-                <span
-                  className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center ${
-                    active ? "border-[var(--neo-accent)]" : "border-[var(--neo-ink-muted)]"
-                  }`}
-                >
-                  {active && <span className="w-1.5 h-1.5 rounded-full bg-[var(--neo-accent)]" />}
-                </span>
-                {option.label}
+          <div className="space-y-1">
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+              Category *
+            </label>
+            <CategorySelectorWithCreate
+              selected={category.toString()}
+              onSelect={(val) => {
+                const numericVal = parseInt(val, 10);
+                setCategory(numericVal);
+                localStorage.setItem("custom_selectedCategory", numericVal.toString());
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Row 3: Description + Example side-by-side */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)]">
+                Description *
               </label>
-            );
-          })}
-        </RadioGroup>
+              <span className="text-[10px] text-[var(--neo-ink-muted)]/70 tabular-nums">
+                {description.length}/100
+              </span>
+            </div>
+            <Textarea
+              rows={3}
+              maxLength={100}
+              placeholder="Short meaning or explanation"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="resize-none text-sm min-h-[96px]"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)]">
+                Example *
+              </label>
+              <span className="text-[10px] text-[var(--neo-ink-muted)]/70 tabular-nums">
+                {example.length}/100
+              </span>
+            </div>
+            <Textarea
+              rows={3}
+              maxLength={100}
+              placeholder="Example sentence in context"
+              value={example}
+              onChange={(e) => setExample(e.target.value)}
+              className="resize-none text-sm min-h-[96px]"
+            />
+          </div>
+        </div>
       </div>
 
-      <div className="space-y-1.5">
-        <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-          Description *
-        </label>
-        <Textarea
-          rows={2}
-          maxLength={101}
-          placeholder="Short meaning or explanation"
-          value={description}
-          onChange={(e) => {
-            const val = e.target.value;
-            if (val.length > 100) {
-              toast.error("Description must be 100 characters or less");
-              return;
-            }
-            setDescription(val);
-          }}
-          className="resize-none"
-        />
-      </div>
-
-      <div className="space-y-1.5">
-        <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-          Example *
-        </label>
-        <Textarea
-          rows={2}
-          maxLength={101}
-          placeholder="Example sentence using the word"
-          value={example}
-          onChange={(e) => {
-            const val = e.target.value;
-            if (val.length > 100) {
-              toast.error("Example must be 100 characters or less");
-              return;
-            }
-            setExample(val);
-          }}
-          className="resize-none"
-        />
-      </div>
-
-      <Button onClick={handleSubmit} size="lg" className="w-full rounded-2xl mt-2">
-        Save word
+      <Button type="submit" className="w-full h-10 rounded-xl font-semibold">
+        Save card
       </Button>
-    </div>
+    </form>
   );
 };
 

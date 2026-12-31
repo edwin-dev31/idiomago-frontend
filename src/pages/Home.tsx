@@ -5,7 +5,6 @@ import {
   PanelLeftClose,
   Languages,
   GraduationCap,
-  BookMarked,
   Home as HomeIcon,
   Compass,
   Library,
@@ -29,8 +28,8 @@ const ROUTE_TITLES: Record<string, string> = {
   "/practice": "Practice",
   "/progress": "Progress",
   "/dashboard": "Explore",
-  "/search": "AI Search",
-  "/save": "Save Word",
+  "/search": "AI & Create",
+  "/save": "AI & Create",
   "/myWords": "My Words",
   "/filter": "Filter",
   "/favorites": "Favorites",
@@ -141,19 +140,19 @@ const Home: React.FC = () => {
             <Link
               to="/practice"
               className="hidden sm:flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-              title="Practice (SRS)"
+              title="Daily Practice (SRS)"
             >
               <GraduationCap className="h-4 w-4 text-[var(--neo-accent)]" />
               <span className="hidden lg:inline">Practice</span>
             </Link>
 
             <Link
-              to="/save"
+              to="/vault"
               className="hidden sm:flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-              title="Save Personal Word"
+              title="My Vault"
             >
-              <BookMarked className="h-4 w-4 text-[var(--neo-accent)]" />
-              <span className="hidden lg:inline">Save Word</span>
+              <Library className="h-4 w-4 text-[var(--neo-accent)]" />
+              <span className="hidden lg:inline">Vault</span>
             </Link>
 
             <button

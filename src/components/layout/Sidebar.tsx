@@ -10,7 +10,6 @@ import {
   TrendingUp,
   LayoutDashboard,
   Brain,
-  DiamondPlus,
   BookText,
   Filter,
   Bookmark,
@@ -18,7 +17,7 @@ import {
   LucideIcon,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { User } from "@/types";
 
@@ -38,7 +37,6 @@ interface MenuItem {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ onLogout, userInfo, collapsed = false, onNavigate }) => {
-  const navigate = useNavigate();
   const location = useLocation();
 
   const isLoggedIn = !!userInfo;
@@ -62,9 +60,8 @@ const Sidebar: React.FC<SidebarProps> = ({ onLogout, userInfo, collapsed = false
 
   const exploreItems: MenuItem[] = [
     { id: "dashboard", label: "Explore", icon: LayoutDashboard, path: "/dashboard" },
-    { id: "search", label: "AI Search", icon: Brain, path: "/search" },
-    { id: "save", label: "Save word", icon: DiamondPlus, path: "/save" },
-    { id: "myWords", label: "My words", icon: BookText, path: "/myWords" },
+    { id: "search", label: "AI & Create", icon: Brain, path: "/search" },
+    { id: "myWords", label: "My Words", icon: BookText, path: "/myWords" },
     { id: "filter", label: "Filter", icon: Filter, path: "/filter" },
     { id: "favorites", label: "Favorites", icon: Bookmark, path: "/favorites" },
   ];
@@ -72,15 +69,12 @@ const Sidebar: React.FC<SidebarProps> = ({ onLogout, userInfo, collapsed = false
   const renderItem = ({ id, label, icon: Icon, path, badge }: MenuItem) => {
     const isActive = location.pathname === path || (path === "/home" && location.pathname === "/");
     return (
-      <button
+      <Link
         key={id}
-        type="button"
+        to={path}
         title={label}
         aria-label={label}
-        onClick={() => {
-          navigate(path);
-          onNavigate?.();
-        }}
+        onClick={() => onNavigate?.()}
         className={`w-full flex items-center rounded-xl text-sm font-medium transition-all duration-150 ${
           collapsed ? "justify-center h-10 px-0" : "justify-between px-3 py-2"
         } ${
@@ -101,7 +95,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onLogout, userInfo, collapsed = false
             {badge}
           </span>
         )}
-      </button>
+      </Link>
     );
   };
 
@@ -149,15 +143,15 @@ const Sidebar: React.FC<SidebarProps> = ({ onLogout, userInfo, collapsed = false
         <ThemeToggle isLoggedIn={isLoggedIn} compact={collapsed} />
         <button
           type="button"
-          title="Logout"
-          aria-label="Logout"
+          title="Log out"
+          aria-label="Log out"
           onClick={onLogout}
           className={`w-full flex items-center rounded-xl text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors ${
             collapsed ? "justify-center h-9 px-0" : "gap-3 px-3 py-2"
           }`}
         >
           <LogOut className="h-4 w-4 shrink-0" />
-          {!collapsed && <span>Logout</span>}
+          {!collapsed && <span>Log out</span>}
         </button>
       </div>
     </div>

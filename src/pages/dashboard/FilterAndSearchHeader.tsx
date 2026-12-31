@@ -5,7 +5,7 @@ import { Book, Search, PenSquare } from "lucide-react";
 const FilterAndSearchHeader: React.FC = () => {
   const filters = [
     { label: "By Language", icon: Book, path: "/filter?type=language" },
-    { label: "By Categories", icon: Search, path: "/filter?type=category" },
+    { label: "By Category", icon: Search, path: "/filter?type=category" },
     { label: "By Example", icon: PenSquare, path: "/filter?type=example" },
   ];
 
