@@ -48,6 +48,8 @@ export const apiRoutes = {
     items: "/api/vault/items",
     itemById: (id: number) => `/api/vault/items/${id}`,
     toggleStudy: (id: number) => `/api/vault/items/${id}/study`,
+    importItems: "/api/vault/items/import",
+    importTemplate: "/api/vault/items/import/template",
     collections: "/api/vault/collections",
     collectionById: (id: number) => `/api/vault/collections/${id}`,
   },

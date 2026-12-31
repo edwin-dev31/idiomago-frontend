@@ -33,6 +33,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SaveToVaultInitialValues, SaveToVaultModal } from "@/components/vault/SaveToVaultModal";
 import { ScenesTab } from "@/components/learn/ScenesTab";
+import { ViewModeToggle, useViewMode } from "@/components/ui/ViewModeToggle";
 import { incrementChallenge } from "@/lib/challengesApi";
 import { fetchVaultItems } from "@/lib/learningApi";
 import {
@@ -143,6 +144,8 @@ const PAGE_SIZE = 12;
 
 const LearnHubPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<HubTab>("situations");
+  const [situationsViewMode, setSituationsViewMode] = useViewMode("learn-situations-view-mode", "grid");
+  const [expressionsViewMode, setExpressionsViewMode] = useViewMode("learn-expressions-view-mode", "grid");
   const [pendingSceneSlug, setPendingSceneSlug] = useState<string | null>(null);
   const [showFalseFriendsInfo, setShowFalseFriendsInfo] = useState(false);
   const [savedVaultKeys, setSavedVaultKeys] = useState<Set<string>>(() => new Set());
@@ -562,14 +565,17 @@ const LearnHubPage: React.FC = () => {
       {/* TAB 1: SITUATIONS GRID */}
       {activeTab === "situations" && !selectedSituation && (
         <div className="space-y-4">
-          <div className="relative max-w-md">
-            <Search className="h-4 w-4 text-[var(--neo-ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <Input
-              value={situationSearch}
-              onChange={(e) => setSituationSearch(e.target.value)}
-              placeholder="Buscar categoría o situación (ej. viajes, dinero, salud)..."
-              className="pl-10 h-11"
-            />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="relative flex-1 max-w-md">
+              <Search className="h-4 w-4 text-[var(--neo-ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Input
+                value={situationSearch}
+                onChange={(e) => setSituationSearch(e.target.value)}
+                placeholder="Buscar categoría o situación (ej. viajes, dinero, salud)..."
+                className="pl-10 h-11"
+              />
+            </div>
+            <ViewModeToggle value={situationsViewMode} onChange={setSituationsViewMode} />
           </div>
 
           {loadingSituations ? (
@@ -583,6 +589,39 @@ const LearnHubPage: React.FC = () => {
               <p className="text-sm font-medium text-[var(--neo-ink-muted)]">
                 No se encontraron categorías para &ldquo;{situationSearch}&rdquo;.
               </p>
+            </div>
+          ) : situationsViewMode === "list" ? (
+            <div className="neo-raised rounded-2xl divide-y divide-border/50 overflow-hidden">
+              {filteredSituations.map((sit) => (
+                <button
+                  key={sit.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedSituation(sit);
+                    setTypeFilter("ALL");
+                    setPage(0);
+                  }}
+                  className="w-full px-4 py-3.5 text-left flex items-center gap-3.5 hover:bg-black/[0.025] dark:hover:bg-white/[0.03] transition-colors group"
+                >
+                  <span className="h-10 w-10 rounded-xl bg-[var(--neo-accent)]/12 text-[var(--neo-accent)] flex items-center justify-center shrink-0">
+                    {renderSituationIcon(sit.icon, "h-5 w-5")}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-bold text-[var(--neo-ink)] truncate">
+                        {sit.name}
+                      </h3>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-[var(--neo-ink-muted)] shrink-0">
+                        {sit.totalCount}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[var(--neo-ink-muted)] truncate mt-0.5">
+                      {sit.description}
+                    </p>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-[var(--neo-ink-muted)]/60 group-hover:text-[var(--neo-accent)] shrink-0" />
+                </button>
+              ))}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -721,17 +760,20 @@ const LearnHubPage: React.FC = () => {
               )}
             </div>
 
-            {activeTab === "catalog" && (
-              <div className="relative w-full md:w-72 shrink-0">
-                <Search className="h-4 w-4 text-[var(--neo-ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <Input
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Buscar expresión o significado..."
-                  className="pl-10 h-11"
-                />
-              </div>
-            )}
+            <div className="flex items-center gap-2 shrink-0">
+              {activeTab === "catalog" && (
+                <div className="relative flex-1 md:w-64">
+                  <Search className="h-4 w-4 text-[var(--neo-ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Buscar expresión o significado..."
+                    className="pl-10 h-10"
+                  />
+                </div>
+              )}
+              <ViewModeToggle value={expressionsViewMode} onChange={setExpressionsViewMode} />
+            </div>
           </div>
 
           {/* Optional False Friends explanation card */}
@@ -772,9 +814,77 @@ const LearnHubPage: React.FC = () => {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {expressions.map(renderExpressionCard)}
-              </div>
+              {expressionsViewMode === "list" ? (
+                <div className="neo-raised rounded-2xl divide-y divide-border/50 overflow-hidden">
+                  {expressions.map((expr) => {
+                    const meta = TYPE_META[expr.type];
+                    const isSaved = savedVaultKeys.has(expr.expression.trim().toLowerCase());
+                    return (
+                      <div
+                        key={expr.id}
+                        className="px-4 py-3 flex items-center gap-3 hover:bg-black/[0.02] dark:hover:bg-white/[0.025] transition-colors"
+                      >
+                        <button
+                          type="button"
+                          onClick={() =>
+                            playExpressionAudio(expr.expression, expr.languageCode, expr.audioUrl)
+                          }
+                          title="Escuchar"
+                          className="h-8 w-8 rounded-full flex items-center justify-center bg-[var(--neo-accent)]/10 text-[var(--neo-accent)] hover:bg-[var(--neo-accent)]/20 shrink-0"
+                        >
+                          <Volume2 className="h-3.5 w-3.5" />
+                        </button>
+                        <div className="min-w-0 flex-1 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-3 items-center">
+                          <div className="sm:col-span-4 min-w-0 flex items-center gap-2">
+                            <span className="font-bold text-sm text-[var(--neo-ink)] truncate">
+                              {expr.expression}
+                            </span>
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${meta.badgeClass}`}
+                            >
+                              {meta.label}
+                            </span>
+                          </div>
+                          <p className="sm:col-span-4 text-xs sm:text-sm text-[var(--neo-ink-muted)] truncate">
+                            {expr.meaningEs}
+                          </p>
+                          <p className="hidden sm:block sm:col-span-4 text-xs italic text-[var(--neo-ink-muted)]/85 truncate">
+                            &ldquo;{expr.exampleSentence}&rdquo;
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={isSaved}
+                          onClick={() => openSaveToVault(expr)}
+                          className={`h-8 px-2.5 rounded-xl gap-1 text-xs shrink-0 ${
+                            isSaved
+                              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 opacity-100"
+                              : ""
+                          }`}
+                        >
+                          {isSaved ? (
+                            <>
+                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                              <span className="hidden sm:inline">Guardado</span>
+                            </>
+                          ) : (
+                            <>
+                              <BookmarkPlus className="h-3.5 w-3.5 text-[var(--neo-accent)]" />
+                              <span className="hidden sm:inline">Guardar</span>
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {expressions.map(renderExpressionCard)}
+                </div>
+              )}
 
               {/* Pagination controls */}
               {totalPages > 1 && (

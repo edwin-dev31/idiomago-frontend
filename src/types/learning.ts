@@ -84,6 +84,22 @@ export interface UpdateLearningItemPayload {
   collectionIds?: number[];
 }
 
+export interface BatchImportRowError {
+  row: number;
+  sourceText: string;
+  message: string;
+}
+
+export interface BatchImportResult {
+  totalRows: number;
+  importedCount: number;
+  skippedDuplicatesCount: number;
+  errorCount: number;
+  createdCollections: string[];
+  errors: BatchImportRowError[];
+  items: LearningItem[];
+}
+
 export interface PageResponse<T> {
   content: T[];
   totalElements: number;

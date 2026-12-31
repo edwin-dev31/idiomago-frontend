@@ -2,6 +2,7 @@ import { javaAPI } from "@/lib/axios";
 import { apiRoutes } from "@/lib/constants/apiRoutes";
 import { getAuthHeaders } from "@/lib/hooks/Words/getAuthHeaders";
 import {
+  BatchImportResult,
   CollectionDTO,
   CreateCollectionPayload,
   CreateLearningItemPayload,
@@ -81,6 +82,48 @@ export async function toggleVaultItemStudy(
 
 export async function deleteVaultItem(id: number): Promise<void> {
   await javaAPI.delete(apiRoutes.vault.itemById(id), authConfig());
+}
+
+export interface ImportVaultItemsParams {
+  file: File;
+  defaultSourceLanguageCode?: string;
+  defaultTargetLanguageCode?: string;
+  studyEnabled?: boolean;
+  skipDuplicates?: boolean;
+  collectionIds?: number[];
+}
+
+export async function importVaultItems(params: ImportVaultItemsParams): Promise<BatchImportResult> {
+  const formData = new FormData();
+  formData.append("file", params.file);
+  if (params.defaultSourceLanguageCode) {
+    formData.append("defaultSourceLanguageCode", params.defaultSourceLanguageCode);
+  }
+  if (params.defaultTargetLanguageCode) {
+    formData.append("defaultTargetLanguageCode", params.defaultTargetLanguageCode);
+  }
+  formData.append("studyEnabled", String(params.studyEnabled ?? true));
+  formData.append("skipDuplicates", String(params.skipDuplicates ?? true));
+  if (params.collectionIds && params.collectionIds.length > 0) {
+    params.collectionIds.forEach((id) => formData.append("collectionIds", String(id)));
+  }
+
+  const { authHeaders } = getAuthHeaders();
+  const { data } = await javaAPI.post<BatchImportResult>(apiRoutes.vault.importItems, formData, {
+    headers: {
+      ...authHeaders,
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return data;
+}
+
+export async function downloadVaultImportTemplate(): Promise<Blob> {
+  const { data } = await javaAPI.get<Blob>(apiRoutes.vault.importTemplate, {
+    ...authConfig(),
+    responseType: "blob",
+  });
+  return data;
 }
 
 // --- Collections (Personal Groups) ---

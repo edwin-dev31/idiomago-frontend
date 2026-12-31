@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
+import { ViewModeToggle, useViewMode } from "@/components/ui/ViewModeToggle";
 import { sendRoleplayReply, RoleplayTurnDTO } from "@/lib/roleplayApi";
 import { fetchVaultItems } from "@/lib/learningApi";
 import { incrementChallenge } from "@/lib/challengesApi";
@@ -202,6 +203,7 @@ function writeSavedSessions(sessions: Record<string, SavedRoleplaySession>) {
 
 const RoleplayPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [viewMode, setViewMode] = useViewMode("roleplay-scenarios-view-mode", "grid");
   const [savedSessions, setSavedSessions] = useState<Record<string, SavedRoleplaySession>>(() =>
     readSavedSessions()
   );
@@ -679,16 +681,62 @@ const RoleplayPage: React.FC = () => {
   if (!selectedScenario) {
     return (
       <div className="max-w-5xl mx-auto space-y-6 pb-10">
-        <div className="space-y-1.5">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--neo-ink)] tracking-tight">
-            Roleplay con IA
-          </h1>
-          <p className="text-sm text-[var(--neo-ink-muted)] max-w-2xl">
-            Practica conversaciones reales sin presión. Elige un escenario, dale tu propio contexto
-            si quieres y recibe feedback natural al instante.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="space-y-1.5">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--neo-ink)] tracking-tight">
+              Roleplay con IA
+            </h1>
+            <p className="text-sm text-[var(--neo-ink-muted)] max-w-2xl">
+              Practica conversaciones reales sin presión. Elige un escenario, dale tu propio contexto
+              si quieres y recibe feedback natural al instante.
+            </p>
+          </div>
+          <ViewModeToggle value={viewMode} onChange={setViewMode} />
         </div>
 
+        {viewMode === "list" ? (
+          <div className="neo-raised rounded-2xl divide-y divide-border/50 overflow-hidden">
+            {SCENARIOS.map((sc) => {
+              const Icon = sc.icon;
+              const saved = savedSessions[sc.id];
+              const hasSavedChat = !!saved && saved.messages.length > 1;
+              return (
+                <button
+                  key={sc.id}
+                  type="button"
+                  onClick={() => {
+                    if (hasSavedChat) {
+                      resumeSavedScenario(sc, saved);
+                    } else {
+                      setCustomContext("");
+                      setConfiguringScenario(sc);
+                    }
+                  }}
+                  className="w-full px-4 py-3.5 text-left flex items-center gap-3.5 hover:bg-black/[0.025] dark:hover:bg-white/[0.03] transition-colors"
+                >
+                  <div className="h-10 w-10 rounded-xl bg-[var(--neo-accent)]/12 text-[var(--neo-accent)] flex items-center justify-center shrink-0">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="font-bold text-sm text-[var(--neo-ink)] truncate">{sc.title}</h2>
+                    <p className="text-xs text-[var(--neo-ink-muted)] truncate mt-0.5">
+                      {sc.subtitle}
+                    </p>
+                  </div>
+                  {hasSavedChat ? (
+                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--neo-accent)]/12 text-[var(--neo-accent)] shrink-0">
+                      Continuar ({saved.messages.length})
+                    </span>
+                  ) : (
+                    <span className="text-xs font-semibold text-[var(--neo-accent)] shrink-0">
+                      Iniciar →
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {SCENARIOS.map((sc) => {
             const Icon = sc.icon;
@@ -728,6 +776,7 @@ const RoleplayPage: React.FC = () => {
             );
           })}
         </div>
+        )}
       </div>
     );
   }

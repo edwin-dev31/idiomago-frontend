@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
+import { ViewModeToggle, useViewMode } from "@/components/ui/ViewModeToggle";
 import { SaveToVaultInitialValues, SaveToVaultModal } from "@/components/vault/SaveToVaultModal";
 import { fetchVaultItems } from "@/lib/learningApi";
 import {
@@ -165,6 +166,7 @@ const InterviewPrepPage: React.FC = () => {
   const micSupported = useMemo(() => isSpeechRecognitionSupported(), []);
 
   // Save to Vault integration
+  const [viewMode, setViewMode] = useViewMode("interview-activities-view-mode", "grid");
   const [savedVaultKeys, setSavedVaultKeys] = useState<Set<string>>(() => new Set());
   const [vaultModalOpen, setVaultModalOpen] = useState(false);
   const [vaultInitialValues, setVaultInitialValues] = useState<
@@ -1663,32 +1665,35 @@ const InterviewPrepPage: React.FC = () => {
               ))}
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide pb-0.5">
-              <button
-                type="button"
-                onClick={() => setTypeFilter("ALL")}
-                className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                  typeFilter === "ALL"
-                    ? "neo-inset-sm text-[var(--neo-accent)]"
-                    : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
-                }`}
-              >
-                Todas
-              </button>
-              {Object.entries(ACTIVITY_TYPE_META).map(([key, meta]) => (
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide pb-0.5">
                 <button
-                  key={key}
                   type="button"
-                  onClick={() => setTypeFilter(key)}
+                  onClick={() => setTypeFilter("ALL")}
                   className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                    typeFilter === key
+                    typeFilter === "ALL"
                       ? "neo-inset-sm text-[var(--neo-accent)]"
                       : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
                   }`}
                 >
-                  {meta.shortLabel}
+                  Todas
                 </button>
-              ))}
+                {Object.entries(ACTIVITY_TYPE_META).map(([key, meta]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setTypeFilter(key)}
+                    className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                      typeFilter === key
+                        ? "neo-inset-sm text-[var(--neo-accent)]"
+                        : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
+                    }`}
+                  >
+                    {meta.shortLabel}
+                  </button>
+                ))}
+              </div>
+              <ViewModeToggle value={viewMode} onChange={setViewMode} />
             </div>
           </div>
 
@@ -1719,6 +1724,62 @@ const InterviewPrepPage: React.FC = () => {
             </div>
           ) : (
             <>
+              {viewMode === "list" ? (
+                <div className="neo-raised rounded-2xl divide-y divide-border/50 overflow-hidden">
+                  {paginatedActivities.map((act) => {
+                    const typeMeta = ACTIVITY_TYPE_META[act.activityType] || {
+                      label: act.activityType,
+                      shortLabel: act.activityType,
+                      icon: Sparkles,
+                    };
+                    const TypeIcon = typeMeta.icon;
+                    return (
+                      <button
+                        key={act.id}
+                        type="button"
+                        onClick={() => startSingleActivity(act)}
+                        className="w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-black/[0.025] dark:hover:bg-white/[0.03] transition-colors group"
+                      >
+                        <span className="h-9 w-9 rounded-xl bg-[var(--neo-accent)]/10 text-[var(--neo-accent)] flex items-center justify-center shrink-0">
+                          <TypeIcon className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-bold text-sm text-[var(--neo-ink)] truncate">
+                              {act.title}
+                            </span>
+                            <span
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                                ROLE_BADGE[act.roleFocus] || ROLE_BADGE.GENERAL
+                              }`}
+                            >
+                              {act.roleFocus}
+                            </span>
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[var(--neo-ink-muted)] shrink-0">
+                              {act.level}
+                            </span>
+                          </div>
+                          <p className="text-xs text-[var(--neo-ink-muted)] truncate mt-0.5">
+                            {act.promptEs}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {act.completed && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              {act.bestScore}%
+                            </span>
+                          )}
+                          <span className="hidden sm:inline text-xs font-semibold text-[var(--neo-accent)]">
+                            {act.completed ? "Repasar" : "Entrenar"}
+                          </span>
+                          <ChevronRight className="h-4 w-4 text-[var(--neo-ink-muted)]/60 group-hover:text-[var(--neo-accent)]" />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {paginatedActivities.map((act) => {
                   const typeMeta = ACTIVITY_TYPE_META[act.activityType] || {
@@ -1784,6 +1845,7 @@ const InterviewPrepPage: React.FC = () => {
                   );
                 })}
               </div>
+              )}
 
               {totalPages > 1 && (
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">

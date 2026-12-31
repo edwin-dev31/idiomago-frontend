@@ -6,6 +6,7 @@ import { App as CapacitorApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { SESSION_EXPIRED_EVENT } from "@/lib/axios";
 
 const Login = lazy(() => import("./pages/OAuth/LoginPage"));
 const Register = lazy(() => import("./pages/OAuth/RegisterPage"));
@@ -49,9 +50,19 @@ const App: React.FC = () => {
     const handleStorage = () => {
       setToken(localStorage.getItem("token"));
     };
+    const handleSessionExpired = () => {
+      setToken(null);
+      if (pathnameRef.current !== "/login") {
+        navigate("/login", { replace: true });
+      }
+    };
     window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
-  }, []);
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    };
+  }, [navigate]);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;

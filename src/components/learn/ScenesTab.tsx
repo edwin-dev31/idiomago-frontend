@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
+import { ViewModeToggle, useViewMode } from "@/components/ui/ViewModeToggle";
 import { SaveToVaultInitialValues } from "@/components/vault/SaveToVaultModal";
 import { fetchScenes, LearningSceneDTO, SceneHighlightDTO, SceneLineDTO } from "@/lib/scenesApi";
 import { incrementChallenge } from "@/lib/challengesApi";
@@ -103,6 +104,7 @@ export const ScenesTab: React.FC<ScenesTabProps> = ({
   const [scenes, setScenes] = useState<LearningSceneDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [levelFilter, setLevelFilter] = useState<(typeof LEVELS)[number]>("ALL");
+  const [viewMode, setViewMode] = useViewMode("learn-scenes-view-mode", "grid");
   const [selectedScene, setSelectedScene] = useState<LearningSceneDTO | null>(null);
 
   // Duolingo-style progressive story state
@@ -699,23 +701,78 @@ export const ScenesTab: React.FC<ScenesTabProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1">
-        {LEVELS.map((lvl) => (
-          <button
-            key={lvl}
-            type="button"
-            onClick={() => setLevelFilter(lvl)}
-            className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
-              levelFilter === lvl
-                ? "bg-[var(--neo-accent)] text-white shadow-sm"
-                : "neo-raised text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
-            }`}
-          >
-            {lvl === "ALL" ? "Todos los niveles" : `Nivel ${lvl}`}
-          </button>
-        ))}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1">
+          {LEVELS.map((lvl) => (
+            <button
+              key={lvl}
+              type="button"
+              onClick={() => setLevelFilter(lvl)}
+              className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                levelFilter === lvl
+                  ? "bg-[var(--neo-accent)] text-white shadow-sm"
+                  : "neo-raised text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
+              }`}
+            >
+              {lvl === "ALL" ? "Todos los niveles" : `Nivel ${lvl}`}
+            </button>
+          ))}
+        </div>
+        <ViewModeToggle value={viewMode} onChange={setViewMode} />
       </div>
 
+      {viewMode === "list" ? (
+        <div className="neo-raised rounded-2xl divide-y divide-border/50 overflow-hidden">
+          {filteredScenes.map((scene, idx) => {
+            const highlightCount = scene.lines.reduce((acc, l) => acc + l.highlights.length, 0);
+            const done = !!completedSlugs[scene.slug];
+            return (
+              <button
+                key={scene.id}
+                type="button"
+                onClick={() => openScene(scene)}
+                className="w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-black/[0.025] dark:hover:bg-white/[0.03] transition-colors"
+              >
+                <span className="h-7 w-7 rounded-full bg-[var(--neo-accent)]/12 text-[var(--neo-accent)] text-xs font-extrabold flex items-center justify-center shrink-0">
+                  {idx + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="font-bold text-sm text-[var(--neo-ink)] truncate">
+                      {scene.title}
+                    </h3>
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                        LEVEL_BADGE[scene.level] || "bg-black/10 text-[var(--neo-ink)]"
+                      }`}
+                    >
+                      {scene.level}
+                    </span>
+                    <span className="text-[11px] font-medium text-[var(--neo-accent)] shrink-0">
+                      {scene.situationName}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[var(--neo-ink-muted)] truncate mt-0.5">
+                    {scene.summary}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2.5 shrink-0 text-[11px] text-[var(--neo-ink-muted)]">
+                  {done && (
+                    <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Hecha
+                    </span>
+                  )}
+                  <span className="hidden sm:inline-flex items-center gap-1">
+                    <BookOpen className="h-3.5 w-3.5" />
+                    {highlightCount}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredScenes.map((scene, idx) => {
           const highlightCount = scene.lines.reduce((acc, l) => acc + l.highlights.length, 0);
@@ -771,6 +828,7 @@ export const ScenesTab: React.FC<ScenesTabProps> = ({
           );
         })}
       </div>
+      )}
     </div>
   );
 };
