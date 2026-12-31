@@ -37,13 +37,15 @@ const RATING_OPTIONS: { rating: ReviewRating; label: string; hint: string; class
     rating: "AGAIN",
     label: "Otra vez",
     hint: "No la recordé",
-    className: "border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/15",
+    className:
+      "border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/15",
   },
   {
     rating: "HARD",
     label: "Difícil",
     hint: "Me costó",
-    className: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/15",
+    className:
+      "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/15",
   },
   {
     rating: "GOOD",
@@ -55,7 +57,8 @@ const RATING_OPTIONS: { rating: ReviewRating; label: string; hint: string; class
     rating: "EASY",
     label: "Fácil",
     hint: "Al instante",
-    className: "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15",
+    className:
+      "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15",
   },
 ];
 
@@ -143,14 +146,16 @@ export const VaultItemDetailModal: React.FC<VaultItemDetailModalProps> = ({
     if (!typedAnswer.trim()) return;
     const normalizedInput = normalizeAnswer(typedAnswer);
     const possibleAnswers = item.translatedText
-      .split(/[\/,;]+/)
+      .split(/[/,;]+/)
       .map((part) => normalizeAnswer(part))
       .filter(Boolean);
     const fullNormalized = normalizeAnswer(item.translatedText);
 
     const isMatch =
       normalizedInput === fullNormalized ||
-      possibleAnswers.some((ans) => ans === normalizedInput || (ans.length >= 4 && ans.includes(normalizedInput)));
+      possibleAnswers.some(
+        (ans) => ans === normalizedInput || (ans.length >= 4 && ans.includes(normalizedInput))
+      );
 
     setCheckedResult(isMatch ? "correct" : "incorrect");
     setRevealed(true);
@@ -197,7 +202,9 @@ export const VaultItemDetailModal: React.FC<VaultItemDetailModalProps> = ({
         <DialogHeader className="space-y-3">
           <div className="flex items-center justify-between gap-2 pr-7">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase ${badge.className}`}>
+              <span
+                className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase ${badge.className}`}
+              >
                 {badge.label}
               </span>
               <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase bg-black/[0.04] dark:bg-white/[0.06] text-[var(--neo-ink-muted)]">
@@ -303,7 +310,8 @@ export const VaultItemDetailModal: React.FC<VaultItemDetailModalProps> = ({
 
               {item.literalTranslation && (
                 <p className="text-xs text-[var(--neo-ink-muted)]">
-                  <span className="font-semibold">Literal:</span> &ldquo;{item.literalTranslation}&rdquo;
+                  <span className="font-semibold">Literal:</span> &ldquo;{item.literalTranslation}
+                  &rdquo;
                 </p>
               )}
             </div>
@@ -620,7 +628,13 @@ export const VaultItemDetailModal: React.FC<VaultItemDetailModalProps> = ({
             </Button>
           </div>
 
-          <Button type="button" variant="outline" size="sm" onClick={onClose} className="rounded-xl">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onClose}
+            className="rounded-xl"
+          >
             Cerrar
           </Button>
         </div>

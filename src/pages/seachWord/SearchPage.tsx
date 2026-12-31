@@ -112,9 +112,7 @@ const SearchPage: React.FC = () => {
 
       <div
         className={
-          hasResultsPanel
-            ? "grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
-            : "w-full"
+          hasResultsPanel ? "grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" : "w-full"
         }
       >
         {/* Creation form card — fixed min-height so switching tabs never jumps */}
@@ -200,7 +198,10 @@ const SearchPage: React.FC = () => {
                       <WordCard
                         word={currentWord}
                         onFavoriteToggle={() =>
-                          handleFavoriteToggle(currentWord.wordTranslationId, currentWord.isFavorite)
+                          handleFavoriteToggle(
+                            currentWord.wordTranslationId,
+                            currentWord.isFavorite
+                          )
                         }
                         onChangeImage={() => handleChangeImage(currentWord.wordTranslationId)}
                         onDelete={() => {
@@ -230,7 +231,10 @@ const SearchPage: React.FC = () => {
                       <WordCard
                         word={currentWord}
                         onFavoriteToggle={() =>
-                          handleFavoriteToggle(currentWord.wordTranslationId, currentWord.isFavorite)
+                          handleFavoriteToggle(
+                            currentWord.wordTranslationId,
+                            currentWord.isFavorite
+                          )
                         }
                         onChangeImage={() => handleChangeImage(currentWord.wordTranslationId)}
                         onDelete={() => setWords([])}

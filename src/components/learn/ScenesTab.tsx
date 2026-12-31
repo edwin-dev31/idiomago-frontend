@@ -20,7 +20,12 @@ import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { ViewModeToggle, useViewMode } from "@/components/ui/ViewModeToggle";
 import { SaveToVaultInitialValues } from "@/components/vault/SaveToVaultModal";
-import { fetchScenes, LearningSceneDTO, SceneHighlightDTO, SceneLineDTO } from "@/lib/api/scenesApi";
+import {
+  fetchScenes,
+  LearningSceneDTO,
+  SceneHighlightDTO,
+  SceneLineDTO,
+} from "@/lib/api/scenesApi";
 import { incrementChallenge } from "@/lib/api/challengesApi";
 import { speakText, stopSpeaking } from "@/lib/audio/speech";
 import {
@@ -773,61 +778,65 @@ export const ScenesTab: React.FC<ScenesTabProps> = ({
           })}
         </div>
       ) : (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredScenes.map((scene, idx) => {
-          const highlightCount = scene.lines.reduce((acc, l) => acc + l.highlights.length, 0);
-          const done = !!completedSlugs[scene.slug];
-          return (
-            <button
-              key={scene.id}
-              type="button"
-              onClick={() => openScene(scene)}
-              className={`neo-raised rounded-2xl p-5 text-left hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3 border ${
-                done ? "border-emerald-500/40" : "border-transparent"
-              }`}
-            >
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-6 w-6 rounded-full bg-[var(--neo-accent)]/12 text-[var(--neo-accent)] text-[11px] font-extrabold flex items-center justify-center">
-                      {idx + 1}
-                    </span>
-                    <span
-                      className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
-                        LEVEL_BADGE[scene.level] || "bg-black/10 text-[var(--neo-ink)]"
-                      }`}
-                    >
-                      {scene.level}
-                    </span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredScenes.map((scene, idx) => {
+            const highlightCount = scene.lines.reduce((acc, l) => acc + l.highlights.length, 0);
+            const done = !!completedSlugs[scene.slug];
+            return (
+              <button
+                key={scene.id}
+                type="button"
+                onClick={() => openScene(scene)}
+                className={`neo-raised rounded-2xl p-5 text-left hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3 border ${
+                  done ? "border-emerald-500/40" : "border-transparent"
+                }`}
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-6 w-6 rounded-full bg-[var(--neo-accent)]/12 text-[var(--neo-accent)] text-[11px] font-extrabold flex items-center justify-center">
+                        {idx + 1}
+                      </span>
+                      <span
+                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                          LEVEL_BADGE[scene.level] || "bg-black/10 text-[var(--neo-ink)]"
+                        }`}
+                      >
+                        {scene.level}
+                      </span>
+                    </div>
+                    {done ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Hecha
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-[var(--neo-ink-muted)]">
+                        {scene.sceneType === "STORY" ? "Micro-historia" : "Diálogo"}
+                      </span>
+                    )}
                   </div>
-                  {done ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Hecha
-                    </span>
-                  ) : (
-                    <span className="text-[11px] text-[var(--neo-ink-muted)]">
-                      {scene.sceneType === "STORY" ? "Micro-historia" : "Diálogo"}
-                    </span>
-                  )}
+                  <h3 className="font-bold text-base text-[var(--neo-ink)] leading-snug">
+                    {scene.title}
+                  </h3>
+                  <p className="text-xs text-[var(--neo-ink-muted)] line-clamp-2">
+                    {scene.summary}
+                  </p>
                 </div>
-                <h3 className="font-bold text-base text-[var(--neo-ink)] leading-snug">
-                  {scene.title}
-                </h3>
-                <p className="text-xs text-[var(--neo-ink-muted)] line-clamp-2">{scene.summary}</p>
-              </div>
 
-              <div className="flex items-center justify-between text-[11px] text-[var(--neo-ink-muted)] pt-2 border-t border-border/40">
-                <span className="font-medium text-[var(--neo-accent)]">{scene.situationName}</span>
-                <span className="flex items-center gap-1">
-                  <BookOpen className="h-3.5 w-3.5" />
-                  {highlightCount} expresiones
-                </span>
-              </div>
-            </button>
-          );
-        })}
-      </div>
+                <div className="flex items-center justify-between text-[11px] text-[var(--neo-ink-muted)] pt-2 border-t border-border/40">
+                  <span className="font-medium text-[var(--neo-accent)]">
+                    {scene.situationName}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <BookOpen className="h-3.5 w-3.5" />
+                    {highlightCount} expresiones
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       )}
     </div>
   );

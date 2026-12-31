@@ -1780,71 +1780,71 @@ const InterviewPrepPage: React.FC = () => {
                   })}
                 </div>
               ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {paginatedActivities.map((act) => {
-                  const typeMeta = ACTIVITY_TYPE_META[act.activityType] || {
-                    label: act.activityType,
-                    shortLabel: act.activityType,
-                    icon: Sparkles,
-                  };
-                  const TypeIcon = typeMeta.icon;
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {paginatedActivities.map((act) => {
+                    const typeMeta = ACTIVITY_TYPE_META[act.activityType] || {
+                      label: act.activityType,
+                      shortLabel: act.activityType,
+                      icon: Sparkles,
+                    };
+                    const TypeIcon = typeMeta.icon;
 
-                  return (
-                    <button
-                      key={act.id}
-                      type="button"
-                      onClick={() => startSingleActivity(act)}
-                      className={`neo-raised rounded-2xl p-5 text-left hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3 border ${
-                        act.completed ? "border-emerald-500/35" : "border-transparent"
-                      }`}
-                    >
-                      <div className="space-y-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span
-                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                ROLE_BADGE[act.roleFocus] || ROLE_BADGE.GENERAL
-                              }`}
-                            >
-                              {act.roleFocus}
-                            </span>
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[var(--neo-ink-muted)]">
-                              {CATEGORY_META[act.category]?.label || act.category}
-                            </span>
-                            <span className="text-[10px] font-bold text-[var(--neo-ink-muted)]">
-                              {act.level}
-                            </span>
+                    return (
+                      <button
+                        key={act.id}
+                        type="button"
+                        onClick={() => startSingleActivity(act)}
+                        className={`neo-raised rounded-2xl p-5 text-left hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3 border ${
+                          act.completed ? "border-emerald-500/35" : "border-transparent"
+                        }`}
+                      >
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span
+                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                  ROLE_BADGE[act.roleFocus] || ROLE_BADGE.GENERAL
+                                }`}
+                              >
+                                {act.roleFocus}
+                              </span>
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[var(--neo-ink-muted)]">
+                                {CATEGORY_META[act.category]?.label || act.category}
+                              </span>
+                              <span className="text-[10px] font-bold text-[var(--neo-ink-muted)]">
+                                {act.level}
+                              </span>
+                            </div>
+
+                            {act.completed && (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                {act.bestScore}%
+                              </span>
+                            )}
                           </div>
 
-                          {act.completed && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                              {act.bestScore}%
-                            </span>
-                          )}
+                          <h3 className="font-bold text-base text-[var(--neo-ink)] leading-snug">
+                            {act.title}
+                          </h3>
+                          <p className="text-xs text-[var(--neo-ink-muted)] line-clamp-2">
+                            {act.promptEs}
+                          </p>
                         </div>
 
-                        <h3 className="font-bold text-base text-[var(--neo-ink)] leading-snug">
-                          {act.title}
-                        </h3>
-                        <p className="text-xs text-[var(--neo-ink-muted)] line-clamp-2">
-                          {act.promptEs}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center justify-between text-[11px] pt-2 border-t border-border/40">
-                        <span className="inline-flex items-center gap-1 font-semibold text-[var(--neo-accent)]">
-                          <TypeIcon className="h-3.5 w-3.5" />
-                          {typeMeta.label}
-                        </span>
-                        <span className="text-[var(--neo-ink-muted)] font-medium">
-                          {act.completed ? "Repasar →" : "Entrenar →"}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+                        <div className="flex items-center justify-between text-[11px] pt-2 border-t border-border/40">
+                          <span className="inline-flex items-center gap-1 font-semibold text-[var(--neo-accent)]">
+                            <TypeIcon className="h-3.5 w-3.5" />
+                            {typeMeta.label}
+                          </span>
+                          <span className="text-[var(--neo-ink-muted)] font-medium">
+                            {act.completed ? "Repasar →" : "Entrenar →"}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               )}
 
               {totalPages > 1 && (

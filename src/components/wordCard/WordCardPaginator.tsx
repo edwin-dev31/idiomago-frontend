@@ -3,7 +3,13 @@ import { ChevronRight, Heart, Volume2 } from "lucide-react";
 import { motion } from "framer-motion";
 import WordCard from "./WordCard";
 import WordCardFooterActions from "./WordCardFooterActions";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { ViewModeToggle, useViewMode } from "@/components/ui/ViewModeToggle";
 import { STORAGE_KEYS } from "@/lib/constants/vault";
 import { speakText } from "@/lib/audio/speech";
@@ -118,7 +124,9 @@ const WordCardPaginator: React.FC<WordCardPaginatorProps> = ({
             >
               {/* Thumbnail */}
               <img
-                src={word.imageUrl || "https://images.unsplash.com/photo-1613235527857-bf2d37e5b350"}
+                src={
+                  word.imageUrl || "https://images.unsplash.com/photo-1613235527857-bf2d37e5b350"
+                }
                 alt={word.translatedWord}
                 className="h-11 w-11 rounded-xl object-cover shrink-0 border border-border/50"
               />

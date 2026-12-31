@@ -687,8 +687,8 @@ const RoleplayPage: React.FC = () => {
               Roleplay con IA
             </h1>
             <p className="text-sm text-[var(--neo-ink-muted)] max-w-2xl">
-              Practica conversaciones reales sin presión. Elige un escenario, dale tu propio contexto
-              si quieres y recibe feedback natural al instante.
+              Practica conversaciones reales sin presión. Elige un escenario, dale tu propio
+              contexto si quieres y recibe feedback natural al instante.
             </p>
           </div>
           <ViewModeToggle value={viewMode} onChange={setViewMode} />
@@ -737,45 +737,45 @@ const RoleplayPage: React.FC = () => {
             })}
           </div>
         ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {SCENARIOS.map((sc) => {
-            const Icon = sc.icon;
-            const saved = savedSessions[sc.id];
-            const hasSavedChat = !!saved && saved.messages.length > 1;
-            return (
-              <button
-                key={sc.id}
-                type="button"
-                onClick={() => {
-                  if (hasSavedChat) {
-                    resumeSavedScenario(sc, saved);
-                  } else {
-                    setCustomContext("");
-                    setConfiguringScenario(sc);
-                  }
-                }}
-                className={`neo-raised rounded-2xl p-5 text-left hover:-translate-y-0.5 transition-transform space-y-3 border ${
-                  hasSavedChat ? "border-[var(--neo-accent)]/35" : "border-transparent"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="h-11 w-11 rounded-2xl bg-[var(--neo-accent)]/12 text-[var(--neo-accent)] flex items-center justify-center">
-                    <Icon className="h-5 w-5" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {SCENARIOS.map((sc) => {
+              const Icon = sc.icon;
+              const saved = savedSessions[sc.id];
+              const hasSavedChat = !!saved && saved.messages.length > 1;
+              return (
+                <button
+                  key={sc.id}
+                  type="button"
+                  onClick={() => {
+                    if (hasSavedChat) {
+                      resumeSavedScenario(sc, saved);
+                    } else {
+                      setCustomContext("");
+                      setConfiguringScenario(sc);
+                    }
+                  }}
+                  className={`neo-raised rounded-2xl p-5 text-left hover:-translate-y-0.5 transition-transform space-y-3 border ${
+                    hasSavedChat ? "border-[var(--neo-accent)]/35" : "border-transparent"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="h-11 w-11 rounded-2xl bg-[var(--neo-accent)]/12 text-[var(--neo-accent)] flex items-center justify-center">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    {hasSavedChat && (
+                      <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--neo-accent)]/12 text-[var(--neo-accent)]">
+                        Continuar ({saved.messages.length} msgs)
+                      </span>
+                    )}
                   </div>
-                  {hasSavedChat && (
-                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--neo-accent)]/12 text-[var(--neo-accent)]">
-                      Continuar ({saved.messages.length} msgs)
-                    </span>
-                  )}
-                </div>
-                <div>
-                  <h2 className="font-bold text-base text-[var(--neo-ink)]">{sc.title}</h2>
-                  <p className="text-xs text-[var(--neo-ink-muted)] mt-1">{sc.subtitle}</p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+                  <div>
+                    <h2 className="font-bold text-base text-[var(--neo-ink)]">{sc.title}</h2>
+                    <p className="text-xs text-[var(--neo-ink-muted)] mt-1">{sc.subtitle}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         )}
       </div>
     );

@@ -58,52 +58,52 @@ const SaveMultipleWordForm: React.FC<Props> = ({ onSearch }) => {
   return (
     <div className="w-full flex-1 flex flex-col justify-between gap-4">
       <div className="space-y-4">
-      <div className="space-y-1.5">
-        <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-          Word *
-        </label>
-        <Input
-          maxLength={21}
-          value={word}
-          onChange={(e) => {
-            const val = e.target.value;
-            if (val.length > 20) {
-              toast.error("Word must be 20 characters or less");
-              return;
-            }
-            setWord(val);
-          }}
-          placeholder="e.g. resilient"
-          className="h-10"
-        />
-      </div>
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+            Word *
+          </label>
+          <Input
+            maxLength={21}
+            value={word}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val.length > 20) {
+                toast.error("Word must be 20 characters or less");
+                return;
+              }
+              setWord(val);
+            }}
+            placeholder="e.g. resilient"
+            className="h-10"
+          />
+        </div>
 
-      <div className="space-y-1.5">
-        <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-          Languages *
-        </label>
-        <LanguageSelector
-          onLanguageChange={(codes) => {
-            setLanguageCodes(codes);
-            localStorage.setItem("multi_selectedLanguageCodes", JSON.stringify(codes));
-          }}
-          className="w-full"
-        />
-      </div>
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+            Languages *
+          </label>
+          <LanguageSelector
+            onLanguageChange={(codes) => {
+              setLanguageCodes(codes);
+              localStorage.setItem("multi_selectedLanguageCodes", JSON.stringify(codes));
+            }}
+            className="w-full"
+          />
+        </div>
 
-      <div className="space-y-1.5">
-        <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-          Category *
-        </label>
-        <CategorySelectorWithCreate
-          selected={category.toString()}
-          onSelect={(val) => {
-            const numericVal = parseInt(val, 10);
-            setCategory(numericVal);
-            localStorage.setItem("custom_selectedCategory", numericVal.toString());
-          }}
-        />
-      </div>
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+            Category *
+          </label>
+          <CategorySelectorWithCreate
+            selected={category.toString()}
+            onSelect={(val) => {
+              const numericVal = parseInt(val, 10);
+              setCategory(numericVal);
+              localStorage.setItem("custom_selectedCategory", numericVal.toString());
+            }}
+          />
+        </div>
       </div>
 
       <Button onClick={handleSubmit} className="w-full h-10 rounded-xl font-semibold">

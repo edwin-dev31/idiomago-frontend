@@ -154,8 +154,14 @@ const LearnHubPage: React.FC = () => {
       : "situations";
 
   const [activeTab, setActiveTab] = useState<HubTab>(initialTab);
-  const [situationsViewMode, setSituationsViewMode] = useViewMode("learn-situations-view-mode", "grid");
-  const [expressionsViewMode, setExpressionsViewMode] = useViewMode("learn-expressions-view-mode", "grid");
+  const [situationsViewMode, setSituationsViewMode] = useViewMode(
+    "learn-situations-view-mode",
+    "grid"
+  );
+  const [expressionsViewMode, setExpressionsViewMode] = useViewMode(
+    "learn-expressions-view-mode",
+    "grid"
+  );
   const [pendingSceneSlug, setPendingSceneSlug] = useState<string | null>(null);
   const [showFalseFriendsInfo, setShowFalseFriendsInfo] = useState(false);
   const [savedVaultKeys, setSavedVaultKeys] = useState<Set<string>>(() => new Set());
