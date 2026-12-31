@@ -5,6 +5,8 @@ import {
   BookmarkPlus,
   Check,
   CheckSquare,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Download,
   History,
@@ -66,6 +68,16 @@ const TranslatorPage: React.FC = () => {
   );
   const [selectingHistory, setSelectingHistory] = useState(false);
   const [selectedHistoryIds, setSelectedHistoryIds] = useState<string[]>([]);
+  const [expandedHistoryIds, setExpandedHistoryIds] = useState<Set<string>>(() => new Set());
+
+  const toggleExpandHistory = (id: string) => {
+    setExpandedHistoryIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const [saveModalOpen, setSaveModalOpen] = useState(false);
   const [saveInitialValues, setSaveInitialValues] = useState<SaveToVaultInitialValues | undefined>(
@@ -967,24 +979,28 @@ const TranslatorPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-start">
             {history.slice(0, 9).map((entry) => {
               const isSelected = selectedHistoryIds.includes(entry.id);
+              const isExpanded = expandedHistoryIds.has(entry.id);
+              const isLong = entry.sourceText.length > 36 || entry.translatedText.length > 36;
               return (
                 <div
                   key={entry.id}
-                  className={`group flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl border transition-colors ${
+                  className={`group flex items-start justify-between gap-2.5 px-4 py-3 rounded-2xl border transition-colors ${
                     isSelected
                       ? "border-[var(--neo-accent)] bg-[var(--neo-accent)]/5"
-                      : "border-border/60 hover:border-border"
+                      : isExpanded
+                        ? "border-[var(--neo-accent)]/40 bg-black/[0.02] dark:bg-white/[0.03]"
+                        : "border-border/60 hover:border-border"
                   }`}
                 >
                   {selectingHistory && (
                     <button
                       type="button"
-                      aria-label={isSelected ? "Deselect item" : "Select item"}
+                      aria-label={isSelected ? "Deseleccionar" : "Seleccionar"}
                       onClick={() => toggleHistorySelection(entry.id)}
-                      className={`h-4 w-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
+                      className={`mt-0.5 h-4 w-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
                         isSelected
                           ? "bg-[var(--neo-accent)] border-[var(--neo-accent)] text-white"
                           : "border-border hover:border-[var(--neo-accent)]"
@@ -1015,17 +1031,45 @@ const TranslatorPage: React.FC = () => {
                     }}
                     className="text-left min-w-0 flex-1"
                   >
-                    <p className="text-sm font-medium text-[var(--neo-ink)] truncate">
+                    <p
+                      className={`text-sm font-medium text-[var(--neo-ink)] ${
+                        isExpanded ? "whitespace-pre-wrap break-words leading-snug" : "truncate"
+                      }`}
+                    >
                       {entry.sourceText}
                     </p>
-                    <p className="text-xs text-[var(--neo-ink-muted)] truncate mt-0.5">
-                      {entry.translatedText} · {entry.sourceLang.toUpperCase()} →{" "}
-                      {entry.targetLang.toUpperCase()}
+                    <p
+                      className={`text-xs text-[var(--neo-ink-muted)] mt-1 ${
+                        isExpanded ? "whitespace-pre-wrap break-words leading-relaxed" : "truncate"
+                      }`}
+                    >
+                      {entry.translatedText}
                     </p>
+                    <span className="inline-block text-[10px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)]/75 mt-1">
+                      {entry.sourceLang} → {entry.targetLang}
+                    </span>
                   </button>
 
                   {!selectingHistory && (
                     <div className="flex items-center gap-0.5 shrink-0">
+                      {isLong && (
+                        <button
+                          type="button"
+                          title={isExpanded ? "Collapse sentence" : "Show full sentence"}
+                          aria-label={isExpanded ? "Collapse sentence" : "Show full sentence"}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleExpandHistory(entry.id);
+                          }}
+                          className="h-7 w-7 rounded-lg flex items-center justify-center text-[var(--neo-ink-muted)] hover:text-[var(--neo-accent)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                        >
+                          {isExpanded ? (
+                            <ChevronUp className="h-4 w-4" />
+                          ) : (
+                            <ChevronDown className="h-4 w-4" />
+                          )}
+                        </button>
+                      )}
                       <button
                         type="button"
                         title="Save to Vault"

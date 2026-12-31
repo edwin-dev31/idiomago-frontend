@@ -39,7 +39,7 @@ export function triggerSessionExpired() {
   console.clear();
 
   toast.dismiss();
-  toast.error("Tu sesión se cerró. Por favor, vuelve a iniciar sesión.", {
+  toast.error("Your session has expired. Please log in again.", {
     id: "session-expired",
     duration: 4500,
   });

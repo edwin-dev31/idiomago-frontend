@@ -1,5 +1,5 @@
 import React from "react";
-import { Heart, Volume2 } from "lucide-react";
+import { Globe, Heart, Volume2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Word } from "@/types";
 import WordCardFooterManager from "./WordCardFooterManager";
@@ -92,13 +92,23 @@ const WordCard: React.FC<WordCardProps> = ({
         </div>
 
         <div className="p-5 flex-1 flex flex-col gap-3.5">
-          <div className="flex justify-between items-center gap-2">
-            <h2 className="text-lg md:text-xl font-bold text-[var(--neo-ink)] tracking-tight break-words">
-              {word.translatedWord.toUpperCase()}
-            </h2>
+          <div className="flex justify-between items-start gap-2">
+            <div className="min-w-0 space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-lg md:text-xl font-bold text-[var(--neo-ink)] tracking-tight break-words">
+                  {word.translatedWord.toUpperCase()}
+                </h2>
+                {word.languageName && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--neo-accent)]/12 text-[var(--neo-accent)] border border-[var(--neo-accent)]/25 shrink-0">
+                    <Globe className="h-2.5 w-2.5" />
+                    {word.languageName}
+                  </span>
+                )}
+              </div>
+            </div>
             <button
               type="button"
-              aria-label="Pronounce word"
+              aria-label="Pronunciar palabra"
               onClick={handleSpeak}
               className="neo-icon-btn h-10 w-10 rounded-full flex items-center justify-center shrink-0 text-[var(--neo-accent)]"
             >

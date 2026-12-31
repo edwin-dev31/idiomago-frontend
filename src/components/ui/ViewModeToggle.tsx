@@ -45,7 +45,7 @@ export const ViewModeToggle: React.FC<ViewModeToggleProps> = ({
       <button
         type="button"
         onClick={() => onChange("list")}
-        title="Vista en filas"
+        title="List view"
         aria-pressed={value === "list"}
         className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
           value === "list"
@@ -54,12 +54,12 @@ export const ViewModeToggle: React.FC<ViewModeToggleProps> = ({
         }`}
       >
         <List className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">Filas</span>
+        <span className="hidden sm:inline">List</span>
       </button>
       <button
         type="button"
         onClick={() => onChange("grid")}
-        title="Vista en cuadrícula"
+        title="Grid view"
         aria-pressed={value === "grid"}
         className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
           value === "grid"
@@ -68,7 +68,7 @@ export const ViewModeToggle: React.FC<ViewModeToggleProps> = ({
         }`}
       >
         <LayoutGrid className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">Cuadrícula</span>
+        <span className="hidden sm:inline">Grid</span>
       </button>
     </div>
   );

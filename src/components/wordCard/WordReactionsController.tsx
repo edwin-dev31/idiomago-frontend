@@ -74,8 +74,8 @@ const WordReactionsController: React.FC<Props> = ({ reactions, addReaction, dele
               ? "text-[var(--neo-accent)] bg-[var(--neo-accent)]/12 hover:bg-[var(--neo-accent)]/20"
               : "text-[var(--neo-ink-muted)] hover:text-[var(--neo-accent)] hover:bg-black/5 dark:hover:bg-white/10"
           )}
-          title={userReactionKey ? "Cambiar o quitar reacción" : "Reaccionar"}
-          aria-label="Reaccionar"
+          title={userReactionKey ? "Change or remove reaction" : "React"}
+          aria-label="React"
         >
           <SmilePlus className="w-4 h-4" />
         </button>

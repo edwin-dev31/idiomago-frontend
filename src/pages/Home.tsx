@@ -140,7 +140,7 @@ const Home: React.FC = () => {
             <Link
               to="/practice"
               className="hidden sm:flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-              title="Practice (SRS)"
+              title="Daily Practice (SRS)"
             >
               <GraduationCap className="h-4 w-4 text-[var(--neo-accent)]" />
               <span className="hidden lg:inline">Practice</span>

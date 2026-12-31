@@ -60,7 +60,7 @@ const SaveMultipleWordForm: React.FC<Props> = ({ onSearch }) => {
       <div className="space-y-4">
       <div className="space-y-1.5">
         <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-          Palabra *
+          Word *
         </label>
         <Input
           maxLength={21}
@@ -73,14 +73,14 @@ const SaveMultipleWordForm: React.FC<Props> = ({ onSearch }) => {
             }
             setWord(val);
           }}
-          placeholder="Ej. resilient"
+          placeholder="e.g. resilient"
           className="h-10"
         />
       </div>
 
       <div className="space-y-1.5">
         <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-          Idiomas *
+          Languages *
         </label>
         <LanguageSelector
           onLanguageChange={(codes) => {
@@ -93,7 +93,7 @@ const SaveMultipleWordForm: React.FC<Props> = ({ onSearch }) => {
 
       <div className="space-y-1.5">
         <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-          Categoría *
+          Category *
         </label>
         <CategorySelectorWithCreate
           selected={category.toString()}
@@ -107,7 +107,7 @@ const SaveMultipleWordForm: React.FC<Props> = ({ onSearch }) => {
       </div>
 
       <Button onClick={handleSubmit} className="w-full h-10 rounded-xl font-semibold">
-        Generar con IA
+        Generate with AI
       </Button>
     </div>
   );

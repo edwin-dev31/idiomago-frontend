@@ -84,12 +84,12 @@ const WordCardPaginator: React.FC<WordCardPaginatorProps> = ({
       {/* Top bar: count + Grid/List toggle */}
       <div className="w-full flex items-center justify-between gap-2">
         <p className="text-xs font-medium text-[var(--neo-ink-muted)]">
-          Mostrando{" "}
+          Showing{" "}
           <span className="font-semibold text-[var(--neo-ink)]">
             {words.length === 0 ? 0 : startIndex + 1}–
             {Math.min(startIndex + itemsPerPage, words.length)}
           </span>{" "}
-          de <span className="font-semibold text-[var(--neo-ink)]">{words.length}</span> tarjetas
+          of <span className="font-semibold text-[var(--neo-ink)]">{words.length}</span> cards
         </p>
         <ViewModeToggle
           value={viewMode}

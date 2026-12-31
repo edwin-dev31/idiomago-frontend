@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Activity,
   AlertTriangle,
@@ -143,7 +144,16 @@ const EMPTY_FORM: ExpressionFormState = {
 const PAGE_SIZE = 12;
 
 const LearnHubPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<HubTab>("situations");
+  const [searchParams] = useSearchParams();
+  const initialTabParam = searchParams.get("tab");
+  const initialTab: HubTab =
+    initialTabParam === "scenes" ||
+    initialTabParam === "catalog" ||
+    initialTabParam === "false-friends-quiz"
+      ? initialTabParam
+      : "situations";
+
+  const [activeTab, setActiveTab] = useState<HubTab>(initialTab);
   const [situationsViewMode, setSituationsViewMode] = useViewMode("learn-situations-view-mode", "grid");
   const [expressionsViewMode, setExpressionsViewMode] = useViewMode("learn-expressions-view-mode", "grid");
   const [pendingSceneSlug, setPendingSceneSlug] = useState<string | null>(null);
@@ -160,6 +170,18 @@ const LearnHubPage: React.FC = () => {
   const [situations, setSituations] = useState<LearningSituationDTO[]>([]);
   const [situationSearch, setSituationSearch] = useState("");
   const [selectedSituation, setSelectedSituation] = useState<LearningSituationDTO | null>(null);
+
+  useEffect(() => {
+    const slug = searchParams.get("situation");
+    if (!slug || situations.length === 0) return;
+    const match = situations.find((s) => s.slug === slug);
+    if (match) {
+      setActiveTab("situations");
+      setSelectedSituation(match);
+      setTypeFilter("ALL");
+      setPage(0);
+    }
+  }, [searchParams, situations]);
 
   const [typeFilter, setTypeFilter] = useState<ExpressionType | "ALL">("ALL");
   const [searchQuery, setSearchQuery] = useState("");

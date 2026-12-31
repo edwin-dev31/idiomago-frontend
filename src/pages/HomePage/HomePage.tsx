@@ -7,12 +7,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
+  ArrowRight,
   Briefcase,
   Flame,
   GraduationCap,
   Languages,
   Library,
   MessageSquare,
+  Sparkles,
   Target,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -71,7 +73,7 @@ const HomePage: React.FC = () => {
     : 0;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 py-4">
+    <div className="max-w-5xl mx-auto space-y-7 py-4">
       {/* Greeting + Avatar */}
       <div className="flex flex-col sm:flex-row items-center gap-6">
         <div className="flex flex-col items-center gap-2">
@@ -131,11 +133,38 @@ const HomePage: React.FC = () => {
           </h1>
           <p className="text-sm md:text-base text-[var(--neo-ink-muted)] max-w-xl">
             {summary && summary.dueToday > 0
-              ? `You have ${summary.dueToday} items ready to review today. Keep your memory sharp!`
-              : "Translate words or phrases, save them into your Vault, and review them daily with SM-2."}
+              ? `You have ${summary.dueToday} ${summary.dueToday === 1 ? "item" : "items"} ready to review today. Keep your memory sharp!`
+              : "Translate words or phrases, save them to your Vault, and review them daily with spaced repetition."}
           </p>
         </div>
       </div>
+
+      {/* Primary Hero CTA: Start Daily Practice */}
+      <Link
+        to="/practice"
+        className="group relative overflow-hidden rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 bg-gradient-to-r from-[var(--neo-accent)] to-blue-600 text-white shadow-xl shadow-sky-500/20 hover:shadow-sky-500/30 hover:-translate-y-0.5 transition-all"
+      >
+        <div className="space-y-2 relative z-10">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm text-[11px] font-bold uppercase tracking-wider">
+            <Sparkles className="h-3.5 w-3.5" />
+            {summary && summary.dueToday > 0
+              ? `${summary.dueToday} due today`
+              : "Recommended daily session"}
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Start Daily Practice
+          </h2>
+          <p className="text-sm text-white/85 max-w-xl">
+            Quick active recall, listening, and speaking sessions powered by your personal Vault.
+          </p>
+        </div>
+
+        <span className="relative z-10 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white text-blue-700 font-bold text-sm shadow-md group-hover:scale-[1.02] transition-transform shrink-0">
+          <GraduationCap className="h-5 w-5" />
+          Start Practice
+          <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+        </span>
+      </Link>
 
       {/* Today's Metrics */}
       {summary && (
@@ -154,7 +183,7 @@ const HomePage: React.FC = () => {
             <div>
               <p className="text-xs text-[var(--neo-ink-muted)]">Current Streak</p>
               <p className="text-2xl font-extrabold text-[var(--neo-ink)] mt-0.5">
-                {summary.currentStreakDays} days
+                {summary.currentStreakDays} {summary.currentStreakDays === 1 ? "day" : "days"}
               </p>
             </div>
             <Flame className="h-6 w-6 text-amber-500" />
@@ -178,62 +207,56 @@ const HomePage: React.FC = () => {
         </div>
       )}
 
-      {/* Quick Actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Link
-          to="/practice"
-          className="neo-raised rounded-2xl p-6 hover:-translate-y-0.5 transition-transform space-y-2"
-        >
-          <GraduationCap className="h-6 w-6 text-[var(--neo-accent)]" />
-          <h3 className="font-bold text-[var(--neo-ink)]">Start Daily Practice</h3>
-          <p className="text-xs text-[var(--neo-ink-muted)]">
-            Active recall, listening &amp; speaking sessions powered by SM-2.
-          </p>
-        </Link>
+      {/* Secondary Quick Actions */}
+      <div className="space-y-3">
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--neo-ink-muted)]">
+          More tools
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <Link
+            to="/interview"
+            className="neo-raised rounded-2xl p-4 hover:-translate-y-0.5 transition-transform space-y-1.5"
+          >
+            <Briefcase className="h-5 w-5 text-[var(--neo-accent)]" />
+            <h3 className="font-bold text-sm text-[var(--neo-ink)]">Interview Prep</h3>
+            <p className="text-xs text-[var(--neo-ink-muted)]">
+              Personal, behavioral, situational &amp; technical drills.
+            </p>
+          </Link>
 
-        <Link
-          to="/interview"
-          className="neo-raised rounded-2xl p-6 hover:-translate-y-0.5 transition-transform space-y-2 border border-[var(--neo-accent)]/25"
-        >
-          <Briefcase className="h-6 w-6 text-[var(--neo-accent)]" />
-          <h3 className="font-bold text-[var(--neo-ink)]">Interview Prep</h3>
-          <p className="text-xs text-[var(--neo-ink-muted)]">
-            Personal, behavioral, situational &amp; technical interview drills.
-          </p>
-        </Link>
+          <Link
+            to="/roleplay"
+            className="neo-raised rounded-2xl p-4 hover:-translate-y-0.5 transition-transform space-y-1.5"
+          >
+            <MessageSquare className="h-5 w-5 text-[var(--neo-accent)]" />
+            <h3 className="font-bold text-sm text-[var(--neo-ink)]">AI Roleplay</h3>
+            <p className="text-xs text-[var(--neo-ink-muted)]">
+              Real conversations with instant feedback.
+            </p>
+          </Link>
 
-        <Link
-          to="/roleplay"
-          className="neo-raised rounded-2xl p-6 hover:-translate-y-0.5 transition-transform space-y-2"
-        >
-          <MessageSquare className="h-6 w-6 text-[var(--neo-accent)]" />
-          <h3 className="font-bold text-[var(--neo-ink)]">AI Roleplay</h3>
-          <p className="text-xs text-[var(--neo-ink-muted)]">
-            Practice real conversations with instant feedback and Vault phrases.
-          </p>
-        </Link>
+          <Link
+            to="/translate"
+            className="neo-raised rounded-2xl p-4 hover:-translate-y-0.5 transition-transform space-y-1.5"
+          >
+            <Languages className="h-5 w-5 text-[var(--neo-accent)]" />
+            <h3 className="font-bold text-sm text-[var(--neo-ink)]">Translator</h3>
+            <p className="text-xs text-[var(--neo-ink-muted)]">
+              Translate sentences and save them in 1 click.
+            </p>
+          </Link>
 
-        <Link
-          to="/translate"
-          className="neo-raised rounded-2xl p-6 hover:-translate-y-0.5 transition-transform space-y-2"
-        >
-          <Languages className="h-6 w-6 text-[var(--neo-accent)]" />
-          <h3 className="font-bold text-[var(--neo-ink)]">Open Translator</h3>
-          <p className="text-xs text-[var(--neo-ink-muted)]">
-            Translate words or sentences locally and save them in 1 click.
-          </p>
-        </Link>
-
-        <Link
-          to="/vault"
-          className="neo-raised rounded-2xl p-6 hover:-translate-y-0.5 transition-transform space-y-2"
-        >
-          <Library className="h-6 w-6 text-[var(--neo-accent)]" />
-          <h3 className="font-bold text-[var(--neo-ink)]">My Vault &amp; Groups</h3>
-          <p className="text-xs text-[var(--neo-ink-muted)]">
-            Organize saved words, phrases, notes, and personal collections.
-          </p>
-        </Link>
+          <Link
+            to="/vault"
+            className="neo-raised rounded-2xl p-4 hover:-translate-y-0.5 transition-transform space-y-1.5"
+          >
+            <Library className="h-5 w-5 text-[var(--neo-accent)]" />
+            <h3 className="font-bold text-sm text-[var(--neo-ink)]">My Vault</h3>
+            <p className="text-xs text-[var(--neo-ink-muted)]">
+              Organize your personal vocabulary and groups.
+            </p>
+          </Link>
+        </div>
       </div>
     </div>
   );

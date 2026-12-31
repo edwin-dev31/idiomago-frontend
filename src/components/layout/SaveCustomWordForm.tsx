@@ -30,14 +30,14 @@ const SaveCustomWordForm: React.FC<Props> = ({ onSearch }) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!word.trim()) return toast.error("La palabra es obligatoria");
-    if (!language) return toast.error("El idioma es obligatorio");
-    if (!category) return toast.error("La categoría es obligatoria");
-    if (!description.trim()) return toast.error("La descripción es obligatoria");
-    if (!example.trim()) return toast.error("El ejemplo es obligatorio");
+    if (!word.trim()) return toast.error("Word is required");
+    if (!language) return toast.error("Language is required");
+    if (!category) return toast.error("Category is required");
+    if (!description.trim()) return toast.error("Description is required");
+    if (!example.trim()) return toast.error("Example is required");
 
     const user = Number(localStorage.getItem("userId"));
-    if (!user) return toast.error("Usuario no encontrado");
+    if (!user) return toast.error("User not found");
 
     onSearch({
       user,
@@ -66,11 +66,11 @@ const SaveCustomWordForm: React.FC<Props> = ({ onSearch }) => {
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
         <div className="sm:col-span-7 space-y-1">
           <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-            Palabra *
+            Word *
           </label>
           <Input
             maxLength={20}
-            placeholder="Ej. resilient"
+            placeholder="e.g. resilient"
             value={word}
             onChange={(e) => setWord(e.target.value)}
             className="h-10"
@@ -79,12 +79,12 @@ const SaveCustomWordForm: React.FC<Props> = ({ onSearch }) => {
 
         <div className="sm:col-span-5 space-y-1">
           <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-            Visibilidad
+            Visibility
           </label>
           <div className="grid grid-cols-2 gap-1 p-1 h-10 rounded-xl bg-black/[0.04] dark:bg-white/[0.05] border border-border/50">
             {[
-              { label: "Privada", value: Visibility.PRIVATE, icon: Lock },
-              { label: "Pública", value: Visibility.PUBLIC, icon: Globe },
+              { label: "Private", value: Visibility.PRIVATE, icon: Lock },
+              { label: "Public", value: Visibility.PUBLIC, icon: Globe },
             ].map(({ label, value, icon: Icon }) => {
               const active = visibility === value;
               return (
@@ -111,10 +111,10 @@ const SaveCustomWordForm: React.FC<Props> = ({ onSearch }) => {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1">
           <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-            Idioma *
+            Language *
           </label>
           <SingleSelector
-            title="Seleccionar idioma"
+            title="Select language"
             options={languages.map((lang) => ({
               label: lang.label,
               value: lang.code,
@@ -131,7 +131,7 @@ const SaveCustomWordForm: React.FC<Props> = ({ onSearch }) => {
 
         <div className="space-y-1">
           <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-            Categoría *
+            Category *
           </label>
           <CategorySelectorWithCreate
             selected={category.toString()}
@@ -149,7 +149,7 @@ const SaveCustomWordForm: React.FC<Props> = ({ onSearch }) => {
         <div className="space-y-1">
           <div className="flex items-center justify-between">
             <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)]">
-              Descripción *
+              Description *
             </label>
             <span className="text-[10px] text-[var(--neo-ink-muted)]/70 tabular-nums">
               {description.length}/100
@@ -158,7 +158,7 @@ const SaveCustomWordForm: React.FC<Props> = ({ onSearch }) => {
           <Textarea
             rows={3}
             maxLength={100}
-            placeholder="Significado o explicación breve"
+            placeholder="Short meaning or explanation"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             className="resize-none text-sm min-h-[96px]"
@@ -168,7 +168,7 @@ const SaveCustomWordForm: React.FC<Props> = ({ onSearch }) => {
         <div className="space-y-1">
           <div className="flex items-center justify-between">
             <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)]">
-              Ejemplo *
+              Example *
             </label>
             <span className="text-[10px] text-[var(--neo-ink-muted)]/70 tabular-nums">
               {example.length}/100
@@ -177,7 +177,7 @@ const SaveCustomWordForm: React.FC<Props> = ({ onSearch }) => {
           <Textarea
             rows={3}
             maxLength={100}
-            placeholder="Oración usando la palabra en contexto"
+            placeholder="Example sentence in context"
             value={example}
             onChange={(e) => setExample(e.target.value)}
             className="resize-none text-sm min-h-[96px]"
@@ -187,7 +187,7 @@ const SaveCustomWordForm: React.FC<Props> = ({ onSearch }) => {
       </div>
 
       <Button type="submit" className="w-full h-10 rounded-xl font-semibold">
-        Guardar tarjeta
+        Save card
       </Button>
     </form>
   );

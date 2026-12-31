@@ -103,10 +103,10 @@ const SearchPage: React.FC = () => {
       {/* Fixed header (never changes height between tabs) */}
       <div className={`mb-5 space-y-1 ${hasResultsPanel ? "text-left" : "text-center"}`}>
         <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--neo-ink)] tracking-tight">
-          Crear tarjetas
+          Create Cards
         </h1>
         <p className="text-xs sm:text-sm text-[var(--neo-ink-muted)]">
-          Genera traducciones automáticas con IA o crea una tarjeta personalizada.
+          Generate multi-language flashcards with AI or create a custom card manually.
         </p>
       </div>
 
@@ -134,7 +134,7 @@ const SearchPage: React.FC = () => {
               }`}
             >
               <Brain className="h-3.5 w-3.5" />
-              Generar con IA
+              Generate with AI
             </button>
             <button
               type="button"
@@ -146,7 +146,7 @@ const SearchPage: React.FC = () => {
               }`}
             >
               <PenSquare className="h-3.5 w-3.5" />
-              Crear manual
+              Create manually
             </button>
           </div>
 
@@ -165,10 +165,10 @@ const SearchPage: React.FC = () => {
                 <Loader2 className="h-8 w-8 text-[var(--neo-accent)] animate-spin" />
                 <div className="space-y-1">
                   <p className="text-sm font-bold text-[var(--neo-ink)]">
-                    {mode === "ai" ? "Generando tarjetas con IA..." : "Guardando tu tarjeta..."}
+                    {mode === "ai" ? "Generating cards with AI..." : "Saving your card..."}
                   </p>
                   <p className="text-xs text-[var(--neo-ink-muted)]">
-                    Preparando traducciones, ejemplos e imagen
+                    Preparing translations, examples, and image
                   </p>
                 </div>
               </div>
@@ -178,8 +178,8 @@ const SearchPage: React.FC = () => {
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--neo-ink)]">
                     <Sparkles className="h-3.5 w-3.5 text-[var(--neo-accent)]" />
                     {words.length === 1
-                      ? "1 tarjeta creada"
-                      : `${currentIndex + 1} de ${words.length} tarjetas`}
+                      ? "1 card created"
+                      : `${currentIndex + 1} of ${words.length} cards`}
                   </span>
                   <button
                     type="button"
@@ -190,7 +190,7 @@ const SearchPage: React.FC = () => {
                     className="inline-flex items-center gap-1 text-xs font-medium text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
-                    Limpiar vista
+                    Clear view
                   </button>
                 </div>
 

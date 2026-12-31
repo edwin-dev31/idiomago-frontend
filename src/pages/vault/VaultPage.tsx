@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   ChevronRight,
   Dumbbell,
@@ -33,14 +34,23 @@ import { VaultItemDetailModal } from "@/components/vault/VaultItemDetailModal";
 import { ViewModeToggle, useViewMode } from "@/components/ui/ViewModeToggle";
 import { GROUP_COLORS, MASTERY_BADGES, STORAGE_KEYS } from "@/lib/constants/vault";
 
+const VALID_STATUSES: MasteryStatus[] = ["NEW", "LEARNING", "REVIEWING", "MASTERED"];
+
 const VaultPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const initialStatusParam = searchParams.get("status") as MasteryStatus | null;
+  const initialStatus =
+    initialStatusParam && VALID_STATUSES.includes(initialStatusParam)
+      ? initialStatusParam
+      : undefined;
+
   const [items, setItems] = useState<LearningItem[]>([]);
   const [collections, setCollections] = useState<CollectionDTO[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => searchParams.get("q") || "");
   const [selectedCollectionId, setSelectedCollectionId] = useState<number | undefined>(undefined);
-  const [selectedStatus, setSelectedStatus] = useState<MasteryStatus | undefined>(undefined);
+  const [selectedStatus, setSelectedStatus] = useState<MasteryStatus | undefined>(initialStatus);
   const [selectedType, setSelectedType] = useState<LearningItemType | undefined>(undefined);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
@@ -161,7 +171,15 @@ const VaultPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-8">
+    <div className="max-w-6xl mx-auto space-y-5 pb-8">
+      {/* Clear section identity */}
+      <div className="space-y-0.5">
+        <h2 className="text-xl font-extrabold text-[var(--neo-ink)] tracking-tight">My Vault</h2>
+        <p className="text-xs sm:text-sm text-[var(--neo-ink-muted)]">
+          Your personal vocabulary for daily spaced repetition (SRS), organized by groups.
+        </p>
+      </div>
+
       {/* Search + Primary actions */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative flex-1 max-w-md">
@@ -176,7 +194,7 @@ const VaultPage: React.FC = () => {
               }
               setPage(0);
             }}
-            placeholder="Buscar en todas las palabras, expresiones y frases..."
+            placeholder="Search across all words, expressions, and phrases..."
             className="pl-10 pr-9 h-10"
           />
           {query && (
@@ -186,7 +204,7 @@ const VaultPage: React.FC = () => {
                 setQuery("");
                 setPage(0);
               }}
-              aria-label="Limpiar búsqueda"
+              aria-label="Clear search"
               className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
             >
               <X className="h-3.5 w-3.5" />
@@ -322,7 +340,7 @@ const VaultPage: React.FC = () => {
                   : "text-[var(--neo-ink-muted)] hover:bg-black/5 dark:hover:bg-white/5"
               }`}
             >
-              Todos
+              All
             </button>
             {(["WORD", "EXPRESSION", "PHRASE"] as LearningItemType[]).map((tp) => {
               const active = selectedType === tp;
@@ -370,14 +388,12 @@ const VaultPage: React.FC = () => {
           return (
             <div className="neo-raised rounded-3xl p-10 text-center space-y-3 max-w-md mx-auto my-8">
               <p className="text-base font-semibold text-[var(--neo-ink)]">
-                {hasActiveFilters
-                  ? "No se encontraron resultados"
-                  : "Tu Bóveda está vacía"}
+                {hasActiveFilters ? "No matching items" : "Your Vault is empty"}
               </p>
               <p className="text-sm text-[var(--neo-ink-muted)]">
                 {hasActiveFilters
-                  ? "Prueba limpiando los filtros o buscando con otro término."
-                  : "Guarda palabras o frases desde el Traductor, impórtalas desde Excel o agrega una manualmente."}
+                  ? "Try clearing your filters or searching with another term."
+                  : "Save words or phrases from the Translator, import from Excel, or add one manually."}
               </p>
               {hasActiveFilters ? (
                 <Button
@@ -392,7 +408,7 @@ const VaultPage: React.FC = () => {
                   }}
                   className="rounded-xl mt-2"
                 >
-                  Limpiar filtros
+                  Clear filters
                 </Button>
               ) : (
                 <Button
@@ -403,7 +419,7 @@ const VaultPage: React.FC = () => {
                   }}
                   className="rounded-xl mt-2"
                 >
-                  <Plus className="h-4 w-4 mr-1" /> Agregar primera palabra
+                  <Plus className="h-4 w-4 mr-1" /> Add first item
                 </Button>
               )}
             </div>
@@ -506,7 +522,7 @@ const VaultPage: React.FC = () => {
                     className="h-7 px-2 rounded-lg inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--neo-accent)] bg-[var(--neo-accent)]/10 hover:bg-[var(--neo-accent)]/20 transition-colors"
                   >
                     <Dumbbell className="h-3.5 w-3.5" />
-                    <span className="hidden md:inline">Practicar</span>
+                    <span className="hidden md:inline">Practice</span>
                   </button>
                   <button
                     type="button"
@@ -650,7 +666,7 @@ const VaultPage: React.FC = () => {
                     className="inline-flex items-center gap-1 font-semibold text-[var(--neo-accent)] hover:underline"
                   >
                     <Dumbbell className="h-3.5 w-3.5" />
-                    Practicar
+                    Practice
                   </button>
 
                   <div className="flex items-center gap-1">
