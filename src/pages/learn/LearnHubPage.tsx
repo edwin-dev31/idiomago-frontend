@@ -34,8 +34,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { SaveToVaultInitialValues, SaveToVaultModal } from "@/components/vault/SaveToVaultModal";
 import { ScenesTab } from "@/components/learn/ScenesTab";
 import { ViewModeToggle, useViewMode } from "@/components/ui/ViewModeToggle";
-import { incrementChallenge } from "@/lib/challengesApi";
-import { fetchVaultItems } from "@/lib/learningApi";
+import { incrementChallenge } from "@/lib/api/challengesApi";
+import { fetchVaultItems } from "@/lib/api/learningApi";
 import {
   createExploreExpression,
   ExpressionRegister,
@@ -44,8 +44,8 @@ import {
   fetchSituations,
   LearningExpressionDTO,
   LearningSituationDTO,
-} from "@/lib/exploreApi";
-import { speakText } from "@/lib/speech";
+} from "@/lib/api/exploreApi";
+import { speakText } from "@/lib/audio/speech";
 
 type HubTab = "situations" | "scenes" | "catalog" | "false-friends-quiz";
 
@@ -766,8 +766,14 @@ const LearnHubPage: React.FC = () => {
                   <Search className="h-4 w-4 text-[var(--neo-ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <Input
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Buscar expresión o significado..."
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setSearchQuery(next);
+                      if (next.trim() && typeFilter !== "ALL") {
+                        setTypeFilter("ALL");
+                      }
+                    }}
+                    placeholder="Buscar en todo el catálogo..."
                     className="pl-10 h-10"
                   />
                 </div>

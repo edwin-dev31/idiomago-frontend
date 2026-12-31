@@ -19,9 +19,9 @@ import {
   fetchProgressHistory,
   fetchProgressSummary,
   updateDailyGoal,
-} from "@/lib/learningApi";
-import { ChallengeProgressDTO, fetchMyChallenges } from "@/lib/challengesApi";
-import { speakText } from "@/lib/speech";
+} from "@/lib/api/learningApi";
+import { ChallengeProgressDTO, fetchMyChallenges } from "@/lib/api/challengesApi";
+import { speakText } from "@/lib/audio/speech";
 
 const STATUS_META: {
   key: MasteryStatus;

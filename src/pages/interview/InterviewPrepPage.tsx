@@ -32,7 +32,7 @@ import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { ViewModeToggle, useViewMode } from "@/components/ui/ViewModeToggle";
 import { SaveToVaultInitialValues, SaveToVaultModal } from "@/components/vault/SaveToVaultModal";
-import { fetchVaultItems } from "@/lib/learningApi";
+import { fetchVaultItems } from "@/lib/api/learningApi";
 import {
   TYPICAL_INTERVIEW_QUESTIONS,
   TypicalInterviewQuestion,
@@ -45,14 +45,14 @@ import {
   InterviewActivityDTO,
   InterviewHubResponseDTO,
   InterviewVocabDTO,
-} from "@/lib/interviewApi";
-import { speakText, stopSpeaking } from "@/lib/speech";
+} from "@/lib/api/interviewApi";
+import { speakText, stopSpeaking } from "@/lib/audio/speech";
 import {
   BrowserSpeechRecognition,
   isSpeechRecognitionSupported,
   scorePronunciation,
   startSpeechRecognition,
-} from "@/lib/speechRecognition";
+} from "@/lib/audio/speechRecognition";
 
 const ROLE_FILTERS = [
   { id: "ALL", label: "Todos los roles" },

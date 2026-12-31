@@ -7,7 +7,7 @@ import WordCardOptionsDropdown from "./WordCardOptionsDropdown";
 import { deleteTranslation } from "@/lib/hooks/Words/useWordEdit";
 import useShareModal from "@/lib/hooks/Words/useShareModal";
 import useEditModal from "@/lib/hooks/Words/useEditModal";
-import { speakText } from "@/lib/speech";
+import { speakText } from "@/lib/audio/speech";
 
 interface WordCardProps {
   word: Word;

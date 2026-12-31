@@ -20,15 +20,15 @@ import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { ViewModeToggle, useViewMode } from "@/components/ui/ViewModeToggle";
 import { SaveToVaultInitialValues } from "@/components/vault/SaveToVaultModal";
-import { fetchScenes, LearningSceneDTO, SceneHighlightDTO, SceneLineDTO } from "@/lib/scenesApi";
-import { incrementChallenge } from "@/lib/challengesApi";
-import { speakText, stopSpeaking } from "@/lib/speech";
+import { fetchScenes, LearningSceneDTO, SceneHighlightDTO, SceneLineDTO } from "@/lib/api/scenesApi";
+import { incrementChallenge } from "@/lib/api/challengesApi";
+import { speakText, stopSpeaking } from "@/lib/audio/speech";
 import {
   BrowserSpeechRecognition,
   isSpeechRecognitionSupported,
   scorePronunciation,
   startSpeechRecognition,
-} from "@/lib/speechRecognition";
+} from "@/lib/audio/speechRecognition";
 
 interface ScenesTabProps {
   onSaveToVault: (initialValues: SaveToVaultInitialValues) => void;

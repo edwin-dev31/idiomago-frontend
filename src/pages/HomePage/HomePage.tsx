@@ -18,7 +18,7 @@ import {
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAvatarCropper } from "@/lib/hooks/Users/useAvatarCropper";
-import { fetchProgressSummary } from "@/lib/learningApi";
+import { fetchProgressSummary } from "@/lib/api/learningApi";
 import { ProgressSummary } from "@/types";
 
 const HomePage: React.FC = () => {

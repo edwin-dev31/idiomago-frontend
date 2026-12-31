@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useState, useEffect, useRef } from "react";
-import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Toaster, toast } from "react-hot-toast";
 import { Capacitor } from "@capacitor/core";
 import { App as CapacitorApp } from "@capacitor/app";
@@ -24,7 +24,6 @@ const ProgressPage = lazy(() => import("@/pages/progress/ProgressPage"));
 const DashboardPage = lazy(() => import("@/pages/dashboard/DashboardPage"));
 const FavoritePage = lazy(() => import("@/pages/favorite/FavoritePage"));
 const FilterPage = lazy(() => import("@/pages/filters/FilterPage"));
-const SavePage = lazy(() => import("@/pages/save/SavePage"));
 const SearchPage = lazy(() => import("@/pages/seachWord/SearchPage"));
 const MyWordsPage = lazy(() => import("@/pages/myWord/MyWordPage"));
 
@@ -140,7 +139,7 @@ const App: React.FC = () => {
             <Route path="progress" element={<ProgressPage />} />
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="search" element={<SearchPage />} />
-            <Route path="save" element={<SavePage />} />
+            <Route path="save" element={<Navigate to="/search?mode=manual" replace />} />
             <Route path="filter" element={<FilterPage />} />
             <Route path="favorites" element={<FavoritePage />} />
             <Route path="myWords" element={<MyWordsPage />} />

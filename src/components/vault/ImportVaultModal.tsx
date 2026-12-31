@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { BatchImportResult, CollectionDTO } from "@/types";
-import { downloadVaultImportTemplate, importVaultItems } from "@/lib/learningApi";
+import { downloadVaultImportTemplate, importVaultItems } from "@/lib/api/learningApi";
 import { TRANSLATOR_LANGUAGES } from "@/lib/nativeTranslator";
 
 interface ImportVaultModalProps {

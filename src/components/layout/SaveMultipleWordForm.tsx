@@ -56,14 +56,11 @@ const SaveMultipleWordForm: React.FC<Props> = ({ onSearch }) => {
   };
 
   return (
-    <div className="w-full space-y-4">
-      <h2 className="text-xl font-bold text-center text-[var(--neo-ink)] tracking-tight mb-2">
-        Search or save words with AI
-      </h2>
-
+    <div className="w-full flex-1 flex flex-col justify-between gap-4">
+      <div className="space-y-4">
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-          Word *
+        <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+          Palabra *
         </label>
         <Input
           maxLength={21}
@@ -76,13 +73,14 @@ const SaveMultipleWordForm: React.FC<Props> = ({ onSearch }) => {
             }
             setWord(val);
           }}
-          placeholder="Enter word"
+          placeholder="Ej. resilient"
+          className="h-10"
         />
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-          Languages *
+        <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+          Idiomas *
         </label>
         <LanguageSelector
           onLanguageChange={(codes) => {
@@ -94,8 +92,8 @@ const SaveMultipleWordForm: React.FC<Props> = ({ onSearch }) => {
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
-          Category *
+        <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--neo-ink-muted)] block">
+          Categoría *
         </label>
         <CategorySelectorWithCreate
           selected={category.toString()}
@@ -106,9 +104,10 @@ const SaveMultipleWordForm: React.FC<Props> = ({ onSearch }) => {
           }}
         />
       </div>
+      </div>
 
-      <Button onClick={handleSubmit} size="lg" className="w-full rounded-2xl mt-2">
-        Search
+      <Button onClick={handleSubmit} className="w-full h-10 rounded-xl font-semibold">
+        Generar con IA
       </Button>
     </div>
   );

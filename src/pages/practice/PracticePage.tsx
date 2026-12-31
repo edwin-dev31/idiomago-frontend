@@ -22,15 +22,15 @@ import {
   fetchDifficultItems,
   fetchPracticeQueue,
   submitPracticeReview,
-} from "@/lib/learningApi";
-import { incrementChallenge } from "@/lib/challengesApi";
-import { speakText } from "@/lib/speech";
+} from "@/lib/api/learningApi";
+import { incrementChallenge } from "@/lib/api/challengesApi";
+import { speakText } from "@/lib/audio/speech";
 import {
   BrowserSpeechRecognition,
   isSpeechRecognitionSupported,
   scorePronunciation,
   startSpeechRecognition,
-} from "@/lib/speechRecognition";
+} from "@/lib/audio/speechRecognition";
 
 function normalizeAnswer(input: string): string {
   return input

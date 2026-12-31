@@ -23,15 +23,15 @@ import {
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { ViewModeToggle, useViewMode } from "@/components/ui/ViewModeToggle";
-import { sendRoleplayReply, RoleplayTurnDTO } from "@/lib/roleplayApi";
-import { fetchVaultItems } from "@/lib/learningApi";
-import { incrementChallenge } from "@/lib/challengesApi";
-import { speakText, stopSpeaking } from "@/lib/speech";
+import { sendRoleplayReply, RoleplayTurnDTO } from "@/lib/api/roleplayApi";
+import { fetchVaultItems } from "@/lib/api/learningApi";
+import { incrementChallenge } from "@/lib/api/challengesApi";
+import { speakText, stopSpeaking } from "@/lib/audio/speech";
 import {
   BrowserSpeechRecognition,
   isSpeechRecognitionSupported,
   startSpeechRecognition,
-} from "@/lib/speechRecognition";
+} from "@/lib/audio/speechRecognition";
 
 interface RoleplayScenario {
   id: string;

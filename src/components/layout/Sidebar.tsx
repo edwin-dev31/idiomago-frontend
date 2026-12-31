@@ -10,7 +10,6 @@ import {
   TrendingUp,
   LayoutDashboard,
   Brain,
-  DiamondPlus,
   BookText,
   Filter,
   Bookmark,
@@ -62,8 +61,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onLogout, userInfo, collapsed = false
 
   const exploreItems: MenuItem[] = [
     { id: "dashboard", label: "Explore", icon: LayoutDashboard, path: "/dashboard" },
-    { id: "search", label: "AI Search", icon: Brain, path: "/search" },
-    { id: "save", label: "Save word", icon: DiamondPlus, path: "/save" },
+    { id: "search", label: "AI & Create", icon: Brain, path: "/search" },
     { id: "myWords", label: "My words", icon: BookText, path: "/myWords" },
     { id: "filter", label: "Filter", icon: Filter, path: "/filter" },
     { id: "favorites", label: "Favorites", icon: Bookmark, path: "/favorites" },

@@ -18,7 +18,7 @@ import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LocalTranslationHistoryItem, RefineTranslationResponse } from "@/types";
-import { refineContextualTranslation, translateWithBackend } from "@/lib/learningApi";
+import { refineContextualTranslation, translateWithBackend } from "@/lib/api/learningApi";
 import {
   TRANSLATOR_LANGUAGES,
   checkPairAvailability,
@@ -32,7 +32,7 @@ import {
   removeTranslationHistoryItems,
   translateWithNativeApi,
 } from "@/lib/nativeTranslator";
-import { speakText } from "@/lib/speech";
+import { speakText } from "@/lib/audio/speech";
 import { DetectedExpression, extractExpressionsAndWords } from "@/lib/expressionDetector";
 import { lookupIdiomMeaning } from "@/lib/data/expressionsData";
 import { SaveToVaultInitialValues, SaveToVaultModal } from "@/components/vault/SaveToVaultModal";

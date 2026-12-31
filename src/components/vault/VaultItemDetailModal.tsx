@@ -27,22 +27,10 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { LearningItem, MasteryStatus, ReviewRating } from "@/types";
-import { submitPracticeReview } from "@/lib/learningApi";
-import { speakText } from "@/lib/speech";
-
-const MASTERY_BADGES: Record<MasteryStatus, { label: string; className: string }> = {
-  NEW: { label: "Nuevo", className: "bg-sky-500/12 text-sky-600 dark:text-sky-400" },
-  LEARNING: { label: "Aprendiendo", className: "bg-amber-500/12 text-amber-600 dark:text-amber-400" },
-  REVIEWING: {
-    label: "Repasando",
-    className: "bg-violet-500/12 text-violet-600 dark:text-violet-400",
-  },
-  MASTERED: {
-    label: "Dominado",
-    className: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
-  },
-};
+import { LearningItem, ReviewRating } from "@/types";
+import { submitPracticeReview } from "@/lib/api/learningApi";
+import { speakText } from "@/lib/audio/speech";
+import { MASTERY_BADGES } from "@/lib/constants/vault";
 
 const RATING_OPTIONS: { rating: ReviewRating; label: string; hint: string; className: string }[] = [
   {

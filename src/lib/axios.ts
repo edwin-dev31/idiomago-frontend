@@ -1,5 +1,6 @@
 import axios, { AxiosError } from "axios";
 import toast from "react-hot-toast";
+import { STORAGE_KEYS } from "@/lib/constants/vault";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? "http://localhost:1731/idiomago";
 
@@ -32,8 +33,8 @@ export function triggerSessionExpired() {
   if (isHandlingSessionExpiry) return;
   isHandlingSessionExpiry = true;
 
-  localStorage.removeItem("token");
-  localStorage.removeItem("userId");
+  localStorage.removeItem(STORAGE_KEYS.TOKEN);
+  localStorage.removeItem(STORAGE_KEYS.USER_ID);
 
   console.clear();
 
@@ -59,7 +60,7 @@ javaAPI.interceptors.request.use((config) => {
     return config;
   }
 
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
   if (isHandlingSessionExpiry || (token && isTokenExpired(token))) {
     triggerSessionExpired();
     return Promise.reject(new axios.CanceledError("Session expired"));

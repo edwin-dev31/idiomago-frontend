@@ -25,27 +25,13 @@ import {
   fetchCollections,
   fetchVaultItems,
   toggleVaultItemStudy,
-} from "@/lib/learningApi";
-import { speakText } from "@/lib/speech";
+} from "@/lib/api/learningApi";
+import { speakText } from "@/lib/audio/speech";
 import { SaveToVaultModal } from "@/components/vault/SaveToVaultModal";
 import { ImportVaultModal } from "@/components/vault/ImportVaultModal";
 import { VaultItemDetailModal } from "@/components/vault/VaultItemDetailModal";
 import { ViewModeToggle, useViewMode } from "@/components/ui/ViewModeToggle";
-
-const MASTERY_BADGES: Record<MasteryStatus, { label: string; className: string }> = {
-  NEW: { label: "New", className: "bg-sky-500/12 text-sky-600 dark:text-sky-400" },
-  LEARNING: { label: "Learning", className: "bg-amber-500/12 text-amber-600 dark:text-amber-400" },
-  REVIEWING: {
-    label: "Reviewing",
-    className: "bg-violet-500/12 text-violet-600 dark:text-violet-400",
-  },
-  MASTERED: {
-    label: "Mastered",
-    className: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
-  },
-};
-
-const GROUP_COLORS = ["#0ea5e9", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#ef4444"];
+import { GROUP_COLORS, MASTERY_BADGES, STORAGE_KEYS } from "@/lib/constants/vault";
 
 const VaultPage: React.FC = () => {
   const [items, setItems] = useState<LearningItem[]>([]);
@@ -65,7 +51,7 @@ const VaultPage: React.FC = () => {
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [detailItemId, setDetailItemId] = useState<number | null>(null);
   const [detailInitialTab, setDetailInitialTab] = useState<"details" | "exercise">("details");
-  const [viewMode, setViewMode] = useViewMode("vault-view-mode", "list");
+  const [viewMode, setViewMode] = useViewMode(STORAGE_KEYS.VAULT_VIEW_MODE, "list");
 
   const [groupModalOpen, setGroupModalOpen] = useState(false);
   const [newGroupName, setNewGroupName] = useState("");
@@ -183,12 +169,29 @@ const VaultPage: React.FC = () => {
           <Input
             value={query}
             onChange={(e) => {
-              setQuery(e.target.value);
+              const next = e.target.value;
+              setQuery(next);
+              if (next.trim() && selectedType !== undefined) {
+                setSelectedType(undefined);
+              }
               setPage(0);
             }}
-            placeholder="Search words, phrases, or notes..."
-            className="pl-10 h-10"
+            placeholder="Buscar en todas las palabras, expresiones y frases..."
+            className="pl-10 pr-9 h-10"
           />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setPage(0);
+              }}
+              aria-label="Limpiar búsqueda"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[var(--neo-ink-muted)] hover:text-[var(--neo-ink)]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
@@ -307,6 +310,20 @@ const VaultPage: React.FC = () => {
 
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedType(undefined);
+                setPage(0);
+              }}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+                selectedType === undefined
+                  ? "bg-[var(--neo-accent)]/15 text-[var(--neo-accent)]"
+                  : "text-[var(--neo-ink-muted)] hover:bg-black/5 dark:hover:bg-white/5"
+              }`}
+            >
+              Todos
+            </button>
             {(["WORD", "EXPRESSION", "PHRASE"] as LearningItemType[]).map((tp) => {
               const active = selectedType === tp;
               return (
@@ -344,23 +361,54 @@ const VaultPage: React.FC = () => {
           Loading your vault...
         </div>
       ) : items.length === 0 ? (
-        <div className="neo-raised rounded-3xl p-10 text-center space-y-3 max-w-md mx-auto my-8">
-          <p className="text-base font-semibold text-[var(--neo-ink)]">Your vault is empty here</p>
-          <p className="text-sm text-[var(--neo-ink-muted)]">
-            Save words or phrases from the Translator, or add one manually to start building your
-            daily SRS queue.
-          </p>
-          <Button
-            type="button"
-            onClick={() => {
-              setEditingItem(null);
-              setItemModalOpen(true);
-            }}
-            className="rounded-xl mt-2"
-          >
-            <Plus className="h-4 w-4 mr-1" /> Add first item
-          </Button>
-        </div>
+        (() => {
+          const hasActiveFilters =
+            Boolean(query.trim()) ||
+            selectedCollectionId !== undefined ||
+            selectedStatus !== undefined ||
+            selectedType !== undefined;
+          return (
+            <div className="neo-raised rounded-3xl p-10 text-center space-y-3 max-w-md mx-auto my-8">
+              <p className="text-base font-semibold text-[var(--neo-ink)]">
+                {hasActiveFilters
+                  ? "No se encontraron resultados"
+                  : "Tu Bóveda está vacía"}
+              </p>
+              <p className="text-sm text-[var(--neo-ink-muted)]">
+                {hasActiveFilters
+                  ? "Prueba limpiando los filtros o buscando con otro término."
+                  : "Guarda palabras o frases desde el Traductor, impórtalas desde Excel o agrega una manualmente."}
+              </p>
+              {hasActiveFilters ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setQuery("");
+                    setSelectedCollectionId(undefined);
+                    setSelectedStatus(undefined);
+                    setSelectedType(undefined);
+                    setPage(0);
+                  }}
+                  className="rounded-xl mt-2"
+                >
+                  Limpiar filtros
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setEditingItem(null);
+                    setItemModalOpen(true);
+                  }}
+                  className="rounded-xl mt-2"
+                >
+                  <Plus className="h-4 w-4 mr-1" /> Agregar primera palabra
+                </Button>
+              )}
+            </div>
+          );
+        })()
       ) : viewMode === "list" ? (
         <div className="neo-raised rounded-2xl divide-y divide-border/50 overflow-hidden">
           {items.map((item) => {
